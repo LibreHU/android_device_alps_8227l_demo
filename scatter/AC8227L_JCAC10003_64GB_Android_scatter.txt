@@ -1,7 +1,6 @@
 ############################################################################################################
 #
 #  General Setting
-#  JCAC10003 2 Go / 64 Go (eMMC 0xE90000000 octets) : table GPT lue sur l'unite le 08/12/2026
 #
 ############################################################################################################
 - general: MTK_PLATFORM_CFG
@@ -456,8 +455,8 @@
   is_download: false
   is_upgradable: false
   type: NORMAL_ROM
-  linear_start_addr: 0xe8ff80000
-  physical_start_addr: 0xe8ff80000
+  linear_start_addr: 0xffff0000
+  physical_start_addr: 0xffff0000
   partition_size: 0x80000
   region: EMMC_USER
   storage: HW_STORAGE_EMMC
