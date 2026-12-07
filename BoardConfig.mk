@@ -1,0 +1,66 @@
+# TWRP for the Jancar JCAC10003 (Autochips AC8227L = MT8127 family, 4 x Cortex-A7, Mali-450, 1024 x 600 LVDS).
+# Values from the stock V1.1.80R6 images (boot.img header, recovery.fstab, scatter).
+DEVICE_PATH := device/alps/8227l_demo
+
+# Architecture
+TARGET_ARCH := arm
+TARGET_ARCH_VARIANT := armv7-a-neon
+TARGET_CPU_ABI := armeabi-v7a
+TARGET_CPU_ABI2 := armeabi
+TARGET_CPU_VARIANT := cortex-a7
+
+TARGET_BOARD_PLATFORM := ac8227l
+TARGET_BOOTLOADER_BOARD_NAME := 8227L_demo
+TARGET_NO_BOOTLOADER := true
+TARGET_OTA_ASSERT_DEVICE := 8227L_demo,8227l_demo
+
+# Kernel: stock 3.18.79 of V1.1.80R6 (prebuilt/README.md). The stock kernel only unpacks gzip ramdisks.
+TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/kernel
+BOARD_KERNEL_BASE := 0x80000000
+BOARD_KERNEL_PAGESIZE := 2048
+BOARD_KERNEL_OFFSET := 0x00008000
+BOARD_RAMDISK_OFFSET := 0x04000000
+BOARD_KERNEL_TAGS_OFFSET := 0x06900000
+BOARD_KERNEL_CMDLINE := buildvariant=eng
+BOARD_MKBOOTIMG_ARGS := --kernel_offset $(BOARD_KERNEL_OFFSET) --ramdisk_offset $(BOARD_RAMDISK_OFFSET) \
+    --tags_offset $(BOARD_KERNEL_TAGS_OFFSET)
+
+# Partitions (stock scatter; userdata grows to the end of the eMMC)
+BOARD_FLASH_BLOCK_SIZE := 131072
+BOARD_BOOTIMAGE_PARTITION_SIZE := 16777216
+BOARD_RECOVERYIMAGE_PARTITION_SIZE := 16777216
+BOARD_SYSTEMIMAGE_PARTITION_SIZE := 1610612736
+BOARD_VENDORIMAGE_PARTITION_SIZE := 536870912
+BOARD_CACHEIMAGE_PARTITION_SIZE := 268435456
+BOARD_USERDATAIMAGE_PARTITION_SIZE := 1048576000
+BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
+TARGET_USERIMAGES_USE_EXT4 := true
+TARGET_COPY_OUT_VENDOR := vendor
+
+# Recovery
+TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery.fstab
+BOARD_HAS_NO_SELECT_BUTTON := true
+BOARD_HAS_LARGE_FILESYSTEM := true
+BOARD_SUPPRESS_SECURE_ERASE := true
+RECOVERY_SDCARD_ON_DATA := true
+# Pixel format: not set, TWRP reads it from the framebuffer. If the colours are swapped on the unit, try
+# TARGET_RECOVERY_PIXEL_FORMAT := "BGRA_8888" (then "RGBX_8888").
+RECOVERY_GRAPHICS_USE_LINELENGTH := true
+TARGET_USE_CUSTOM_LUN_FILE_PATH := /sys/class/android_usb/android0/f_mass_storage/lun/file
+
+# TWRP
+TW_THEME := landscape_mdpi
+TW_DEVICE_VERSION := 8227L
+TW_EXTRA_LANGUAGES := true
+TW_DEFAULT_LANGUAGE := fr
+TW_USE_TOOLBOX := true
+TW_EXCLUDE_TWRPAPP := true
+TW_EXCLUDE_SUPERSU := true
+TW_NO_SCREEN_BLANK := true
+TW_BRIGHTNESS_PATH := "/sys/class/leds/lcd-backlight/brightness"
+TW_MAX_BRIGHTNESS := 255
+TW_DEFAULT_BRIGHTNESS := 160
+TW_CUSTOM_CPU_TEMP_PATH := "/sys/class/thermal/thermal_zone0/temp"
+# /data is not encrypted on the stock firmware (encryptable=footer, no forceencrypt): no crypto, smaller image
+TW_INCLUDE_CRYPTO := false

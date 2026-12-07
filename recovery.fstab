@@ -1,0 +1,27 @@
+# TWRP fstab (v1) of the JCAC10003, from the stock V1.1.80R6 recovery.fstab and scatter
+# mount point  fs    device                                                    flags
+/system        ext4  /dev/block/platform/soc/11230000.mmc/by-name/ANDROID      flags=display="System"
+/vendor        ext4  /dev/block/platform/soc/11230000.mmc/by-name/VENDOR       flags=display="Vendor";backup=1;wipeingui
+/jancar        ext4  /dev/block/platform/soc/11230000.mmc/by-name/jancar       flags=display="Jancar";backup=1;wipeingui
+/data          ext4  /dev/block/platform/soc/11230000.mmc/by-name/userdata     flags=encryptable=footer;length=-16384
+/cache         ext4  /dev/block/platform/soc/11230000.mmc/by-name/CACHE
+/protect_f     ext4  /dev/block/platform/soc/11230000.mmc/by-name/PROTECT_F    flags=display="Protect F";backup=1
+/protect_s     ext4  /dev/block/platform/soc/11230000.mmc/by-name/PROTECT_S    flags=display="Protect S";backup=1
+
+/boot          emmc  /dev/block/platform/soc/11230000.mmc/by-name/BOOTIMG
+/recovery      emmc  /dev/block/platform/soc/11230000.mmc/by-name/RECOVERY     flags=backup=1
+/nvram         emmc  /dev/block/platform/soc/11230000.mmc/by-name/NVRAM        flags=display="NVRAM";backup=1
+/proinfo       emmc  /dev/block/platform/soc/11230000.mmc/by-name/PRO_INFO     flags=display="PRO_INFO";backup=1
+/metazone      emmc  /dev/block/platform/soc/11230000.mmc/by-name/METAZONE     flags=display="Metazone";backup=1
+/arm2          emmc  /dev/block/platform/soc/11230000.mmc/by-name/ARM2         flags=display="ARM2";backup=1
+/odmdtbo       emmc  /dev/block/platform/soc/11230000.mmc/by-name/ODMDTBO      flags=display="ODMDTBO";backup=1
+/logo          emmc  /dev/block/platform/soc/11230000.mmc/by-name/LOGO         flags=display="Logo";backup=1
+/lk            emmc  /dev/block/platform/soc/11230000.mmc/by-name/LK           flags=display="LK";backup=1
+/tee1          emmc  /dev/block/platform/soc/11230000.mmc/by-name/TEE1         flags=display="TEE1";backup=1
+/tee2          emmc  /dev/block/platform/soc/11230000.mmc/by-name/TEE2         flags=display="TEE2";backup=1
+/secro         emmc  /dev/block/platform/soc/11230000.mmc/by-name/SEC_RO       flags=display="SEC_RO";backup=1
+/seccfg        emmc  /dev/block/platform/soc/11230000.mmc/by-name/SECCFG       flags=display="SECCFG";backup=1
+/misc          emmc  /dev/block/platform/soc/11230000.mmc/by-name/MISC
+
+/external_sd   vfat  /dev/block/mmcblk1p1  /dev/block/mmcblk1  flags=display="Carte SD";storage;wipeingui;removable
+/usb-otg       vfat  /dev/block/sda1       /dev/block/sda      flags=display="USB";storage;wipeingui;removable
