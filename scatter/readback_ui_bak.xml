@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<flashtool-config version="2.0">
+    <general>
+        <chip-name>MT8127</chip-name>
+        <storage-type>EMMC</storage-type>
+    </general>
+    <commands>
+        <readback>
+            <physical-readback is-physical-readback="false" />
+            <readback-list>
+                <readback-rom-item readback-index="0" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000000000000" readback-length="0x00040000" addr-flag="NUTL_ADDR_LOGICAL" part-id="1">preloader_backup.bin</readback-rom-item>
+                <readback-rom-item readback-index="1" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000000000000" readback-length="0x00080000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">pgpt.bin</readback-rom-item>
+                <readback-rom-item readback-index="2" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000000080000" readback-length="0x00300000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">proinfo.bin</readback-rom-item>
+                <readback-rom-item readback-index="3" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000000380000" readback-length="0x00500000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">nvram.bin</readback-rom-item>
+                <readback-rom-item readback-index="4" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000000880000" readback-length="0x00a00000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">protect_f.bin</readback-rom-item>
+                <readback-rom-item readback-index="5" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000001280000" readback-length="0x00a00000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">protect_s.bin</readback-rom-item>
+                <readback-rom-item readback-index="6" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000001c80000" readback-length="0x00020000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">seccfg.bin</readback-rom-item>
+                <readback-rom-item readback-index="7" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000001ca0000" readback-length="0x00060000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">lk.bin</readback-rom-item>
+                <readback-rom-item readback-index="8" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000001d00000" readback-length="0x00500000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">tee1.bin</readback-rom-item>
+                <readback-rom-item readback-index="9" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000002200000" readback-length="0x00500000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">tee2.bin</readback-rom-item>
+                <readback-rom-item readback-index="10" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000002700000" readback-length="0x00400000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">arm2.bin</readback-rom-item>
+                <readback-rom-item readback-index="11" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000002b00000" readback-length="0x01000000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">boot.img</readback-rom-item>
+                <readback-rom-item readback-index="12" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000003b00000" readback-length="0x01000000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">recovery.img</readback-rom-item>
+                <readback-rom-item readback-index="13" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000004b00000" readback-length="0x00600000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">secro.img</readback-rom-item>
+                <readback-rom-item readback-index="14" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000005100000" readback-length="0x00080000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">misc.bin</readback-rom-item>
+                <readback-rom-item readback-index="15" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000005180000" readback-length="0x00300000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">logo.bin</readback-rom-item>
+                <readback-rom-item readback-index="16" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000005480000" readback-length="0x00100000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">metazone.bin</readback-rom-item>
+                <readback-rom-item readback-index="17" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000005580000" readback-length="0x00080000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">odmdtbo.img</readback-rom-item>
+                <readback-rom-item readback-index="18" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000005600000" readback-length="0x20000000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">vendor.img</readback-rom-item>
+                <readback-rom-item readback-index="19" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000025600000" readback-length="0x00a00000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">expdb.bin</readback-rom-item>
+                <readback-rom-item readback-index="20" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000026000000" readback-length="0x00100000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">kb.bin</readback-rom-item>
+                <readback-rom-item readback-index="21" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000026100000" readback-length="0x00100000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">dkb.bin</readback-rom-item>
+                <readback-rom-item readback-index="22" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000026200000" readback-length="0x00100000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">frp.bin</readback-rom-item>
+                <readback-rom-item readback-index="23" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000026300000" readback-length="0x20000000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">jancar.bin</readback-rom-item>
+                <readback-rom-item readback-index="24" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000046300000" readback-length="0x60000000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">system.img</readback-rom-item>
+                <readback-rom-item readback-index="25" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x00000000a6300000" readback-length="0x10000000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">cache.img</readback-rom-item>
+                <readback-rom-item readback-index="26" readback-enable="false" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x00000000b6300000" readback-length="0xdd9c80000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">userdata_NOT_BACKED_UP.img</readback-rom-item>
+                <readback-rom-item readback-index="27" readback-enable="true" readback-flag="NUTL_READ_PAGE_ONLY" start-address="0x0000000e8ff80000" readback-length="0x00080000" addr-flag="NUTL_ADDR_LOGICAL" part-id="8">sgpt.bin</readback-rom-item>
+            </readback-list>
+        </readback>
+    </commands>
+</flashtool-config>
