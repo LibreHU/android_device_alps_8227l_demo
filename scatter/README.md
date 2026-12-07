@@ -4,7 +4,7 @@
 
 | Fichier | Rôle |
 |---|---|
-| `AC8227L_JCAC10003_64GB_Android_scatter.txt` | scatter stock V1.1.80R6, `userdata` et `sgpt` à la taille d'une eMMC de 64 Go (0xE90000000 octets), d'après la table GPT lue sur une unité 2 Go / 64 Go (08/12/2026). Les 25 partitions ont les mêmes adresses que le scatter stock. |
+| `AC8227L_JCAC10003_64GB_Android_scatter.txt` | scatter stock V1.1.80R6 dont seule la taille de `userdata` change : celle d'une eMMC de 64 Go (0xE90000000 octets), d'après la table GPT lue sur une unité 2 Go / 64 Go (08/12/2026). `sgpt` garde l'adresse `0xffff0000` du stock (SP Flash Tool la place lui-même à la fin de l'eMMC). |
 | `readback_ui_bak.xml` | liste de l'onglet **Readback** de SP Flash Tool v5 : les 28 zones de l'eMMC (preloader, GPT primaire, 25 partitions, GPT secondaire), une par fichier. `userdata` (55,4 Gio, données personnelles) est décochée. |
 
 ## Sauvegarde (Readback)
@@ -12,7 +12,10 @@
 1. Fermer SP Flash Tool.
 2. Copier `readback_ui_bak.xml` dans le dossier de SP Flash Tool (à côté de `flash_tool.exe`), en remplaçant
    l'ancien.
-3. Relancer SP Flash Tool, charger le scatter `AC8227L_JCAC10003_64GB_Android_scatter.txt` (onglet Download).
+3. Relancer SP Flash Tool, charger le scatter `AC8227L_JCAC10003_64GB_Android_scatter.txt` (onglet Download). Le
+   fichier `preloader.bin` de **votre** unité (ou du firmware stock de votre modèle) doit être dans le même dossier :
+   SP Flash Tool y lit les réglages de la mémoire vive. Il n'est pas fourni ici. Ne jamais l'écrire (case `preloader`
+   décochée dans Download).
 4. Onglet **Readback** : les 28 lignes apparaissent. Elles ne donnent qu'un nom de fichier, sans dossier : choisir le
    dossier de sauvegarde en double-cliquant chaque ligne, puis cliquer **Read Back** et brancher l'autoradio éteint
    (USB).
