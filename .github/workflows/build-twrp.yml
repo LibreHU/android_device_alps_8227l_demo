@@ -59,7 +59,7 @@ jobs:
       - name: Sync and build in Ubuntu 18.04
         run: |
           cat > /mnt/twrp/build.sh <<'SH'
-          set -e
+          set -eo pipefail
           export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 LANG=C.UTF-8 USER=root
           apt-get update -qq
           apt-get install -y -qq bc bison build-essential ccache curl flex g++-multilib gcc-multilib git gnupg gperf \
@@ -81,6 +81,9 @@ jobs:
           source build/envsetup.sh
           lunch "$MAKEFILE_NAME-eng"
           make -j"$(nproc)" recoveryimage 2>&1 | tee /w/build.log
+          # what fills the ramdisk (RECOVERY is 16 MiB, gzip only)
+          du -sh "out/target/product/$DEVICE_NAME/recovery/root" "out/target/product/$DEVICE_NAME/ramdisk-recovery.img" || true
+          (cd "out/target/product/$DEVICE_NAME/recovery/root" && du -ak . | sort -rn | head -25) || true
           ls -la "out/target/product/$DEVICE_NAME"
           cp "out/target/product/$DEVICE_NAME/recovery.img" "/w/twrp_8227l.img"
           SH

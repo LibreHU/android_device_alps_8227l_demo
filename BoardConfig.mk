@@ -57,7 +57,13 @@ TARGET_USE_CUSTOM_LUN_FILE_PATH := /sys/class/android_usb/android0/f_mass_storag
 # TWRP
 TW_THEME := landscape_mdpi
 TW_DEVICE_VERSION := 8227L
-TW_EXTRA_LANGUAGES := true
+# Size: the stock kernel only unpacks gzip ramdisks and RECOVERY is 16 MiB (build 2 made 20.3 MB). French stays
+# (theme/common/languages); the CJK fonts (4.4 MB), python3, nano, bash and tzdata go.
+TW_EXTRA_LANGUAGES := false
+TW_EXCLUDE_PYTHON := true
+TW_EXCLUDE_NANO := true
+TW_EXCLUDE_BASH := true
+TW_EXCLUDE_TZDATA := true
 TW_DEFAULT_LANGUAGE := fr
 TW_USE_TOOLBOX := true
 TW_EXCLUDE_TWRPAPP := true
