@@ -24,6 +24,9 @@ BOARD_KERNEL_TAGS_OFFSET := 0x06900000
 BOARD_KERNEL_CMDLINE := buildvariant=eng
 BOARD_MKBOOTIMG_ARGS := --kernel_offset $(BOARD_KERNEL_OFFSET) --ramdisk_offset $(BOARD_RAMDISK_OFFSET) \
     --tags_offset $(BOARD_KERNEL_TAGS_OFFSET)
+# Same os_version / os_patch_level as the stock boot and recovery headers (12.0.0, 2021-10): the LK hands them to
+# the TEE (keymaster rollback check). Placed after the build's own values in the mkbootimg command, so they win.
+BOARD_MKBOOTIMG_ARGS += --os_version 12.0.0 --os_patch_level 2021-10-01
 
 # Partitions (stock scatter; userdata grows to the end of the eMMC)
 BOARD_FLASH_BLOCK_SIZE := 131072
@@ -47,7 +50,9 @@ RECOVERY_SDCARD_ON_DATA := true
 # Pixel format: not set, TWRP reads it from the framebuffer. If the colours are swapped on the unit, try
 # TARGET_RECOVERY_PIXEL_FORMAT := "BGRA_8888" (then "RGBX_8888").
 RECOVERY_GRAPHICS_USE_LINELENGTH := true
-TARGET_USE_CUSTOM_LUN_FILE_PATH := /sys/class/android_usb/android0/f_mass_storage/lun/file
+# TWRP fills in the LUN number (%d). The MTK f_mass_storage names the first LUN "lun" and the next ones lun0, lun1
+# (fsg_sysfs_update): lun%d reaches the second one; USB mass storage is a fallback here, MTP is the main path.
+TARGET_USE_CUSTOM_LUN_FILE_PATH := /sys/class/android_usb/android0/f_mass_storage/lun%d/file
 
 # TWRP
 TW_THEME := landscape_mdpi

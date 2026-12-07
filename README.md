@@ -17,8 +17,8 @@ Ubuntu 18.04 (outils de twrp-9.0) ; l'image est vérifiée (taille ≤ 16 Mio, a
 publiée en prerelease `twrp-8227l-build-<n>`.
 
 ## Avant de flasher (non testé sur une unité)
-- Sauvegarder au moins `RECOVERY`, `BOOTIMG`, `NVRAM`, `PRO_INFO`, `PROTECT_F`, `PROTECT_S`, `METAZONE`
-  (SP Flash Tool, onglet **Readback** uniquement).
+- Sauvegarder toute l'eMMC (SP Flash Tool, onglet **Readback** uniquement) : liste prête dans
+  [`scatter/`](scatter/README.md).
 - Le LK stock est en démarrage vérifié (« green » = verrouillé) : une image non signée par Jancar peut être refusée
   (écran rouge). Le démarrage normal n'est pas touché.
 - Flash : SP Flash Tool, onglet Download, cocher **seulement** `RECOVERY`. Jamais Format All ni Firmware Upgrade.

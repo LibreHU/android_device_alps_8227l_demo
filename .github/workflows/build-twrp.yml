@@ -102,6 +102,11 @@ jobs:
           ks, ka, rs, ra, ss, sa, ta, ps = struct.unpack('<8I', b[8:40])
           print('kernel %#x @%#x, ramdisk %#x @%#x, tags %#x, page %d' % (ks, ka, rs, ra, ta, ps))
           assert (ka, ra, ta, ps) == (0x80008000, 0x84000000, 0x86900000, 2048), 'addresses differ from the stock image'
+          # os_version / os_patch_level (offset 44): stock value 0x1800015a = 12.0.0, 2021-10 (BoardConfig.mk)
+          osv = struct.unpack('<I', b[44:48])[0]
+          v, p = osv >> 11, osv & 0x7ff
+          print('os_version %d.%d.%d, patch %d-%02d (%#x)' % (v >> 14, (v >> 7) & 0x7f, v & 0x7f, 2000 + (p >> 4), p & 0xf, osv))
+          assert osv == 0x1800015a, 'os_version / os_patch_level differ from the stock headers'
           PY
           (cd /mnt/twrp && sha256sum twrp_8227l.img | tee SHA256SUMS)
 

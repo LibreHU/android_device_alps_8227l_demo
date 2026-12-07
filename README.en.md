@@ -17,8 +17,8 @@ CI: `.github/workflows/build-twrp.yml` (Actions tab, "Run workflow"). The build 
 `twrp-8227l-build-<n>` prerelease.
 
 ## Before flashing (not tested on a unit)
-- Back up at least `RECOVERY`, `BOOTIMG`, `NVRAM`, `PRO_INFO`, `PROTECT_F`, `PROTECT_S`, `METAZONE`
-  (SP Flash Tool, **Readback** tab only).
+- Back up the whole eMMC (SP Flash Tool, **Readback** tab only): ready-made list in
+  [`scatter/`](scatter/README.en.md).
 - The stock LK uses verified boot ("green" = locked): an image not signed by Jancar may be refused (red screen).
   Normal boot is not affected.
 - Flash: SP Flash Tool, Download tab, tick **only** `RECOVERY`. Never Format All nor Firmware Upgrade.
