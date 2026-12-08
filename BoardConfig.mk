@@ -22,7 +22,8 @@ BOARD_KERNEL_PAGESIZE := 2048
 BOARD_KERNEL_OFFSET := 0x00008000
 BOARD_RAMDISK_OFFSET := 0x04000000
 BOARD_KERNEL_TAGS_OFFSET := 0x06900000
-BOARD_KERNEL_CMDLINE := buildvariant=eng
+# No BOARD_KERNEL_CMDLINE: the build adds buildvariant=$(TARGET_BUILD_VARIANT) itself (twrp-8227l-build-5 had
+# "buildvariant=eng buildvariant=eng"). Stock recovery: "buildvariant=userdebug" only.
 BOARD_MKBOOTIMG_ARGS := --kernel_offset $(BOARD_KERNEL_OFFSET) --ramdisk_offset $(BOARD_RAMDISK_OFFSET) \
     --tags_offset $(BOARD_KERNEL_TAGS_OFFSET)
 # Same os_version / os_patch_level as the stock boot and recovery headers (12.0.0, 2021-10): the LK hands them to
