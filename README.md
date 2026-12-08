@@ -1,8 +1,8 @@
-# LineageOS 15.1 — Jancar JCAC10003 (Autochips AC8227L)
+# LineageOS 16.0 — Jancar JCAC10003 (Autochips AC8227L)
 
 *English: [README.en.md](README.en.md)*
 
-Arbre LineageOS 15.1 (Android 8.1, comme le stock) pour l'autoradio Jancar **JCAC10003** (carte JAC_829C1, SoC
+Arbre LineageOS 16.0 (Android 9, sur le vendor Android 8.1 du stock) pour l'autoradio Jancar **JCAC10003** (carte JAC_829C1, SoC
 Autochips **AC8227L** de la famille MediaTek MT8127, 4 × Cortex-A7, Mali-450, écran LVDS 1024 × 600). Nom stock :
 `8227L_demo`. Projet [LibreHU](https://github.com/LibreHU). **Non testé sur une unité.**
 
@@ -23,14 +23,20 @@ Autochips **AC8227L** de la famille MediaTek MT8127, 4 × Cortex-A7, Mali-450, �
 
 Pièges connus et différences avec l'AC8257 : [docs/RECOVERY.md](docs/RECOVERY.md).
 
+## Propre à la 16.0 (Android 9 sur un vendor 8.1)
+- `ro.vndk.lite=true` posé côté system (`system.prop`) : Pie l'écrit d'habitude dans le vendor.
+- Les bibliothèques du vendor stock ont été compilées contre le `/system` d'Android 8.1. Celles qui utilisent
+  `libgui` / `libui` / `libstagefright` (OMX, caméra, recul) peuvent manquer de symboles sous Android 9 : il faudra
+  peut-être des bibliothèques de compatibilité (« shims »). **Commencer par la 15.1**, même version que le vendor.
+
 ## Construire
 CI : `.github/workflows/lineage-build.yml`, lancée **à la main** (onglet Actions, « Run workflow »), conteneur
 Ubuntu 18.04. À la maison :
 
 ```bash
-repo init -u https://github.com/LineageOS/android.git -b lineage-15.1
+repo init -u https://github.com/LineageOS/android.git -b lineage-16.0
 ```
-Ajouter l'arbre (`device/alps/8227l_demo`, branche `lineage-15.1`) et le vendor (`vendor/jancar/8227l_demo`,
+Ajouter l'arbre (`device/alps/8227l_demo`, branche `lineage-16.0`) et le vendor (`vendor/jancar/8227l_demo`,
 branche `main`) dans `.repo/local_manifests`, `repo sync`, puis :
 
 ```bash

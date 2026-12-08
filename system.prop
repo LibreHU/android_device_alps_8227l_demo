@@ -3,3 +3,7 @@ ro.sf.lcd_density=160
 # LibreHU platform tag (read by LibreHU-service)
 ro.librehu.platform=jancar-jcac10003
 ro.librehu.soc=ac8227l
+# The stock vendor is an Android 8.1 VNDK-lite vendor. Pie writes ro.vndk.lite=true into /vendor/default.prop, which
+# is not rebuilt here: without it the linker does not pick /system/etc/ld.config.vndk_lite.txt (bionic linker.cpp,
+# get_ld_config_file_vndk_path). Set from the system side instead.
+ro.vndk.lite=true

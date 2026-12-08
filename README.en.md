@@ -1,8 +1,8 @@
-# LineageOS 15.1 — Jancar JCAC10003 (Autochips AC8227L)
+# LineageOS 16.0 — Jancar JCAC10003 (Autochips AC8227L)
 
 *Français : [README.md](README.md)*
 
-LineageOS 15.1 tree (Android 8.1, as stock) for the Jancar **JCAC10003** head unit (JAC_829C1 board, Autochips
+LineageOS 16.0 tree (Android 9, on the stock Android 8.1 vendor) for the Jancar **JCAC10003** head unit (JAC_829C1 board, Autochips
 **AC8227L** SoC of the MediaTek MT8127 family, 4 × Cortex-A7, Mali-450, 1024 × 600 LVDS panel). Stock name:
 `8227L_demo`. Part of [LibreHU](https://github.com/LibreHU). **Not tested on a unit.**
 
@@ -23,14 +23,20 @@ LineageOS 15.1 tree (Android 8.1, as stock) for the Jancar **JCAC10003** head un
 
 Known pitfalls and differences from the AC8257: [docs/RECOVERY.en.md](docs/RECOVERY.en.md).
 
+## Specific to 16.0 (Android 9 on an 8.1 vendor)
+- `ro.vndk.lite=true` set from the system side (`system.prop`): Pie normally writes it into the vendor.
+- The stock vendor libraries were built against the Android 8.1 `/system`. Those using `libgui` / `libui` /
+  `libstagefright` (OMX, camera, reverse camera) may miss symbols under Android 9: compatibility libraries ("shims")
+  may be needed. **Start with 15.1**, same version as the vendor.
+
 ## Build
 CI: `.github/workflows/lineage-build.yml`, started **by hand** (Actions tab, "Run workflow"), Ubuntu 18.04
 container. At home:
 
 ```bash
-repo init -u https://github.com/LineageOS/android.git -b lineage-15.1
+repo init -u https://github.com/LineageOS/android.git -b lineage-16.0
 ```
-Add the tree (`device/alps/8227l_demo`, branch `lineage-15.1`) and the vendor (`vendor/jancar/8227l_demo`, branch
+Add the tree (`device/alps/8227l_demo`, branch `lineage-16.0`) and the vendor (`vendor/jancar/8227l_demo`, branch
 `main`) in `.repo/local_manifests`, `repo sync`, then:
 
 ```bash
