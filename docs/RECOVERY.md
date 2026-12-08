@@ -83,10 +83,18 @@ du dépôt noyau) et d'une unité en marche. **Rien n'a encore été flashé sur
     (`prebuilt/`) et `recovery/stock-init/init.rc` (`init.rc` stock : `PATH` / `LD_LIBRARY_PATH` vers `/sbin`, sans
     le lien `/etc` → `/system/etc` pour garder le fstab de TWRP, sans le service `charger` « critical »). Même
     `sepolicy` version 30 que le stock.
-17. **Protection d'écriture logicielle de l'eMMC** (noyau stock Autochips, `sw_wp_en` présent dans le noyau
-    V1.1.21R7) : depuis Android, écrire `RECOVERY` avec `dd` demande de la couper avant, puis de la remettre :
-    `echo 0 > /sys/kernel/debug/mmc0/sw_wp_en`, `dd`, `sync`, vérifier le hachage de toute la partition,
-    `echo 1 > /sys/kernel/debug/mmc0/sw_wp_en`. Dans TWRP, le fichier n'existait pas sur l'autre unité.
+17. **Protection d'écriture logicielle de l'eMMC** (pilote `msdc` du noyau stock, lu dans le noyau stock le
+    08/12/2026) : quand `/sys/kernel/debug/mmc0/sw_wp_en` vaut 1, le noyau refuse (`write protect violation`) les
+    écritures et les effacements dans les partitions marquées `RO` de sa table interne : `pgpt`, `PRO_INFO`, `LK`,
+    `TEE1`, `TEE2`, `ARM2`, `BOOTIMG`, `RECOVERY`, `ODMDTBO`, `VENDOR`, `ANDROID` (system). Rien n'est écrit dans
+    l'eMMC (pas les groupes de protection de la puce) : la valeur repart à 0 à chaque démarrage, et c'est le
+    `init.ac8227l.rc` du vendor stock qui la met à 1 (`on fs`, après `mount_all`). Donc :
+    - **SP Flash Tool** : pas concerné (le noyau ne tourne pas) ;
+    - **TWRP** : rien à faire (le rc du vendor n'est pas lancé, valeur 0 ; debugfs n'est pas monté, d'où le fichier
+      absent vu sur l'autre unité) ;
+    - **depuis Android stock** (adb root, `dd` vers `RECOVERY` ou `BOOTIMG`) : `echo 0 > /sys/kernel/debug/mmc0/sw_wp_en`,
+      `dd`, `sync`, vérifier le hachage de toute la partition, puis `echo 1` (ou redémarrer). L'`adbd` du recovery
+      stock sait aussi la couper (`set_sw_wp_state`).
 
 ## Repris du TWRP UJC201 / AC8257 (08/12/2026)
 

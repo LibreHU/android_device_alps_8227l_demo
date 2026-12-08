@@ -79,10 +79,18 @@ of the kernel repository) and a running unit. **Nothing has been flashed on a un
     stock V1.1.21R7 recovery (`prebuilt/`) and `recovery/stock-init/init.rc` (stock `init.rc`: `PATH` /
     `LD_LIBRARY_PATH` to `/sbin`, no `/etc` → `/system/etc` link so the TWRP fstab stays, no "critical" `charger`
     service). Same version 30 `sepolicy` as stock.
-17. **eMMC software write protection** (Autochips stock kernel, `sw_wp_en` present in the V1.1.21R7 kernel): from
-    Android, writing `RECOVERY` with `dd` needs it off first, then back on: `echo 0 > /sys/kernel/debug/mmc0/sw_wp_en`,
-    `dd`, `sync`, check the hash of the whole partition, `echo 1 > /sys/kernel/debug/mmc0/sw_wp_en`. Inside TWRP the
-    file did not exist on the other unit.
+17. **eMMC software write protection** (`msdc` driver of the stock kernel, read in the stock kernel on
+    2026-12-08): when `/sys/kernel/debug/mmc0/sw_wp_en` is 1, the kernel refuses (`write protect violation`) writes
+    and erases in the partitions flagged `RO` in its built-in table: `pgpt`, `PRO_INFO`, `LK`, `TEE1`, `TEE2`, `ARM2`,
+    `BOOTIMG`, `RECOVERY`, `ODMDTBO`, `VENDOR`, `ANDROID` (system). Nothing is written to the eMMC (not the chip's
+    write-protect groups): the value is back to 0 at every boot, and the stock vendor `init.ac8227l.rc` sets it to 1
+    (`on fs`, after `mount_all`). So:
+    - **SP Flash Tool**: not affected (the kernel is not running);
+    - **TWRP**: nothing to do (the vendor rc does not run, value 0; debugfs is not mounted, hence the missing file
+      seen on the other unit);
+    - **from stock Android** (adb root, `dd` to `RECOVERY` or `BOOTIMG`): `echo 0 > /sys/kernel/debug/mmc0/sw_wp_en`,
+      `dd`, `sync`, check the hash of the whole partition, then `echo 1` (or reboot). The stock recovery `adbd` can
+      also turn it off (`set_sw_wp_state`).
 
 ## Taken from the UJC201 / AC8257 TWRP (2026-12-08)
 
