@@ -55,14 +55,19 @@ of the kernel repository) and a running unit. **Nothing has been flashed on a un
 13. **Kernel and vendor from the same firmware**: the Wi-Fi, BT, GPS and FM modules sit in `/vendor/lib/modules`,
     and the kernel has `CONFIG_MODVERSIONS=y`: a module only loads with the kernel of the firmware it was built for.
     The V1.1.21R7 (May 2024) and V1.1.80R6 (November 2025) kernels differ. The ROM therefore takes the kernel of the
-    firmware of the unit's vendor (V1.1.21R7 in the `lineage-*` branches). TWRP loads no module: its V1.1.80R6
-    kernel is fine, and the final DT is the same (the unit's ODMDTBO applied to both DTBs: no difference).
+    firmware of the unit's vendor (V1.1.21R7 in the `lineage-*` branches). Measured on 2026-12-08: the V1.1.80R6
+    kernel refuses 3 symbols of the V1.1.21R7 modules (`wake_up_process`, `set_user_nice`, `sched_setscheduler`:
+    different `struct task_struct`). TWRP loads no module; it still takes the V1.1.21R7 kernel since 2026-12-08, the
+    one the unit runs (same final DT: the unit's ODMDTBO applied to both DTBs).
 14. **Stock firmware and security**: the stock ramdisk's `/init.jancar.rc` opens adb on the network (port 5555),
     turns SELinux permissive once Android has booted (`setenforce 0`) and sets several devices to 0777. The LibreHU
     ROM keeps the useful permissions and properties (MCU UART, `gpios_ioctl`, anti-copy chip, backlight, `i2c-1` /
     `i2c-2`, Jancar sysfs knobs, `/jancar/config` files, logo, Bluetooth CarPlay, SpeedPlay) with group `system`
     instead of 0666 / 0777, and the `/dev/backcardrv` and `/dev/video10` nodes of the stock `/ueventd.rc`
     (`ueventd.ac8227l.rc`, 0660 `system`): without them the stock vendor reverse camera cannot open them.
+15. **Empty partitions of the V1.1.21R7 unit**: `PROTECT_F`, `PROTECT_S`, `EXPDB`, `KB`, `DKB` are all zeros (never
+    formatted; the stock fstab does not mount `PROTECT_F` / `PROTECT_S`), and so is `seccfg`. TWRP backs them up as
+    raw images (`PROTECT_F`, `PROTECT_S`, and `FRP` = `/persistent`), not as ext4.
 
 ## Flashing TWRP
 
