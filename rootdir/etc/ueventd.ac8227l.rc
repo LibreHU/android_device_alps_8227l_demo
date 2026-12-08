@@ -1,0 +1,9 @@
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Device nodes that the stock root /ueventd.rc (JCAC10003 V1.1.21R7) adds to the AOSP one. The stock vendor reverse
+# camera HAL (vendor.autochips.hardware.backcar@1.0-service, user system) and camera HALs (camerahalserver,
+# camhal3lite, user cameraserver, group system) open them; stock gives 0666, group system is enough here.
+# Android 8.1 and 9 ueventd read /ueventd.${ro.hardware}.rc after /ueventd.rc and /vendor/ueventd.rc.
+/dev/backcardrv           0660   system     system
+/dev/video10              0660   system     system

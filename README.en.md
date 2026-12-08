@@ -18,7 +18,8 @@ LineageOS 16.0 tree (Android 9, on the stock Android 8.1 vendor) for the Jancar 
 ## What the tree takes from stock
 - stock `boot.img` addresses and header, `os_version` 12.0.0 / patch 2021-10 (TEE);
 - `fstab.enableswap` of the stock ramdisk (1 GiB zram, used by the vendor's `init.ac8227l.rc`);
-- device permissions of the stock `/init.jancar.rc` (MCU UART, `gpios_ioctl`, MFi, backlight), without its daemons or 0777 modes;
+- permissions and properties of the stock V1.1.21R7 `/init.jancar.rc` (MCU UART, `gpios_ioctl`, anti-copy chip, backlight, `i2c-1` / `i2c-2`, sysfs knobs, `/jancar/config`, logo, Bluetooth CarPlay, SpeedPlay) with group `system`, without its daemons or 0666 / 0777 modes;
+- `/dev/backcardrv` and `/dev/video10` nodes of the stock `/ueventd.rc` (`ueventd.ac8227l.rc`) for the vendor reverse camera;
 - reset of the LK boot counter after each boot (`mtz_bootok`, MetaZone `0x101A2`);
 - density 160, device name `8227L_demo`.
 

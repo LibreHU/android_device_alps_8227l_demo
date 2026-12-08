@@ -1,9 +1,10 @@
 # Copyright (C) 2026 LibreHU
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Device permissions the stock boot ramdisk gives in /init.jancar.rc (JCAC10003 V1.1.21R7), kept to what the
-# platform and LibreHU use, without the world-writable modes and without the Jancar daemons (preinstall, adb-carnet,
-# daemon_service, adb over TCP, "setenforce 0" at boot_completed).
+# Device permissions and properties the stock boot ramdisk gives in /init.jancar.rc (JCAC10003 V1.1.21R7), with
+# group system instead of the world-writable modes, and without the Jancar daemons (preinstall, jaccopyfile, timash,
+# adb-carnet, daemon_service, sd_link), adb over TCP, "setenforce 0" at boot_completed, /data/update 0777 and the
+# 0666 /dev/input/event1 and event2.
 on boot
     # MCU / CAN box UARTs
     chown system system /dev/ttyMT0
@@ -21,6 +22,66 @@ on boot
     chown root system /sys/class/leds/lcd-backlight/max_brightness
     chmod 0660 /sys/class/leds/lcd-backlight/min_brightness
     chmod 0660 /sys/class/leds/lcd-backlight/max_brightness
+    # I2C buses 1 and 2 (stock: 0777): audio processor and tuner tools of the Jancar settings
+    chown root system /dev/i2c-1
+    chown root system /dev/i2c-2
+    chmod 0660 /dev/i2c-1
+    chmod 0660 /dev/i2c-2
+    # Sysfs knobs of the Jancar settings (stock: 0666): Goodix touch properties, PWM, GPIO, ADC of the AUX input
+    chown root system /sys/devices/soc/soc:touch@/gt9xx_props
+    chmod 0664 /sys/devices/soc/soc:touch@/gt9xx_props
+    chown root system /sys/devices/soc/11006000.pwm/pwm_debug
+    chmod 0664 /sys/devices/soc/11006000.pwm/pwm_debug
+    chown root system /sys/devices/soc/1000b000.pinctrl/mt_gpio
+    chmod 0664 /sys/devices/soc/1000b000.pinctrl/mt_gpio
+    chown root system /sys/devices/virtual/mtk-adc-cali/mtk-adc-cali/jancar_aux
+    chmod 0664 /sys/devices/virtual/mtk-adc-cali/mtk-adc-cali/jancar_aux
     # Jancar configuration partition (screen, touch calibration, CAN box), read by LibreHU-service
     chown root system /jancar/config
     chmod 0775 /jancar/config
+    chown root system /jancar/config/displayparams.json
+    chown root system /jancar/config/pointercal.xml
+    chown root system /jancar/config/touch_key.xml
+    chown root system /jancar/config/screen_voltage.json
+    chmod 0660 /jancar/config/displayparams.json
+    chmod 0660 /jancar/config/pointercal.xml
+    chmod 0660 /jancar/config/touch_key.xml
+    chmod 0660 /jancar/config/screen_voltage.json
+    chown root system /jancar/config/ivi-config.ini
+    chown root system /jancar/config/ivi-launcher.json
+    chown root system /jancar/config/ivi-settings.ini
+    chown root system /jancar/config/ivi-studykey.ini
+    chown root system /jancar/config/ivi-customer.ini
+    chown root system /jancar/config/jac_config.json
+    chown root system /jancar/config/jac_settings.json
+    chown root system /jancar/config/duraspeed.ini
+    chown root system /jancar/config/can_config.json
+    chmod 0664 /jancar/config/ivi-config.ini
+    chmod 0664 /jancar/config/ivi-launcher.json
+    chmod 0664 /jancar/config/ivi-settings.ini
+    chmod 0664 /jancar/config/ivi-studykey.ini
+    chmod 0664 /jancar/config/ivi-customer.ini
+    chmod 0664 /jancar/config/jac_config.json
+    chmod 0664 /jancar/config/jac_settings.json
+    chmod 0664 /jancar/config/duraspeed.ini
+    # stock: 0666
+    chmod 0664 /jancar/config/can_config.json
+    # Folder the Jancar updater fills before an update
+    chown root system /jancar/preupdate
+    chmod 0775 /jancar/preupdate
+
+# Set by the stock /init.jancar.rc once the boot is complete
+on property:sys.boot_completed=1
+    # CarPlay over the Autochips Bluetooth stack of the stock vendor
+    setprop persist.bluetooth.atc.carplay enable
+    # SpeedPlay (Suding CarPlay / Android Auto app) reads its mode from these
+    setprop com.suding.speedplay.mode.support wa
+    setprop com.suding.speedplay.mode.spec wa-w-a
+    # Boot logo of the LK (Jancar logo settings)
+    chown root system /jancar/logo
+    chmod 0775 /jancar/logo
+    chown root system /jancar/logo/logo0.bmp
+    chmod 0660 /jancar/logo/logo0.bmp
+    # Firmware update of a Hynitron touch controller (other touch panels than the JCAC10003 Goodix)
+    chown root system /sys/hynitron_debug/hynfwupdate
+    chmod 0664 /sys/hynitron_debug/hynfwupdate

@@ -40,8 +40,9 @@ du dépôt noyau) et d'une unité en marche. **Rien n'a encore été flashé sur
    `androidboot.veritymode=disabled` (effet seulement sur une ROM `userdebug` / `eng`).
 8. **`/data`** : `encryptable=footer` (non chiffré par défaut). TWRP réserve les 16 Kio de fin (`length=-16384`)
    pour que le chiffrement reste possible après un formatage.
-9. **`init.rc` du stock modifié par Jancar** : zygote lancé tôt (`class core`), import de
-   `/vendor/etc/init/init.jancar.rc` (chargé de toute façon : dossier `/vendor/etc/init`), service
+9. **`init.rc` du stock modifié par Jancar** : zygote lancé tôt (`class core`), import de `/init.jancar.rc`
+   (V1.1.21R7 : fichier du ramdisk, absent du vendor) ou de `/vendor/etc/init/init.jancar.rc` (V1.1.80R6 : chargé de
+   toute façon, dossier `/vendor/etc/init`), service
    `flash_recovery` coupé (le stock ne réécrit donc pas le recovery), bloc adb `android_usb` générique commenté (le
    `init.ac8227l.usb.rc` du vendor gère l'USB).
 10. **Noyau stock** : pas de `CONFIG_CPUSETS` (Android le supporte, avec des erreurs dans le journal), pas de F2FS,
@@ -60,7 +61,11 @@ du dépôt noyau) et d'une unité en marche. **Rien n'a encore été flashé sur
     noyau V1.1.80R6 convient, et le DT final est le même (ODMDTBO de l'unité appliqué aux deux DTB : aucun écart).
 14. **Firmware stock et sécurité** : le `/init.jancar.rc` du ramdisk stock ouvre adb sur le réseau (port 5555), passe
     SELinux en permissif une fois Android démarré (`setenforce 0`) et met plusieurs périphériques en 0777. La ROM
-    LibreHU reprend seulement les droits utiles (UART du MCU, `gpios_ioctl`, MFi, rétroéclairage), en 0660.
+    LibreHU reprend les droits et propriétés utiles (UART du MCU, `gpios_ioctl`, puce anti-copie, rétroéclairage,
+    `i2c-1` / `i2c-2`, réglages sysfs Jancar, fichiers de `/jancar/config`, logo, CarPlay Bluetooth, SpeedPlay) avec
+    le groupe `system` au lieu des modes 0666 / 0777, et les nœuds `/dev/backcardrv` et `/dev/video10` du
+    `/ueventd.rc` stock (`ueventd.ac8227l.rc`, 0660 `system`) : sans eux, la caméra de recul du vendor stock ne les
+    ouvre pas.
 
 ## Flasher TWRP
 

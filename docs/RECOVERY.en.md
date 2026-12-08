@@ -40,8 +40,9 @@ of the kernel repository) and a running unit. **Nothing has been flashed on a un
    (effective only on a `userdebug` / `eng` ROM).
 8. **`/data`**: `encryptable=footer` (not encrypted by default). TWRP keeps the last 16 KiB free
    (`length=-16384`) so encryption stays possible after a format.
-9. **Stock `init.rc` changed by Jancar**: zygote started early (`class core`), import of
-   `/vendor/etc/init/init.jancar.rc` (loaded anyway: `/vendor/etc/init` folder), `flash_recovery` service off (so
+9. **Stock `init.rc` changed by Jancar**: zygote started early (`class core`), import of `/init.jancar.rc`
+   (V1.1.21R7: ramdisk file, not in the vendor) or `/vendor/etc/init/init.jancar.rc` (V1.1.80R6: loaded anyway,
+   `/vendor/etc/init` folder), `flash_recovery` service off (so
    stock does not rewrite the recovery), generic `android_usb` adb block commented out (the vendor's
    `init.ac8227l.usb.rc` handles USB).
 10. **Stock kernel**: no `CONFIG_CPUSETS` (Android copes, with errors in the log), no F2FS, no ext4 per-file
@@ -58,7 +59,10 @@ of the kernel repository) and a running unit. **Nothing has been flashed on a un
     kernel is fine, and the final DT is the same (the unit's ODMDTBO applied to both DTBs: no difference).
 14. **Stock firmware and security**: the stock ramdisk's `/init.jancar.rc` opens adb on the network (port 5555),
     turns SELinux permissive once Android has booted (`setenforce 0`) and sets several devices to 0777. The LibreHU
-    ROM only keeps the useful permissions (MCU UART, `gpios_ioctl`, MFi, backlight), as 0660.
+    ROM keeps the useful permissions and properties (MCU UART, `gpios_ioctl`, anti-copy chip, backlight, `i2c-1` /
+    `i2c-2`, Jancar sysfs knobs, `/jancar/config` files, logo, Bluetooth CarPlay, SpeedPlay) with group `system`
+    instead of 0666 / 0777, and the `/dev/backcardrv` and `/dev/video10` nodes of the stock `/ueventd.rc`
+    (`ueventd.ac8227l.rc`, 0660 `system`): without them the stock vendor reverse camera cannot open them.
 
 ## Flashing TWRP
 
