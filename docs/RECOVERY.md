@@ -23,7 +23,9 @@ du dépôt noyau) et d'une unité en marche. **Rien n'a encore été flashé sur
    et que sa politique vérifie `recovery`, une image non signée par Jancar s'arrête sur l'écran rouge. Le démarrage
    normal (`BOOTIMG`) n'est pas touché : on essaie **d'abord le recovery seul**. Écran rouge = remettre
    `recovery.img` stock (SP Flash Tool, Download, `RECOVERY` seul). Des TWRP tournent sur d'autres autoradios
-   AC8227L (fils XDA plus bas), ce qui laisse penser que la vérification n'y est pas imposée.
+   AC8227L (fils XDA plus bas), ce qui laisse penser que la vérification n'y est pas imposée ; une TWRP non signée
+   (sans les 256 octets de signature du stock) a démarré depuis `RECOVERY` sur une autre unité AC8227L (pas une
+   Jancar, autre LK). « green » ne prouve rien : les images stock sont signées, donc vertes dans tous les cas.
 2. **Compteur de démarrages du LK** (MetaZone `0x101A2`) : +1 à chaque démarrage, et au-delà de 4 le LK lance le
    recovery. Le stock le remet à 0 une fois Android démarré. Une ROM qui ne le fait pas finit dans le recovery au
    5ᵉ démarrage : la ROM LibreHU le remet à 0 (`mtz_bootok`, branches `lineage-*`).
@@ -71,6 +73,20 @@ du dépôt noyau) et d'une unité en marche. **Rien n'a encore été flashé sur
 15. **Partitions vides de l'unité V1.1.21R7** : `PROTECT_F`, `PROTECT_S`, `EXPDB`, `KB`, `DKB` sont entièrement à
     zéro (jamais formatées ; le fstab stock ne monte pas `PROTECT_F` / `PROTECT_S`), `seccfg` aussi. TWRP les
     sauvegarde en image brute (`PROTECT_F`, `PROTECT_S`, et `FRP` = `/persistent`), pas en ext4.
+16. **Coldboot de l'init de TWRP** (essai sur une autre unité AC8227L, pas une Jancar, novembre 2026, TWRP
+    3.7.0 9.0 avec le noyau stock de cette unité) : l'`/init` construit avec TWRP lance le noyau et init, puis
+    ueventd s'arrête pendant la régénération des uevents, juste après `/sys/devices/odm` ; init abandonne au bout de
+    ~60 s (`/dev/.coldboot_done`). Un `recv` non bloquant n'y change rien. Avec l'`/init`, l'`init.rc` et le
+    `ueventd.rc` du recovery stock à la place (le reste de TWRP gardé), le coldboot passe en ~3 s, ADB et le tactile
+    marchent. La cause exacte côté noyau n'est pas trouvée. Cet arbre fait pareil depuis le 08/12/2026 :
+    `tools/twrp/stock_init.py` (étape CI) met l'`/init` et le `ueventd.rc` du recovery stock V1.1.21R7
+    (`prebuilt/`) et `recovery/stock-init/init.rc` (`init.rc` stock : `PATH` / `LD_LIBRARY_PATH` vers `/sbin`, sans
+    le lien `/etc` → `/system/etc` pour garder le fstab de TWRP, sans le service `charger` « critical »). Même
+    `sepolicy` version 30 que le stock.
+17. **Protection d'écriture logicielle de l'eMMC** (noyau stock Autochips, `sw_wp_en` présent dans le noyau
+    V1.1.21R7) : depuis Android, écrire `RECOVERY` avec `dd` demande de la couper avant, puis de la remettre :
+    `echo 0 > /sys/kernel/debug/mmc0/sw_wp_en`, `dd`, `sync`, vérifier le hachage de toute la partition,
+    `echo 1 > /sys/kernel/debug/mmc0/sw_wp_en`. Dans TWRP, le fichier n'existait pas sur l'autre unité.
 
 ## Repris du TWRP UJC201 / AC8257 (08/12/2026)
 
@@ -90,7 +106,9 @@ du dépôt noyau) et d'une unité en marche. **Rien n'a encore été flashé sur
 ## Flasher TWRP
 
 - SP Flash Tool, onglet Download, cocher **seulement** `RECOVERY` ;
-- ou, depuis le stock en adb root, écrire la partition `RECOVERY` avec `dd` (sauvegarde complète faite avant).
+- ou, depuis le stock en adb root, écrire la partition `RECOVERY` avec `dd` (sauvegarde complète faite avant ;
+  protection d'écriture `sw_wp_en` coupée puis remise, piège 17). C'est ce chemin qui a marché sur l'autre AC8227L
+  (fastboot n'y était pas disponible).
 
 Entrer dans le recovery : menu du LK (« Select Boot Mode »), ou `adb reboot recovery`.
 

@@ -19,8 +19,11 @@ CI: `.github/workflows/build-twrp.yml` (Actions tab, "Run workflow"). The build 
 ## Before flashing (not tested on a unit)
 - Back up the whole eMMC (SP Flash Tool, **Readback** tab only): ready-made list in
   [`scatter/`](scatter/README.en.md).
-- The stock LK uses verified boot ("green" = locked): an image not signed by Jancar may be refused (red screen).
-  Normal boot is not affected.
+- Image without a Jancar signature: the LK may refuse it if its policy checks the recovery (red screen). Normal boot
+  is not affected. "green" does not tell whether the LK checks. An unsigned TWRP booted from `RECOVERY` on another
+  AC8227L unit (not a Jancar).
+- Starts with the `/init` of the stock V1.1.21R7 recovery (the TWRP init hangs at coldboot with the stock kernel):
+  [docs/RECOVERY.en.md](docs/RECOVERY.en.md), pitfall 16.
 - Flash: SP Flash Tool, Download tab, tick **only** `RECOVERY`. Never Format All nor Firmware Upgrade.
 - LK boot counter (metazone `0x101A2`): reset to 0 by stock Android; after more than 4 failed boots the LK starts
   the recovery.

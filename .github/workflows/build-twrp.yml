@@ -93,6 +93,11 @@ jobs:
             -e DEVICE_PATH -e DEVICE_NAME -e MAKEFILE_NAME -e TWRP_TAG \
             ubuntu:18.04 bash /w/build.sh
 
+      - name: Stock recovery init (coldboot)
+        # /init, init.rc and ueventd.rc of the stock V1.1.21R7 recovery instead of those built with TWRP: with the
+        # stock 3.18 kernel the TWRP init hangs at coldboot on an AC8227L unit (docs/RECOVERY.md, pitfall 16).
+        run: sudo python3 device-tree/tools/twrp/stock_init.py /mnt/twrp/twrp_8227l.img
+
       - name: Check the image
         run: |
           IMG=/mnt/twrp/twrp_8227l.img
@@ -148,9 +153,13 @@ jobs:
 
             NON TESTÉ SUR UNE UNITÉ. Avant de flasher :
             - sauvegarder la partition RECOVERY (SP Flash Tool, onglet Readback uniquement) ;
-            - l'unité est en démarrage vérifié « green » (LK verrouillé) : une image recovery non signée par
-              Jancar peut être refusée par le LK (écran rouge) ; le démarrage normal reste intact.
+            - image sans signature Jancar : le LK peut la refuser si sa politique vérifie le recovery (écran rouge) ;
+              le démarrage normal reste intact. Une TWRP non signée a démarré depuis RECOVERY sur une autre AC8227L
+              (pas une Jancar), pas encore essayé sur une JCAC10003.
+            - /init, init.rc et ueventd.rc du recovery stock V1.1.21R7 (l'init de TWRP bloque au coldboot avec le
+              noyau stock 3.18 sur une AC8227L).
             Flash : SP Flash Tool, onglet Download, cocher SEULEMENT « RECOVERY » (jamais Format All / Firmware Upgrade),
-            ou `fastboot flash recovery twrp_8227l.img` si le LK accepte fastboot.
+            ou depuis Android root avec `dd` après `echo 0 > /sys/kernel/debug/mmc0/sw_wp_en` (protection d'écriture
+            Autochips, la remettre à 1 ensuite) : voir docs/RECOVERY.md.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
