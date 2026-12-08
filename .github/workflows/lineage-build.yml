@@ -1,0 +1,24 @@
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Registration stub only. GitHub starts a workflow_dispatch workflow only if a file of that name is on the default
+# branch; the run then uses the file of the branch picked in "Use workflow from": the real LineageOS builds are
+# .github/workflows/lineage-build.yml of the lineage-15.1 and lineage-16.0 branches. Run from main, it stops at once.
+name: LineageOS build (lineage_8227l_demo)
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish a prerelease. Pick the lineage-15.1 or lineage-16.0 branch above."
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wrong branch
+        run: |
+          echo "::error::Run this workflow from the lineage-15.1 or lineage-16.0 branch, not main."
+          exit 1
