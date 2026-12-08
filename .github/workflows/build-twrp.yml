@@ -1,7 +1,7 @@
 name: Build TWRP (JCAC10003 / AC8227L)
 
 # TWRP 3.x on the omni twrp-9.0 minimal manifest (last one with the old build system that suits an Android 8.1
-# device with a 3.18 kernel), stock V1.1.80R6 kernel. The build runs in an Ubuntu 18.04 container: the 9.0 host
+# device with a 3.18 kernel), stock V1.1.21R7 kernel (the one of the project owner's unit). The build runs in an Ubuntu 18.04 container: the 9.0 host
 # tools (python 2, OpenJDK 8, prebuilt flex/bison) do not run on the 22.04+ runners.
 on:
   push:
@@ -143,7 +143,7 @@ jobs:
           body: |
             Branche ${{ github.ref_name }}, commit ${{ github.sha }}. Version affichée par TWRP : ${{ env.TWRP_TAG }}.
             TWRP pour Jancar JCAC10003 (Autochips AC8227L, 1024 x 600), manifeste omni twrp-9.0,
-            noyau stock V1.1.80R6 (3.18.79, 18/11/2025).
+            noyau stock V1.1.21R7 (3.18.79, 07/05/2024), celui de l'unité JCAC10003.
 
             NON TESTÉ SUR UNE UNITÉ. Avant de flasher :
             - sauvegarder la partition RECOVERY (SP Flash Tool, onglet Readback uniquement) ;

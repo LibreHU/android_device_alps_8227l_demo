@@ -1,5 +1,6 @@
 # TWRP for the Jancar JCAC10003 (Autochips AC8227L = MT8127 family, 4 x Cortex-A7, Mali-450, 1024 x 600 LVDS).
-# Values from the stock V1.1.80R6 images (boot.img header, recovery.fstab, scatter).
+# Values from the stock V1.1.21R7 images of the project owner's unit (boot.img header, recovery.fstab, GPT); the
+# V1.1.80R6 images have the same header values.
 DEVICE_PATH := device/alps/8227l_demo
 
 # Architecture
@@ -14,7 +15,7 @@ TARGET_BOOTLOADER_BOARD_NAME := 8227L_demo
 TARGET_NO_BOOTLOADER := true
 TARGET_OTA_ASSERT_DEVICE := 8227L_demo,8227l_demo
 
-# Kernel: stock 3.18.79 of V1.1.80R6 (prebuilt/README.md). The stock kernel only unpacks gzip ramdisks.
+# Kernel: stock 3.18.79 of V1.1.21R7, the one the unit runs (prebuilt/README.md). It only unpacks gzip ramdisks.
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/kernel
 BOARD_KERNEL_BASE := 0x80000000
 BOARD_KERNEL_PAGESIZE := 2048

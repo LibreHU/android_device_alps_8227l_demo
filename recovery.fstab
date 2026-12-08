@@ -1,12 +1,11 @@
-# TWRP fstab (v1) of the JCAC10003, from the stock V1.1.80R6 recovery.fstab and scatter
+# TWRP fstab (v1) of the JCAC10003, from the stock recovery.fstab and GPT of the V1.1.21R7 unit (V1.1.80R6: same
+# partitions; its /data line only adds "quota")
 # mount point  fs    device                                                    flags
 /system        ext4  /dev/block/platform/soc/11230000.mmc/by-name/ANDROID      flags=display="System"
 /vendor        ext4  /dev/block/platform/soc/11230000.mmc/by-name/VENDOR       flags=display="Vendor";backup=1
 /jancar        ext4  /dev/block/platform/soc/11230000.mmc/by-name/jancar       flags=display="Jancar";backup=1
 /data          ext4  /dev/block/platform/soc/11230000.mmc/by-name/userdata     flags=encryptable=footer;length=-16384
 /cache         ext4  /dev/block/platform/soc/11230000.mmc/by-name/CACHE
-/protect_f     ext4  /dev/block/platform/soc/11230000.mmc/by-name/PROTECT_F    flags=display="Protect F";backup=1
-/protect_s     ext4  /dev/block/platform/soc/11230000.mmc/by-name/PROTECT_S    flags=display="Protect S";backup=1
 
 /boot          emmc  /dev/block/platform/soc/11230000.mmc/by-name/BOOTIMG
 /recovery      emmc  /dev/block/platform/soc/11230000.mmc/by-name/RECOVERY     flags=backup=1
@@ -22,6 +21,11 @@
 /secro         emmc  /dev/block/platform/soc/11230000.mmc/by-name/SEC_RO       flags=display="SEC_RO";backup=1
 /seccfg        emmc  /dev/block/platform/soc/11230000.mmc/by-name/SECCFG       flags=display="SECCFG";backup=1
 /misc          emmc  /dev/block/platform/soc/11230000.mmc/by-name/MISC
+# Raw images: PROTECT_F / PROTECT_S are empty (never formatted) on the V1.1.21R7 unit and the stock fstab does not
+# mount them, so an ext4 entry would make the backup fail. FRP = /persistent of the stock fstab.
+/protect_f     emmc  /dev/block/platform/soc/11230000.mmc/by-name/PROTECT_F    flags=display="Protect F";backup=1
+/protect_s     emmc  /dev/block/platform/soc/11230000.mmc/by-name/PROTECT_S    flags=display="Protect S";backup=1
+/persistent    emmc  /dev/block/platform/soc/11230000.mmc/by-name/FRP          flags=display="FRP";backup=1
 
 /external_sd   vfat  /dev/block/mmcblk1p1  /dev/block/mmcblk1  flags=display="Carte SD";storage;wipeingui;removable
 /usb-otg       vfat  /dev/block/sda1       /dev/block/sda      flags=display="USB";storage;wipeingui;removable

@@ -1,4 +1,4 @@
-# From the stock V1.1.80R6 recovery (init.recovery.ac8227l.rc); the USB gadget itself is set by TWRP
+# From the stock recovery (init.recovery.ac8227l.rc, identical in V1.1.21R7 and V1.1.80R6); the USB gadget itself is set by TWRP
 on init
     # the MT8127 USB controller enumerates only in "cmode 1" (stock: 2 at boot, 1 when debuggable)
     write /sys/devices/platform/mt_usb/cmode 1

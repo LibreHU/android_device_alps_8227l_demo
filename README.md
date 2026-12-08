@@ -7,7 +7,7 @@ famille MediaTek MT8127, 4 × Cortex-A7, GPU Mali-450, écran LVDS 1024 × 600).
 | Élément | Valeur |
 |---|---|
 | Manifeste | `minimal-manifest-twrp/platform_manifest_twrp_omni`, branche `twrp-9.0` |
-| Noyau | **stock** V1.1.80R6 (3.18.79, 18/11/2025), `prebuilt/kernel` ([détail](prebuilt/README.md)) |
+| Noyau | **stock** V1.1.21R7 (3.18.79, 07/05/2024), celui de l'unité, `prebuilt/kernel` ([détail](prebuilt/README.md)) |
 | Partitions | `recovery.fstab` (tirée du `recovery.fstab` et du scatter stock) |
 | Thème | `landscape_mdpi` (1024 × 600), français par défaut |
 

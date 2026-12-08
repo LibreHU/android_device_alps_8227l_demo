@@ -7,7 +7,7 @@ MediaTek MT8127 family, 4 × Cortex-A7, Mali-450 GPU, 1024 × 600 LVDS panel). S
 | Item | Value |
 |---|---|
 | Manifest | `minimal-manifest-twrp/platform_manifest_twrp_omni`, branch `twrp-9.0` |
-| Kernel | **stock** V1.1.80R6 (3.18.79, 2025-11-18), `prebuilt/kernel` ([details](prebuilt/README.md)) |
+| Kernel | **stock** V1.1.21R7 (3.18.79, 2024-05-07), the one the unit runs, `prebuilt/kernel` ([details](prebuilt/README.md)) |
 | Partitions | `recovery.fstab` (from the stock `recovery.fstab` and scatter) |
 | Theme | `landscape_mdpi` (1024 × 600), French by default |
 
