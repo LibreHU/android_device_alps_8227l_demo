@@ -31,6 +31,16 @@ Known pitfalls and differences from the AC8257: [docs/RECOVERY.en.md](docs/RECOV
 - The stock vendor libraries were built against the Android 8.1 `/system`. Those using `libgui` / `libui` /
   `libstagefright` (OMX, camera, reverse camera) may miss symbols under Android 9: compatibility libraries ("shims")
   may be needed. **Start with 15.1**, same version as the vendor.
+- **Keymaster**: the stock vendor keymaster 3.0 implementation needs `libkeymaster_staging`, removed in Android 9,
+  and `keystore` would wait forever for the HAL declared by the vendor manifest. `keymaster/` provides a software
+  keymaster (Android 9 `SoftKeymasterDevice` + the 3.0 wrapper of `keystore`, AOSP `android-9.0.0_r1`) in
+  `/system/lib/hw`: the vendor service takes it when its own fails to load. The Jancar TEE keymaster
+  (`keystore.ac8227l.so`) is not used.
+- **LibreHU apps** in `/system/priv-app` (`librehu/`, APKs downloaded by `librehu/fetch_apks.sh`, run by the CI):
+  service, launcher, OTA, phone, FM, widgets, steering wheel keys, sources, Android Auto, CarPlay, with the
+  whitelist of their privileged permissions (`ro.control_privapp_permissions=log` like the stock) and
+  `librehu_grants`. No ViPER4Android (driver in `/vendor`), LibreHU Disc or KernelSU (stock 3.18 kernel). The
+  service has no MCU profile for the JCAC10003 yet. Apps target Android 9: nothing in 15.1.
 
 ## Build
 CI: `.github/workflows/lineage-build.yml`, started **by hand** (Actions tab, "Run workflow"), Ubuntu 18.04

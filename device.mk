@@ -40,3 +40,44 @@ PRODUCT_COPY_FILES += \
 # Device nodes of the stock root /ueventd.rc (reverse camera driver, camera video node)
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/ueventd.ac8227l.rc:root/ueventd.ac8227l.rc
+
+# Software Keymaster 3.0 (keymaster/): the stock vendor keymaster implementation needs libkeymaster_staging, an
+# Android 8.1 library absent from Android 9, and keystore would wait for the HAL declared by the vendor manifest
+# forever. The stock vendor service falls back to this /system/lib/hw implementation.
+PRODUCT_PACKAGES += \
+    android.hardware.keymaster@3.0-impl-librehu
+
+# LibreHU apps in /system/priv-app (service, launcher, OTA, phone, FM, widgets, steering wheel keys, sources,
+# Android Auto, CarPlay), with the whitelist of their privileged permissions (librehu/privapp-permissions-librehu.xml;
+# APKs from librehu/fetch_apks.sh, which checks it; a missing APK is skipped). Same set as the AC8257 ROM without
+# ViPER4Android (driver in /vendor), LibreHU Disc (no drive) and the KernelSU parts (no KernelSU in the stock kernel).
+# Apps targeting Android 9: not for LineageOS 15.1.
+PRODUCT_PACKAGES += \
+    $(foreach app,LibreHUService LibreHULauncher LibreHUOTA LibreHUDialer LibreHUFM LibreHUWidgets \
+        LibreHUBtnRemap LibreHUEasySource LibreHUAndroidAuto LibreHUCarPlay,\
+        $(if $(wildcard $(LOCAL_PATH)/librehu/$(app).apk),$(app)))
+
+# Apps with compressed native libraries (librehu/native_libs.py, installed as is by librehu/Android.mk): their
+# extracted 32-bit libraries in /system/priv-app/<app>/lib/arm/, where Android 9 looks for them for a system app (it
+# never extracts them itself).
+librehu_lib_app = $(patsubst %-lib,%,$(notdir $(patsubst %/,%,$(dir $(patsubst %/,%,$(dir $(1)))))))
+PRODUCT_COPY_FILES += \
+    $(foreach f,$(wildcard $(LOCAL_PATH)/librehu/*-lib/arm/*.so),\
+        $(f):$(TARGET_COPY_OUT_SYSTEM)/priv-app/$(call librehu_lib_app,$(f))/lib/arm/$(notdir $(f)))
+
+# Speed precompilation (full native code) of these apps when the ROM is built (Android 9 dexpreopt)
+PRODUCT_DEXPREOPT_SPEED_APPS += \
+    LibreHUService LibreHULauncher LibreHUOTA LibreHUDialer LibreHUFM LibreHUWidgets \
+    LibreHUBtnRemap LibreHUEasySource LibreHUAndroidAuto LibreHUCarPlay
+
+# Every permission to the LibreHU apps, without asking the user (head unit apps: Android Auto, CarPlay and the
+# service start without a visible screen where a request could show):
+# - default-permissions-librehu.xml (librehu/permissions): dangerous permissions granted by Android at first boot;
+# - librehu_grants (librehu/boot/librehu_grants.sh), at each boot: every dangerous permission asked (updated apps
+#   included), overlay, settings, install, VPN and screen capture without asking, no battery saving, notification
+#   access, accessibility (BtnRemap), device admin (Android Auto), LibreHU Launcher as default home while none is
+#   chosen;
+# - config_defaultListenerAccessPackages (overlay): notification access at first boot.
+PRODUCT_PACKAGES += \
+    default-permissions-librehu.xml \
+    librehu_grants

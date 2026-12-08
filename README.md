@@ -31,6 +31,16 @@ Pièges connus et différences avec l'AC8257 : [docs/RECOVERY.md](docs/RECOVERY.
 - Les bibliothèques du vendor stock ont été compilées contre le `/system` d'Android 8.1. Celles qui utilisent
   `libgui` / `libui` / `libstagefright` (OMX, caméra, recul) peuvent manquer de symboles sous Android 9 : il faudra
   peut-être des bibliothèques de compatibilité (« shims »). **Commencer par la 15.1**, même version que le vendor.
+- **Keymaster** : l'implémentation keymaster 3.0 du vendor stock demande `libkeymaster_staging`, retirée d'Android 9,
+  et `keystore` attendrait sans fin le HAL déclaré par le manifest du vendor. `keymaster/` fournit un keymaster
+  logiciel (`SoftKeymasterDevice` d'Android 9 + wrapper 3.0 de `keystore`, AOSP `android-9.0.0_r1`) dans
+  `/system/lib/hw` : le service vendor le prend quand le sien ne se charge pas. Le keymaster TEE de Jancar
+  (`keystore.ac8227l.so`) n'est pas utilisé.
+- **Applis LibreHU** dans `/system/priv-app` (`librehu/`, APK téléchargés par `librehu/fetch_apks.sh`, lancé par la CI) :
+  service, launcher, OTA, téléphone, FM, widgets, touches au volant, sources, Android Auto, CarPlay, avec la liste
+  blanche de leurs permissions privilégiées (`ro.control_privapp_permissions=log` comme le stock) et
+  `librehu_grants`. Pas ViPER4Android (pilote dans `/vendor`), ni LibreHU Disc, ni KernelSU (noyau stock 3.18).
+  Le service n'a pas encore de profil MCU pour la JCAC10003. Applis pour Android 9 : rien en 15.1.
 
 ## Construire
 CI : `.github/workflows/lineage-build.yml`, lancée **à la main** (onglet Actions, « Run workflow »), conteneur

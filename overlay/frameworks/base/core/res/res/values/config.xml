@@ -10,4 +10,7 @@
     <!-- No vibrator, no telephony radio -->
     <bool name="config_voice_capable">false</bool>
     <bool name="config_sms_capable">false</bool>
+    <!-- LibreHU: notification access of the LibreHU apps from the first boot, without asking (current title in the
+         Launcher, EasySource, LED blinking of the service); librehu_grants then grants it at each boot. -->
+    <string name="config_defaultListenerAccessPackages" translatable="false">org.librehu.launcher:org.librehu.easysource:org.librehu.service</string>
 </resources>

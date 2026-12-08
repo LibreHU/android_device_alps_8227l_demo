@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+librehu/*.apk
+librehu/*.apk.part
+librehu/*.raw
+librehu/*-lib/

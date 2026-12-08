@@ -87,6 +87,8 @@ jobs:
           if [ -d external/chromium-webview/prebuilt/arm ]; then
             (cd external/chromium-webview && git lfs install --local && git lfs pull --include "prebuilt/arm/*") || true
           fi
+          # LibreHU apps (latest-<branch> releases), checked against the privileged permission whitelist
+          device/alps/8227l_demo/librehu/fetch_apks.sh
           # genfscon fuseblk of LineageOS vs the Jancar vendor policy (docs/RECOVERY.md, BoardConfig.mk)
           device/alps/8227l_demo/tools/patch_lineage_sources.sh
           # The build reads no Git metadata: room for the output

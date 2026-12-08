@@ -1,3 +1,4 @@
 # Copyright (C) 2026 LibreHU
 # SPDX-License-Identifier: AGPL-3.0-or-later
 /system/bin/mtz_bootok    u:object_r:mtz_bootok_exec:s0
+/system/bin/librehu_grants    u:object_r:librehu_boot_exec:s0
