@@ -70,6 +70,18 @@ on boot
     chown root system /jancar/preupdate
     chmod 0775 /jancar/preupdate
 
+# Factory touch calibration (gt9xx_props), as ivi-services does on the stock firmware: without it the touch of some
+# Jancar panels is mirrored or off the screen. /jancar is mounted by the stock vendor fstab before "on boot".
+on boot
+    start librehu_touchcal
+
+service librehu_touchcal /system/bin/sh /system/bin/librehu_touchcal.sh
+    user root
+    group root
+    oneshot
+    disabled
+    seclabel u:r:shell:s0
+
 # Set by the stock /init.jancar.rc once the boot is complete
 on property:sys.boot_completed=1
     # CarPlay over the Autochips Bluetooth stack of the stock vendor

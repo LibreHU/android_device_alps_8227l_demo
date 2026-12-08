@@ -32,6 +32,11 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/init.ac8227l.librehu.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/init.ac8227l.librehu.rc
 
+# Factory touch calibration of the Goodix panel at boot (gt9xx_props from /jancar/config/pointercal*.xml), as
+# ivi-services does on the stock firmware
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/rootdir/etc/librehu_touchcal.sh:$(TARGET_COPY_OUT_SYSTEM)/bin/librehu_touchcal.sh
+
 # Device nodes of the stock root /ueventd.rc (reverse camera driver, camera video node)
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/ueventd.ac8227l.rc:root/ueventd.ac8227l.rc
