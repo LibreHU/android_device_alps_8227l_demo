@@ -4,7 +4,7 @@
 #
 # LineageOS for the Jancar JCAC10003 (Autochips AC8227L = MT8127 family, 4 x Cortex-A7, Mali-450, 1024 x 600 LVDS).
 # Built: boot image (stock kernel + LineageOS ramdisk) and system image. The vendor partition stays the stock one.
-# Values from the stock V1.1.80R6 boot.img header, scatter and kernel config (docs/RECOVERY.md).
+# Values from the stock boot.img headers (V1.1.80R6 and V1.1.21R7: same), scatter and kernel config (docs/RECOVERY.md).
 DEVICE_PATH := device/alps/8227l_demo
 
 # Architecture
@@ -24,7 +24,8 @@ TARGET_NO_RECOVERY := true
 # The stock kernel has CONFIG_ANDROID_BINDER_IPC_32BIT=y: 32-bit binder ABI in the system
 TARGET_USES_64_BIT_BINDER := false
 
-# Kernel: stock 3.18.79 of V1.1.80R6 (prebuilt/README.md); it only unpacks gzip ramdisks.
+# Kernel: stock 3.18.79 of V1.1.21R7, the firmware of the stock vendor (its modules need it: prebuilt/README.md);
+# it only unpacks gzip ramdisks.
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/kernel
 BOARD_KERNEL_BASE := 0x80000000
 BOARD_KERNEL_PAGESIZE := 2048
