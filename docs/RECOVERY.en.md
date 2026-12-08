@@ -67,6 +67,21 @@ of the kernel repository) and a running unit. **Nothing has been flashed on a un
 
 Entering the recovery: LK menu ("Select Boot Mode"), or `adb reboot recovery`.
 
+## Fastboot
+
+`adb reboot bootloader` does not reach fastboot: the Jancar LK removed the MediaTek RTC check ("close Check RTC to
+know if system want to reboot to Fastboot"). The stock preloader still accepts, for a short time at each boot, the
+MediaTek tool keywords on its USB serial port ("MediaTek PreLoader USB VCOM", 0e8d:2000): it answers `FASTBOOT` with
+`TOOBTSAF` and hands boot mode 99 to the LK, which starts fastboot (USB 0bb4:0c01). Nothing is written.
+
+```bash
+python3 tools/mtk_fastboot.py
+```
+Start the script, then reboot the unit (`adb reboot`, or ignition off / on) with the USB cable on the port SP Flash
+Tool uses. Then `fastboot devices` (the screen may stay black: the Jancar LK leaves the backlight to the ARM2).
+Useful: `fastboot boot <image>` boots an image from memory without writing anything (no check in that LK path). Do
+not run `fastboot flashing unlock`: it waits for a Volume + confirmation, and unlocking wipes the data.
+
 ## Existing trees and repositories
 
 - [twrpdtgen/android_device_alps_8227L_demo](https://github.com/twrpdtgen/android_device_alps_8227L_demo) (branch
