@@ -31,3 +31,7 @@ PRODUCT_COPY_FILES += \
 # Device permissions of the stock /init.jancar.rc (boot ramdisk), without its daemons
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/init.ac8227l.librehu.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/init.ac8227l.librehu.rc
+
+# Device nodes of the stock root /ueventd.rc (reverse camera driver, camera video node)
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/rootdir/etc/ueventd.ac8227l.rc:root/ueventd.ac8227l.rc

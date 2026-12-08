@@ -18,7 +18,8 @@ Autochips **AC8227L** de la famille MediaTek MT8127, 4 × Cortex-A7, Mali-450, �
 ## Ce que l'arbre reprend du stock
 - adresses et en-tête du `boot.img` stock, `os_version` 12.0.0 / correctif 2021-10 (TEE) ;
 - `fstab.enableswap` du ramdisk stock (zram 1 Gio, appelé par le `init.ac8227l.rc` du vendor) ;
-- droits des périphériques du `/init.jancar.rc` stock (UART du MCU, `gpios_ioctl`, MFi, rétroéclairage), sans ses démons ni ses modes 0777 ;
+- droits et propriétés du `/init.jancar.rc` stock V1.1.21R7 (UART du MCU, `gpios_ioctl`, puce anti-copie, rétroéclairage, `i2c-1` / `i2c-2`, réglages sysfs, `/jancar/config`, logo, CarPlay Bluetooth, SpeedPlay) en groupe `system`, sans ses démons ni ses modes 0666 / 0777 ;
+- nœuds `/dev/backcardrv` et `/dev/video10` du `/ueventd.rc` stock (`ueventd.ac8227l.rc`) pour la caméra de recul du vendor ;
 - remise à 0 du compteur de démarrages du LK après chaque démarrage (`mtz_bootok`, MetaZone `0x101A2`) ;
 - densité 160, nom d'appareil `8227L_demo`.
 
