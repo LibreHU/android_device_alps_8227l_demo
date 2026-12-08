@@ -58,7 +58,7 @@ of the kernel repository) and a running unit. **Nothing has been flashed on a un
     kernel is fine, and the final DT is the same (the unit's ODMDTBO applied to both DTBs: no difference).
 14. **Stock firmware and security**: the stock ramdisk's `/init.jancar.rc` opens adb on the network (port 5555),
     turns SELinux permissive once Android has booted (`setenforce 0`) and sets several devices to 0777. The LibreHU
-    ROM only keeps the useful permissions (MCU UART, `gpios_ioctl`, MFi, backlight), as 0660.
+    ROM only keeps the useful permissions (MCU UART, `gpios_ioctl`, Jancar anti-copy check `mfi_encrypt`, backlight), as 0660.
 
 ## Flashing TWRP
 

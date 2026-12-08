@@ -60,7 +60,7 @@ du dépôt noyau) et d'une unité en marche. **Rien n'a encore été flashé sur
     noyau V1.1.80R6 convient, et le DT final est le même (ODMDTBO de l'unité appliqué aux deux DTB : aucun écart).
 14. **Firmware stock et sécurité** : le `/init.jancar.rc` du ramdisk stock ouvre adb sur le réseau (port 5555), passe
     SELinux en permissif une fois Android démarré (`setenforce 0`) et met plusieurs périphériques en 0777. La ROM
-    LibreHU reprend seulement les droits utiles (UART du MCU, `gpios_ioctl`, MFi, rétroéclairage), en 0660.
+    LibreHU reprend seulement les droits utiles (UART du MCU, `gpios_ioctl`, contrôle anti-copie Jancar `mfi_encrypt`, rétroéclairage), en 0660.
 
 ## Flasher TWRP
 
