@@ -1,0 +1,7 @@
+cc_binary {
+    name: "mtz_bootok",
+    srcs: ["mtz_bootok.c"],
+    shared_libs: ["liblog"],
+    init_rc: ["mtz_bootok.rc"],
+    cflags: ["-Wall", "-Werror"],
+}

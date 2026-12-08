@@ -1,0 +1,196 @@
+name: LineageOS 15.1 build (lineage_8227l_demo)
+
+# Boot image (stock kernel + LineageOS ramdisk) and system image of LineageOS 15.1 for the Jancar JCAC10003
+# (AC8227L), on the stock vendor partition (never rebuilt). By hand only (Actions tab, "Run workflow"): no ROM build
+# without the owner's go-ahead. The build runs in an Ubuntu 18.04 container (Oreo host tools: python 2, OpenJDK 8).
+# Disk: sources in /mnt, output and ccache in /.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish a prerelease (lineage-15.1-8227l-<date>-<sha>). Unticked: images kept 14 days as an artifact."
+        type: boolean
+        default: false
+
+concurrency:
+  group: lineage-15.1-8227l
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    permissions:
+      contents: write
+    env:
+      DEVICE: 8227l_demo
+      LUNCH: lineage_8227l_demo-userdebug
+    steps:
+      - name: Job clock
+        run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Free the runner's disk
+        run: |
+          df -h / /mnt
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost \
+            /usr/share/swift /usr/local/.ghcup /usr/local/share/powershell /usr/local/share/chromium \
+            /usr/local/lib/node_modules /opt/microsoft /opt/google /usr/lib/jvm /usr/local/julia* /opt/az \
+            /usr/local/share/vcpkg /usr/share/miniconda /usr/local/aws-cli /usr/local/aws-sam-cli \
+            /usr/share/kotlinc /opt/pipx /usr/local/n /usr/share/sbt "$HOME/.rustup" "$HOME/.cargo"
+          sudo docker image prune -a -f >/dev/null 2>&1 || true
+          sudo mkdir -p /mnt/lineage /home/runner/out /home/runner/.ccache /home/runner/flash
+          sudo chown "$USER" /mnt/lineage /home/runner/out /home/runner/.ccache /home/runner/flash
+          df -h / /mnt
+
+      - name: Swap (8 GiB)
+        run: |
+          sudo fallocate -l 8G /mnt/swapfile && sudo chmod 600 /mnt/swapfile && sudo mkswap /mnt/swapfile >/dev/null && sudo swapon /mnt/swapfile
+          free -g
+
+      - name: ccache
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/.ccache
+          key: lineage-15.1-8227l-ccache-${{ github.sha }}
+          restore-keys: lineage-15.1-8227l-ccache-
+
+      - name: Sources and build (Ubuntu 18.04 container)
+        id: build
+        timeout-minutes: 330
+        run: |
+          cat > /home/runner/build.sh <<'SH'
+          set -eo pipefail
+          export DEBIAN_FRONTEND=noninteractive LC_ALL=C USER=root
+          apt-get update -qq
+          apt-get install -y -qq bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs gnupg \
+            gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev \
+            libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip \
+            zlib1g-dev openjdk-8-jdk python python3 unzip >/dev/null
+          curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo > /usr/local/bin/repo && chmod a+x /usr/local/bin/repo
+          git config --global user.name "LibreHU CI"; git config --global user.email "ci@librehu.invalid"
+          git config --global color.ui false
+          cd /src
+          repo init -u https://github.com/LineageOS/android.git -b lineage-15.1 --depth=1 -g default,-darwin,-mips --no-clone-bundle
+          mkdir -p .repo/local_manifests
+          cat > .repo/local_manifests/8227l.xml <<XML
+          <?xml version="1.0" encoding="UTF-8"?>
+          <manifest>
+            <project name="LibreHU/android_device_alps_8227l_demo" path="device/alps/8227l_demo" remote="github" revision="lineage-15.1" />
+            <project name="LibreHU/android_vendor_jancar_8227l_demo" path="vendor/jancar/8227l_demo" remote="github" revision="main" />
+          </manifest>
+          XML
+          for i in 1 2 3 4; do
+            repo sync -c -j8 --no-tags --no-clone-bundle --optimized-fetch --force-sync && break
+            echo "repo sync failed ($i), again"; sleep 60
+          done
+          # The WebView prebuilt may be a Git LFS pointer after repo sync: only the 32-bit one is used.
+          if [ -d external/chromium-webview/prebuilt/arm ]; then
+            (cd external/chromium-webview && git lfs install --local && git lfs pull --include "prebuilt/arm/*") || true
+          fi
+          # genfscon fuseblk of LineageOS vs the Jancar vendor policy (docs/RECOVERY.md, BoardConfig.mk)
+          device/alps/8227l_demo/tools/patch_lineage_sources.sh
+          # The build reads no Git metadata: room for the output
+          rm -rf .repo/project-objects .repo/projects
+          df -h /src /out
+          export OUT_DIR=/out USE_CCACHE=1 CCACHE_DIR=/ccache CCACHE_EXEC=/usr/bin/ccache WITHOUT_CHECK_API=true
+          ccache -M 4G >/dev/null
+          source build/envsetup.sh
+          lunch "$LUNCH"
+          ( while sleep 300; do echo "$(tail -n 1 /logs/build.log | cut -c1-160) | disk $(df -h /out | awk 'NR==2{print $4}') free"; done ) &
+          timeout --signal=INT --kill-after=3m "$BUILD_MINUTES"m make -j"$(nproc)" bootimage systemimage > /logs/build.log 2>&1
+          ls -la "/out/target/product/$DEVICE"
+          SH
+          LEFT=$(( (JOB_START + 320 * 60 - $(date +%s)) / 60 ))
+          docker run --rm -v /mnt/lineage:/src -v /home/runner/out:/out -v /home/runner/.ccache:/ccache \
+            -v /home/runner:/logs -v /home/runner/build.sh:/build.sh:ro \
+            -e DEVICE -e LUNCH -e BUILD_MINUTES="$LEFT" ubuntu:18.04 bash /build.sh
+        continue-on-error: true
+
+      - name: What failed
+        if: always()
+        run: |
+          grep -n -E "FAILED:|error:|ninja: build stopped|#### failed|neverallow" /home/runner/build.log | head -80 || true
+          tail -n 60 /home/runner/build.log || true
+          df -h / /mnt
+
+      - name: Check and pack the images
+        if: steps.build.outcome == 'success'
+        run: |
+          P=/home/runner/out/target/product/$DEVICE
+          sudo chown -R "$USER" /home/runner/out
+          python3 - "$P/boot.img" <<'PY'
+          import struct, sys
+          b = open(sys.argv[1], 'rb').read(1632)
+          assert b[:8] == b'ANDROID!', 'not an Android boot image'
+          ks, ka, rs, ra, ss, sa, ta, ps = struct.unpack('<8I', b[8:40])
+          osv = struct.unpack('<I', b[44:48])[0]
+          print('kernel %#x @%#x, ramdisk %#x @%#x, tags %#x, page %d, os_version %#x' % (ks, ka, rs, ra, ta, ps, osv))
+          assert (ka, ra, ta, ps) == (0x80008000, 0x84000000, 0x86900000, 2048), 'addresses differ from the stock image'
+          assert osv == 0x1800015a, 'os_version / patch level differ from the stock headers (12.0.0, 2021-10)'
+          PY
+          [ "$(stat -c %s "$P/boot.img")" -le 16777216 ] || { echo "::error::boot.img larger than BOOTIMG"; exit 1; }
+          if grep -q '(genfscon fuseblk ' "$P/system/etc/selinux/plat_sepolicy.cil"; then
+            echo "::error::plat_sepolicy.cil labels fuseblk: conflict with the Jancar vendor policy, the unit would not boot"
+            exit 1
+          fi
+          D=$(date -u +%Y%m%d)
+          N=lineage-15.1-8227l-$D-${GITHUB_SHA::7}
+          echo "RELEASE=$N" >> "$GITHUB_ENV"
+          cp "$P/boot.img" /home/runner/flash/boot.img
+          zstd -T0 -10 "$P/system.img" -o /home/runner/flash/system.img.zst
+          cp "$P/system/build.prop" /home/runner/flash/build.prop
+          (cd /home/runner/flash && sha256sum boot.img system.img.zst build.prop > SHA256SUMS && cat SHA256SUMS)
+
+      - name: Upload images
+        if: steps.build.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lineage-15.1-8227l-images
+          path: /home/runner/flash
+          retention-days: 14
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lineage-15.1-8227l-build-log
+          path: /home/runner/build.log
+          if-no-files-found: ignore
+
+      - name: Room for the ccache archive
+        if: always()
+        run: sudo rm -rf /home/runner/out; df -h /
+
+      - name: Save ccache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: /home/runner/.ccache
+          key: lineage-15.1-8227l-ccache-${{ github.sha }}
+
+      - name: Publish prerelease
+        if: steps.build.outcome == 'success' && inputs.publish
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            /home/runner/flash/boot.img
+            /home/runner/flash/system.img.zst
+            /home/runner/flash/SHA256SUMS
+          name: LineageOS 15.1 JCAC10003 (AC8227L) - ${{ env.RELEASE }}
+          tag_name: ${{ env.RELEASE }}
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          body: |
+            LineageOS 15.1 (userdebug) pour Jancar JCAC10003 (Autochips AC8227L), branche ${{ github.ref_name }},
+            commit ${{ github.sha }}. Noyau stock V1.1.80R6, partition vendor stock (pas fournie, celle de l'unité).
+
+            NON TESTÉ SUR UNE UNITÉ. Avant : sauvegarde complète (SP Flash Tool, Readback). Flash : `boot.img` sur
+            BOOTIMG et `system.img` (décompressé : `zstd -d system.img.zst`) sur ANDROID, par TWRP (Installer > Image)
+            ou SP Flash Tool (Download, ces deux partitions seulement). Jamais Format All ni Firmware Upgrade.
+            Retour au stock : remettre boot.img et system.img stock. Voir docs/RECOVERY.md.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Result
+        if: always()
+        run: test "${{ steps.build.outcome }}" = success

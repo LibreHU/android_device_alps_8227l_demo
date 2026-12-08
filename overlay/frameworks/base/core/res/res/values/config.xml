@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 LibreHU
+     SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<resources>
+    <!-- A head unit: no battery, always powered while the car runs -->
+    <bool name="config_automatic_brightness_available">false</bool>
+    <integer name="config_screenBrightnessSettingDefault">160</integer>
+    <!-- No vibrator, no telephony radio -->
+    <bool name="config_voice_capable">false</bool>
+    <bool name="config_sms_capable">false</bool>
+</resources>

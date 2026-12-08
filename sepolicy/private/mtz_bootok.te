@@ -1,0 +1,11 @@
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# mtz_bootok (mtz_bootok/): resets the LK boot counter in the MetaZone once Android has booted. A domain is needed
+# for init to start it. /dev/mtz is a metazone_device, a type of the stock vendor policy that the system policy
+# cannot name (Treble rules): the domain is permissive (userdebug builds only, as on the AC8257 tree).
+type mtz_bootok, domain, coredomain;
+type mtz_bootok_exec, exec_type, file_type;
+
+init_daemon_domain(mtz_bootok)
+permissive mtz_bootok;

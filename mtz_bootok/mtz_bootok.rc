@@ -1,0 +1,9 @@
+service mtz_bootok /system/bin/mtz_bootok
+    class late_start
+    user root
+    group root
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start mtz_bootok

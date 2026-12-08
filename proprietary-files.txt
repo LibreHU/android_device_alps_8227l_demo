@@ -1,0 +1,34 @@
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Stock /system libraries that the stock JCAC10003 vendor partition links against and that LineageOS does not build
+# (the vendor is VNDK-lite: its libraries load these from /system/lib). Found with readelf on every ELF of the stock
+# vendor (NEEDED not in the vendor and not an AOSP library), then their own NEEDED.
+# extract-files.sh takes them from a device (adb) or a dumped /system; first set from the JCAC10S08 firmware.
+
+# Audio HAL (audio.primary.ac8227l.so, audio.usb.ac8227l.so) and engineering-mode audio
+lib/libaudiocustparam.so
+lib/libaudioprimarydevicehalifclient.so
+lib/libaudiotoolkit.so
+lib/libblisrc.so
+lib/libmtk_drvb_sys.so
+
+# NVRAM access used by libaudiocustparam
+lib/libcustom_nvram_mtk.so
+lib/libnvram_mtk.so
+lib/libnvram_platform_mtk.so
+lib/libnvram_sec_mtk.so
+
+# Camera and video codecs (libcam.*, libMtkOmxVdecEx.so)
+lib/libGdmaScalerPipe.so
+lib/libJpgDecPipe.so
+lib/libJpgEncPipe.so
+lib/libmhalImageCodec.so
+lib/libSwJpgCodec.so
+
+# HIDL interfaces of the vendor HAL services (autochips audio, dvr, usb; mediatek dfps, keymaster attestation)
+lib/vendor.autochips.hardware.audio@1.0.so
+lib/vendor.autochips.hardware.dvr@1.0.so
+lib/vendor.autochips.hardware.usb@1.1.so
+lib/vendor.mediatek.hardware.dfps@1.0.so
+lib/vendor.mediatek.hardware.keymaster_attestation@1.0.so

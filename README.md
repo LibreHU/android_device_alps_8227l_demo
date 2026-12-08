@@ -1,25 +1,49 @@
-# android_device_alps_8227l_demo
+# LineageOS 15.1 — Jancar JCAC10003 (Autochips AC8227L)
 
 *English: [README.en.md](README.en.md)*
 
-Arbres pour l'autoradio Jancar **JCAC10003** (Autochips **AC8227L**, famille MT8127 : 4 × Cortex-A7, Mali-450,
-écran LVDS 1024×600, Android 8.1 stock, noyau 3.18). Projet [LibreHU](https://github.com/LibreHU).
+Arbre LineageOS 15.1 (Android 8.1, comme le stock) pour l'autoradio Jancar **JCAC10003** (carte JAC_829C1, SoC
+Autochips **AC8227L** de la famille MediaTek MT8127, 4 × Cortex-A7, Mali-450, écran LVDS 1024 × 600). Nom stock :
+`8227L_demo`. Projet [LibreHU](https://github.com/LibreHU). **Non testé sur une unité.**
 
-| Branche | Contenu |
+| Élément | Choix |
 |---|---|
-| `main` | ce fichier et les outils SP Flash Tool ([`scatter/`](scatter/README.md)) |
-| `TWRP` | arbre de recovery TWRP (noyau stock) + CI |
-| `lineage-15.1`, `lineage-16.0` | arbres LineageOS (noyau stock, vendor stock) + CI |
+| Construit | `boot.img` (noyau stock + ramdisk LineageOS) et `system.img` |
+| Noyau | **stock** V1.1.80R6 (3.18.79), `prebuilt/kernel` ([détail](prebuilt/README.md)) |
+| Vendor | partition **stock** de l'unité, jamais reconstruite (Android 8.1, Treble « VNDK-lite », politique SELinux 27.0) |
+| Fichiers propriétaires | [android_vendor_jancar_8227l_demo](https://github.com/LibreHU/android_vendor_jancar_8227l_demo) (`proprietary-files.txt`, `extract-files.sh`) |
+| Binder | 32 bits (noyau stock) |
+| Variante | `userdebug` (le LK ajoute `androidboot.selinux=permissive`) |
 
-Fichiers propriétaires : [android_vendor_jancar_8227l_demo](https://github.com/LibreHU/android_vendor_jancar_8227l_demo).
-Noyau en cours de reconstruction : [android_kernel_autochips_AC8227L](https://github.com/LibreHU/android_kernel_autochips_AC8227L).
+## Ce que l'arbre reprend du stock
+- adresses et en-tête du `boot.img` stock, `os_version` 12.0.0 / correctif 2021-10 (TEE) ;
+- `fstab.enableswap` du ramdisk stock (zram 1 Gio, appelé par le `init.ac8227l.rc` du vendor) ;
+- remise à 0 du compteur de démarrages du LK après chaque démarrage (`mtz_bootok`, MetaZone `0x101A2`) ;
+- densité 160, nom d'appareil `8227L_demo`.
 
-## Recovery et pièges
+Pièges connus et différences avec l'AC8257 : [docs/RECOVERY.md](docs/RECOVERY.md).
 
-[`docs/RECOVERY.md`](docs/RECOVERY.md) : démarrage vérifié, compteur de démarrages du LK, TEE, taille, différences
-avec l'AC8257 (pas de pied AVB), dépôts existants.
+## Construire
+CI : `.github/workflows/lineage-build.yml`, lancée **à la main** (onglet Actions, « Run workflow »), conteneur
+Ubuntu 18.04. À la maison :
 
-## SP Flash Tool
+```bash
+repo init -u https://github.com/LineageOS/android.git -b lineage-15.1
+```
+Ajouter l'arbre (`device/alps/8227l_demo`, branche `lineage-15.1`) et le vendor (`vendor/jancar/8227l_demo`,
+branche `main`) dans `.repo/local_manifests`, `repo sync`, puis :
 
-[`scatter/`](scatter/README.md) : scatter pour une unité 2 Go / 64 Go et liste Readback prête à charger pour
-sauvegarder toute l'eMMC avant d'essayer quoi que ce soit. **Jamais Format All ni Firmware Upgrade.**
+```bash
+device/alps/8227l_demo/tools/patch_lineage_sources.sh
+```
+```bash
+source build/envsetup.sh && lunch lineage_8227l_demo-userdebug && make -j$(nproc) bootimage systemimage
+```
+
+## Flasher (quand une image existera)
+1. Sauvegarde complète : SP Flash Tool, onglet Readback ([`scatter/`](scatter/README.md)).
+2. `boot.img` sur `BOOTIMG`, `system.img` sur `ANDROID` : TWRP (Installer › Image) ou SP Flash Tool (Download,
+   ces deux partitions seulement). **Jamais Format All ni Firmware Upgrade.**
+3. Effacer `data` et `cache` (TWRP) au premier passage depuis le stock.
+
+Retour au stock : remettre `boot.img` et `system.img` de la sauvegarde.
