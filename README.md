@@ -14,6 +14,11 @@ Arbres pour l'autoradio Jancar **JCAC10003** (Autochips **AC8227L**, famille MT8
 Fichiers propriétaires : [android_vendor_jancar_8227l_demo](https://github.com/LibreHU/android_vendor_jancar_8227l_demo).
 Noyau en cours de reconstruction : [android_kernel_autochips_AC8227L](https://github.com/LibreHU/android_kernel_autochips_AC8227L).
 
+## Recovery et pièges
+
+[`docs/RECOVERY.md`](docs/RECOVERY.md) : démarrage vérifié, compteur de démarrages du LK, TEE, taille, différences
+avec l'AC8257 (pas de pied AVB), dépôts existants.
+
 ## SP Flash Tool
 
 [`scatter/`](scatter/README.md) : scatter pour une unité 2 Go / 64 Go et liste Readback prête à charger pour

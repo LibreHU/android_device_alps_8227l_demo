@@ -14,6 +14,11 @@ Trees for the Jancar **JCAC10003** head unit (Autochips **AC8227L**, MT8127 fami
 Proprietary files: [android_vendor_jancar_8227l_demo](https://github.com/LibreHU/android_vendor_jancar_8227l_demo).
 Kernel being rebuilt: [android_kernel_autochips_AC8227L](https://github.com/LibreHU/android_kernel_autochips_AC8227L).
 
+## Recovery and pitfalls
+
+[`docs/RECOVERY.en.md`](docs/RECOVERY.en.md): verified boot, LK boot counter, TEE, size, differences from the AC8257
+(no AVB footer), existing repositories.
+
 ## SP Flash Tool
 
 [`scatter/`](scatter/README.en.md): scatter for a 2 GB / 64 GB unit and a ready-to-load Readback list to back up the
