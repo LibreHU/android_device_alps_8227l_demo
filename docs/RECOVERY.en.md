@@ -69,6 +69,21 @@ of the kernel repository) and a running unit. **Nothing has been flashed on a un
     formatted; the stock fstab does not mount `PROTECT_F` / `PROTECT_S`), and so is `seccfg`. TWRP backs them up as
     raw images (`PROTECT_F`, `PROTECT_S`, and `FRP` = `/persistent`), not as ext4.
 
+## Taken from the UJC201 / AC8257 TWRP (2026-12-08)
+
+- **Touch calibration** at TWRP start (`/sbin/librehu_touchcal.sh`, service `librehu_touchcal`): like
+  `librehu_touchcal` of the AC8257 ROM and the stock `ivi-services`, the `A B C D E F Div` matrix of the panel's node
+  (first 19 characters of `/proc/gt9xx_config`) in `/jancar/config/pointercal-1024x600.xml` or `pointercal.xml` is
+  written to `gt9xx_props` (the `jancar` partition is mounted read-only in `/tmp` to read it). Without it the touch
+  can be mirrored or off the screen.
+- **Image version**: `adb shell getprop ro.librehu.twrp` = `8227L-b<run>-<commit>` (also shown by TWRP).
+- **Boot menu**: `/sbin/bootmenu --test` shows it inside TWRP ([`tools/bootmenu`](../tools/bootmenu/README.md)).
+- **Not taken**, UJC201-specific: `touchfix` (rotated 720 × 1280 portrait panel, touch key zone, inverted backlight,
+  UJC201 MCU: clock, steering-wheel keys, vehicle popups; the JCAC10003 MCU speaks another protocol and the stock
+  recovery only talks to it to update its firmware), key navigation (front keys go through the MCU), rotated theme,
+  BCB on `para`, LibreHU zips inside the image (RECOVERY is 16 MiB), TWRP 12.1 source patches (this tree is TWRP
+  9.0, kernel 3.18).
+
 ## Flashing TWRP
 
 - SP Flash Tool, Download tab, tick **only** `RECOVERY`;

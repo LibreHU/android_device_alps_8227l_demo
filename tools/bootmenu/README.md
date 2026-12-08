@@ -32,7 +32,7 @@ La CI `.github/workflows/bootmenu.yml` publie l'image stock et l'image avec le m
 
 - L'image stock finit par 256 octets de signature (démarrage vérifié du LK MediaTek). L'image avec le menu ne l'a
   pas : un LK verrouillé qui exige la vérification la refusera. Retour : reflasher `boot_stock_v1.1.21r7.img`.
-- Essai sans risque d'abord, dans TWRP : `adb push bootmenu /tmp/`, puis `adb shell /tmp/bootmenu --test`
+- Essai sans risque d'abord, dans TWRP (le binaire y est, `/sbin/bootmenu`) : `adb shell /sbin/bootmenu --test`
   (affiche le menu ; Android = quitter).
 - `prebuilt/boot_stock_v1.1.21r7.img` : `boot.img` de l'unité JCAC10003 du propriétaire du projet (sauvegarde
   eMMC du 08/12/2026), coupé après sa signature (la partition contient ensuite des restes d'une image plus ancienne),

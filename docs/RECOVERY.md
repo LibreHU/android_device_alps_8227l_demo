@@ -72,6 +72,21 @@ du dépôt noyau) et d'une unité en marche. **Rien n'a encore été flashé sur
     zéro (jamais formatées ; le fstab stock ne monte pas `PROTECT_F` / `PROTECT_S`), `seccfg` aussi. TWRP les
     sauvegarde en image brute (`PROTECT_F`, `PROTECT_S`, et `FRP` = `/persistent`), pas en ext4.
 
+## Repris du TWRP UJC201 / AC8257 (08/12/2026)
+
+- **Calibration tactile** au démarrage de TWRP (`/sbin/librehu_touchcal.sh`, service `librehu_touchcal`) : comme
+  `librehu_touchcal` de la ROM AC8257 et `ivi-services` du stock, la matrice `A B C D E F Div` du nœud de la dalle
+  (19 premiers caractères de `/proc/gt9xx_config`) dans `/jancar/config/pointercal-1024x600.xml` ou
+  `pointercal.xml` est écrite dans `gt9xx_props` (la partition `jancar` est montée en lecture seule dans `/tmp` le
+  temps de la lire). Sans elle, le tactile peut être inversé ou hors de l'écran.
+- **Version de l'image** : `adb shell getprop ro.librehu.twrp` = `8227L-b<run>-<commit>` (aussi affichée par TWRP).
+- **Menu de démarrage** : `/sbin/bootmenu --test` l'affiche dans TWRP ([`tools/bootmenu`](../tools/bootmenu/README.md)).
+- **Pas repris**, propre à l'UJC201 : `touchfix` (écran portrait 720 × 1280 tourné, zone de touches sur la dalle,
+  rétroéclairage inversé, MCU UJC201 : horloge, touches au volant, fenêtres véhicule ; le MCU de la JCAC10003 parle
+  un autre protocole et le recovery stock ne lui parle que pour mettre à jour son firmware), navigation aux touches
+  (les touches de façade passent par le MCU), thème tourné, BCB sur `para`, zips LibreHU dans l'image (la
+  partition RECOVERY fait 16 Mio), patchs du code de TWRP 12.1 (cet arbre est en TWRP 9.0, noyau 3.18).
+
 ## Flasher TWRP
 
 - SP Flash Tool, onglet Download, cocher **seulement** `RECOVERY` ;

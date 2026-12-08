@@ -2,6 +2,18 @@
 on init
     # the MT8127 USB controller enumerates only in "cmode 1" (stock: 2 at boot, 1 when debuggable)
     write /sys/devices/platform/mt_usb/cmode 1
+    # build of this image, to check a flash on the unit (getprop ro.librehu.twrp); the CI replaces the value
+    setprop ro.librehu.twrp @TWRP_TAG@
 
 on boot
     write /sys/class/leds/lcd-backlight/brightness 160
+    # factory touch calibration of the Goodix panel (gt9xx_props from /jancar/config/pointercal*.xml), as ivi-services
+    # does on the stock firmware; without it the touch can be mirrored or off the screen
+    start librehu_touchcal
+
+service librehu_touchcal /sbin/sh /sbin/librehu_touchcal.sh
+    user root
+    group root
+    oneshot
+    disabled
+    seclabel u:r:recovery:s0

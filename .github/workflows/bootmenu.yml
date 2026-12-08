@@ -62,7 +62,8 @@ jobs:
           - \`boot_stock_v1.1.21r7_bootmenu.img\` : la même avec le menu. **Pas de signature** : un LK verrouillé qui
             vérifie l'image la refusera ; reflasher alors \`boot_stock_v1.1.21r7.img\` (SP Flash Tool, onglet Download,
             seulement BOOTIMG, jamais Format All ni Firmware Upgrade).
-          - Le menu se teste d'abord dans TWRP : \`adb push bootmenu /tmp/\`, puis \`adb shell /tmp/bootmenu --test\`.
+          - Le menu se teste d'abord dans TWRP (\`/sbin/bootmenu\` dans les builds TWRP récents) :
+            \`adb shell /sbin/bootmenu --test\`.
           EOF
           gh release create "$TAG" dist/* --title "Boot menu AC8227L ${GITHUB_RUN_NUMBER}" --notes-file notes.md \
             --prerelease --target "$GITHUB_SHA"
