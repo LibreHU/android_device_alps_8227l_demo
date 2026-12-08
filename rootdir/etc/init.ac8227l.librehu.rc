@@ -13,7 +13,7 @@ on boot
     # Jancar GPIO driver (/dev/gpios_ioctl: mute, LED, power pins)
     chown system system /dev/gpios_ioctl
     chmod 0660 /dev/gpios_ioctl
-    # Apple MFi coprocessor (CarPlay)
+    # Jancar anti-copy chip check (mfi_encrypt driver, I2C 0x62; not the Apple MFi chip, no reader on JCAC10003)
     chown root system /proc/mfi_encrypt
     chmod 0660 /proc/mfi_encrypt
     # Backlight limits set by the Jancar display settings
