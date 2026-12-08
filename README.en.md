@@ -9,7 +9,7 @@ LineageOS 16.0 tree (Android 9, on the stock Android 8.1 vendor) for the Jancar 
 | Item | Choice |
 |---|---|
 | Built | `boot.img` (stock kernel + LineageOS ramdisk) and `system.img` |
-| Kernel | **stock** V1.1.80R6 (3.18.79), `prebuilt/kernel` ([details](prebuilt/README.md)) |
+| Kernel | **stock** V1.1.21R7 (3.18.79), same firmware as the stock vendor (its Wi-Fi / BT modules need it), `prebuilt/kernel` ([details](prebuilt/README.md)) |
 | Vendor | the unit's **stock** partition, never rebuilt (Android 8.1, "VNDK-lite" Treble, 27.0 SELinux policy) |
 | Proprietary files | [android_vendor_jancar_8227l_demo](https://github.com/LibreHU/android_vendor_jancar_8227l_demo) (`proprietary-files.txt`, `extract-files.sh`) |
 | Binder | 32-bit (stock kernel) |
@@ -18,6 +18,7 @@ LineageOS 16.0 tree (Android 9, on the stock Android 8.1 vendor) for the Jancar 
 ## What the tree takes from stock
 - stock `boot.img` addresses and header, `os_version` 12.0.0 / patch 2021-10 (TEE);
 - `fstab.enableswap` of the stock ramdisk (1 GiB zram, used by the vendor's `init.ac8227l.rc`);
+- device permissions of the stock `/init.jancar.rc` (MCU UART, `gpios_ioctl`, MFi, backlight), without its daemons or 0777 modes;
 - reset of the LK boot counter after each boot (`mtz_bootok`, MetaZone `0x101A2`);
 - density 160, device name `8227L_demo`.
 

@@ -9,7 +9,7 @@ Autochips **AC8227L** de la famille MediaTek MT8127, 4 × Cortex-A7, Mali-450, �
 | Élément | Choix |
 |---|---|
 | Construit | `boot.img` (noyau stock + ramdisk LineageOS) et `system.img` |
-| Noyau | **stock** V1.1.80R6 (3.18.79), `prebuilt/kernel` ([détail](prebuilt/README.md)) |
+| Noyau | **stock** V1.1.21R7 (3.18.79), même firmware que le vendor stock (ses modules Wi-Fi / BT en ont besoin), `prebuilt/kernel` ([détail](prebuilt/README.md)) |
 | Vendor | partition **stock** de l'unité, jamais reconstruite (Android 8.1, Treble « VNDK-lite », politique SELinux 27.0) |
 | Fichiers propriétaires | [android_vendor_jancar_8227l_demo](https://github.com/LibreHU/android_vendor_jancar_8227l_demo) (`proprietary-files.txt`, `extract-files.sh`) |
 | Binder | 32 bits (noyau stock) |
@@ -18,6 +18,7 @@ Autochips **AC8227L** de la famille MediaTek MT8127, 4 × Cortex-A7, Mali-450, �
 ## Ce que l'arbre reprend du stock
 - adresses et en-tête du `boot.img` stock, `os_version` 12.0.0 / correctif 2021-10 (TEE) ;
 - `fstab.enableswap` du ramdisk stock (zram 1 Gio, appelé par le `init.ac8227l.rc` du vendor) ;
+- droits des périphériques du `/init.jancar.rc` stock (UART du MCU, `gpios_ioctl`, MFi, rétroéclairage), sans ses démons ni ses modes 0777 ;
 - remise à 0 du compteur de démarrages du LK après chaque démarrage (`mtz_bootok`, MetaZone `0x101A2`) ;
 - densité 160, nom d'appareil `8227L_demo`.
 

@@ -182,7 +182,7 @@ jobs:
           prerelease: true
           body: |
             LineageOS 16.0 (userdebug) pour Jancar JCAC10003 (Autochips AC8227L), branche ${{ github.ref_name }},
-            commit ${{ github.sha }}. Noyau stock V1.1.80R6, partition vendor stock (pas fournie, celle de l'unité).
+            commit ${{ github.sha }}. Noyau stock V1.1.21R7, partition vendor stock (pas fournie, celle de l'unité).
 
             NON TESTÉ SUR UNE UNITÉ. Avant : sauvegarde complète (SP Flash Tool, Readback). Flash : `boot.img` sur
             BOOTIMG et `system.img` (décompressé : `zstd -d system.img.zst`) sur ANDROID, par TWRP (Installer > Image)

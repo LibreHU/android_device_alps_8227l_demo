@@ -1,0 +1,26 @@
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Device permissions the stock boot ramdisk gives in /init.jancar.rc (JCAC10003 V1.1.21R7), kept to what the
+# platform and LibreHU use, without the world-writable modes and without the Jancar daemons (preinstall, adb-carnet,
+# daemon_service, adb over TCP, "setenforce 0" at boot_completed).
+on boot
+    # MCU / CAN box UARTs
+    chown system system /dev/ttyMT0
+    chmod 0660 /dev/ttyMT0
+    chown system system /dev/ttyMT3
+    chmod 0660 /dev/ttyMT3
+    # Jancar GPIO driver (/dev/gpios_ioctl: mute, LED, power pins)
+    chown system system /dev/gpios_ioctl
+    chmod 0660 /dev/gpios_ioctl
+    # Apple MFi coprocessor (CarPlay)
+    chown root system /proc/mfi_encrypt
+    chmod 0660 /proc/mfi_encrypt
+    # Backlight limits set by the Jancar display settings
+    chown root system /sys/class/leds/lcd-backlight/min_brightness
+    chown root system /sys/class/leds/lcd-backlight/max_brightness
+    chmod 0660 /sys/class/leds/lcd-backlight/min_brightness
+    chmod 0660 /sys/class/leds/lcd-backlight/max_brightness
+    # Jancar configuration partition (screen, touch calibration, CAN box), read by LibreHU-service
+    chown root system /jancar/config
+    chmod 0775 /jancar/config
