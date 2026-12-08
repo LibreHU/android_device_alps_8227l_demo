@@ -53,6 +53,14 @@ du dépôt noyau) et d'une unité en marche. **Rien n'a encore été flashé sur
 12. **Mise à jour USB du LK** : le LK sait flasher depuis une clé USB (`jac.upd` + scatter) les partitions
     `is_upgradable`, sans vérification de signature. C'est une voie de secours, mais aussi un risque : elle peut
     réécrire le preloader et la GPT.
+13. **Noyau et vendor du même firmware** : les modules Wi-Fi, BT, GPS et FM sont dans `/vendor/lib/modules`, et le
+    noyau a `CONFIG_MODVERSIONS=y` : un module ne se charge qu'avec le noyau du firmware pour lequel il a été
+    compilé. Les noyaux V1.1.21R7 (mai 2024) et V1.1.80R6 (novembre 2025) diffèrent. La ROM prend donc le noyau du
+    firmware du vendor de l'unité (V1.1.21R7 dans les branches `lineage-*`). TWRP ne charge pas de module : son
+    noyau V1.1.80R6 convient, et le DT final est le même (ODMDTBO de l'unité appliqué aux deux DTB : aucun écart).
+14. **Firmware stock et sécurité** : le `/init.jancar.rc` du ramdisk stock ouvre adb sur le réseau (port 5555), passe
+    SELinux en permissif une fois Android démarré (`setenforce 0`) et met plusieurs périphériques en 0777. La ROM
+    LibreHU reprend seulement les droits utiles (UART du MCU, `gpios_ioctl`, MFi, rétroéclairage), en 0660.
 
 ## Flasher TWRP
 

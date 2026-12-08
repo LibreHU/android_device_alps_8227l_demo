@@ -51,6 +51,14 @@ of the kernel repository) and a running unit. **Nothing has been flashed on a un
     address, and `preloader.bin` must sit next to it. **Never Format All or Firmware Upgrade.**
 12. **LK USB update**: the LK can flash the `is_upgradable` partitions from a USB stick (`jac.upd` + scatter),
     without any signature check. A rescue path, but also a risk: it can rewrite the preloader and the GPT.
+13. **Kernel and vendor from the same firmware**: the Wi-Fi, BT, GPS and FM modules sit in `/vendor/lib/modules`,
+    and the kernel has `CONFIG_MODVERSIONS=y`: a module only loads with the kernel of the firmware it was built for.
+    The V1.1.21R7 (May 2024) and V1.1.80R6 (November 2025) kernels differ. The ROM therefore takes the kernel of the
+    firmware of the unit's vendor (V1.1.21R7 in the `lineage-*` branches). TWRP loads no module: its V1.1.80R6
+    kernel is fine, and the final DT is the same (the unit's ODMDTBO applied to both DTBs: no difference).
+14. **Stock firmware and security**: the stock ramdisk's `/init.jancar.rc` opens adb on the network (port 5555),
+    turns SELinux permissive once Android has booted (`setenforce 0`) and sets several devices to 0777. The LibreHU
+    ROM only keeps the useful permissions (MCU UART, `gpios_ioctl`, MFi, backlight), as 0660.
 
 ## Flashing TWRP
 
