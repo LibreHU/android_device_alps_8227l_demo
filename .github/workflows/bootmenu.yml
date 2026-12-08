@@ -1,0 +1,68 @@
+name: Boot menu (stock V1.1.21R7 boot image)
+
+# Builds tools/bootmenu (static ARM32, no libc) and packs it as /init of the stock V1.1.21R7 boot image of the
+# project owner's JCAC10003 unit (prebuilt/boot_stock_v1.1.21r7.img: stock kernel + stock ramdisk, untouched).
+# Publishes both images in a prerelease. Untested on a unit.
+on:
+  push:
+    branches: [TWRP]
+    paths:
+      - '.github/workflows/bootmenu.yml'
+      - 'tools/bootmenu/**'
+      - 'prebuilt/boot_stock_v1.1.21r7.img'
+  workflow_dispatch:
+
+concurrency:
+  group: bootmenu-8227l
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld python3-pil
+
+      - name: Build
+        run: |
+          set -e
+          sh tools/bootmenu/build.sh
+          mkdir -p dist
+          cp prebuilt/boot_stock_v1.1.21r7.img dist/
+          python3 tools/bootmenu/mkboot.py prebuilt/boot_stock_v1.1.21r7.img dist/boot_stock_v1.1.21r7_bootmenu.img \
+            --init tools/bootmenu/bootmenu
+          cp tools/bootmenu/bootmenu dist/
+          cp tools/bootmenu/preview/bootmenu.png dist/
+          (cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bootmenu-8227l-${{ github.sha }}
+          path: dist/
+          retention-days: 30
+
+      - name: Prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="bootmenu-8227l-${GITHUB_RUN_NUMBER}"
+          cat > notes.md <<EOF
+          Branche ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::9}.
+          Noyau et ramdisk **stock** JCAC10003-OC2-V1.1.21R7 (unité JCAC10003), menu de démarrage
+          TWRP / Android / Fastboot en /init (Android automatique au bout de 3 s).
+
+          NON TESTÉ SUR UNE UNITÉ.
+          - \`boot_stock_v1.1.21r7.img\` : l'image stock telle quelle (avec sa signature) : retour arrière.
+          - \`boot_stock_v1.1.21r7_bootmenu.img\` : la même avec le menu. **Pas de signature** : un LK verrouillé qui
+            vérifie l'image la refusera ; reflasher alors \`boot_stock_v1.1.21r7.img\` (SP Flash Tool, onglet Download,
+            seulement BOOTIMG, jamais Format All ni Firmware Upgrade).
+          - Le menu se teste d'abord dans TWRP : \`adb push bootmenu /tmp/\`, puis \`adb shell /tmp/bootmenu --test\`.
+          EOF
+          gh release create "$TAG" dist/* --title "Boot menu AC8227L ${GITHUB_RUN_NUMBER}" --notes-file notes.md \
+            --prerelease --target "$GITHUB_SHA"
