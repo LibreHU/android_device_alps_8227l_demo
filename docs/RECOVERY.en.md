@@ -79,8 +79,17 @@ python3 tools/mtk_fastboot.py
 ```
 Start the script, then reboot the unit (`adb reboot`, or ignition off / on) with the USB cable on the port SP Flash
 Tool uses. Then `fastboot devices` (the screen may stay black: the Jancar LK leaves the backlight to the ARM2).
-Useful: `fastboot boot <image>` boots an image from memory without writing anything (no check in that LK path). Do
-not run `fastboot flashing unlock`: it waits for a Volume + confirmation, and unlocking wipes the data.
+**No `fastboot boot`** (checked on 08/12/2026 in the LK 21R7 command table, `fastboot_init` at `0x81e25500`): the
+command is not registered, so `fastboot boot <image>` does nothing and the unit boots normally. Commands actually
+recognized: `getvar:`, `signature`, `flash:`, `erase:`, `continue`, `reboot`, `reboot-bootloader`, `download:`,
+`oem p2u`, `oem reboot-recovery`, `oem unlock`, `oem lock`, `oem key`, `oem lks`, `flashing unlock`, `flashing lock`,
+`flashing get_unlock_ability`.
+
+`fastboot flash` goes through a per-partition permission gate (`download for partition '%s' is not allowed`,
+`failed to get download permission for partition '%s'`); on an `unlocked: no` unit expect a refusal. Do not run
+`fastboot flashing unlock` or `oem unlock`: the confirmation is a **Volume +** press on the SoC keypad matrix
+(`keypad@10011000`, Vol+ = `0x73`, Vol- = `0x72`), which the JCAC10003 front panel does not have, and unlocking wipes
+the data. To write `RECOVERY`, use `dd` from rooted Android or SP Flash Tool.
 
 ## Existing trees and repositories
 

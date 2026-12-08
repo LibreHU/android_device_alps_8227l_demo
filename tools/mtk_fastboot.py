@@ -17,6 +17,8 @@ V1.1.21R7 LK).
 Start it, then reboot the unit (adb reboot, or ignition off / on) with its USB device port wired to the PC (the
 port SP Flash Tool uses). The preloader port is found by its USB ID; --port forces one (COM5, /dev/ttyACM0).
 Then: fastboot devices (the screen may stay black: the Jancar LK leaves the backlight to the ARM2).
+This LK registers no `boot` command, so `fastboot boot <image>` does nothing and the unit boots normally;
+`fastboot flash` is gated per partition and refused while `unlocked: no` (see docs/RECOVERY.md).
 Needs pyserial (pip install pyserial); on Windows, the MediaTek USB VCOM driver of SP Flash Tool; on Linux, access
 to /dev/ttyACM* (dialout group or root) and ModemManager stopped (it probes new serial ports).
 """
