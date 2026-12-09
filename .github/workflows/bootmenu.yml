@@ -62,6 +62,8 @@ jobs:
           - \`boot_stock_v1.1.21r7_bootmenu.img\` : la même avec le menu. **Pas de signature** : un LK verrouillé qui
             vérifie l'image la refusera ; reflasher alors \`boot_stock_v1.1.21r7.img\` (SP Flash Tool, onglet Download,
             seulement BOOTIMG, jamais Format All ni Firmware Upgrade).
+          - TWRP = \`boot-recovery\` dans MISC (démarre la partition RECOVERY) ; Fastboot = \`bootonce-bootloader\`
+            dans MISC (LK modifié seulement). Sortir de fastboot : \`fastboot continue\` (tools/bootmenu/README.md).
           - Le menu se teste d'abord dans TWRP (\`/sbin/bootmenu\` dans les builds TWRP récents) :
             \`adb shell /sbin/bootmenu --test\`.
           EOF

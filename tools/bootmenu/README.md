@@ -8,9 +8,19 @@ en pause, un toucher sur une carte choisit (sans action : Android au bout d'une 
 
 | Choix | Effet |
 |---|---|
-| TWRP | `reboot recovery` |
+| TWRP | `boot-recovery` écrit dans `MISC`, puis redémarrage : le LK démarre la partition `RECOVERY` (ce qu'elle contient : TWRP, recovery stock ou `recovery_test` du noyau LibreHU) |
 | Android | `/init.stock` reprend le nom `/init` puis démarre : init, ueventd, watchdogd et SELinux comme le stock |
-| Fastboot | `reboot bootloader` (fastboot du LK) |
+| Fastboot | `bootonce-bootloader` écrit dans `MISC`, puis redémarrage : fastboot du LK **modifié** seulement (`lk-fastboot-bcb`, méthode dans le vault) ; un LK stock l'ignore et redémarre Android |
+
+Pourquoi `MISC` et pas `reboot recovery` / `reboot bootloader` : avec ces commandes, le noyau stock pose un drapeau
+dans la RTC (`arch_reset`). Le LK V1.1.21R7 ignore celui de fastboot (« close Check RTC ») et ne remet jamais à zéro
+celui de recovery : l'unité démarrerait le recovery à chaque fois. Le LK lit `MISC` à chaque démarrage (après le
+drapeau RTC et le compteur MetaZone `0x101A2`).
+
+Commande restée dans `MISC` : le LK modifié n'efface pas `bootonce-bootloader`, donc `fastboot reboot` revient en
+fastboot. Sortir par `fastboot continue` (démarre `BOOTIMG` sans redémarrer : le menu efface la commande avant de
+lancer Android) ou `fastboot flash MISC misc-zero.img` puis `fastboot reboot` (`fastboot erase MISC` ne fait rien sur
+ce LK). Le menu efface aussi un `boot-recovery` resté (cas où `BOOTIMG` démarre quand même).
 
 Sans écran (fb0 absent ou format inconnu) : Android directement. Cartes empilées : seule la coordonnée Y du
 tactile compte, un axe X inversé (dalles dont `pointercal.xml` inverse X) ne change rien.

@@ -8,7 +8,12 @@
  *    (liens vers ../init) et le contexte SELinux de /init restent ceux du stock ;
  *  - ecran fb0 1024x600 sans rotation ; tactile mtk-tpd (GT9xx) ; cartes empilees : seul Y compte (un axe X
  *    inverse, comme sur certaines dalles Jancar, ne change rien) ;
- *  - TWRP : reboot(RESTART2, "recovery") ; Fastboot : reboot(RESTART2, "bootloader") (fastboot du LK) ;
+ *  - TWRP : commande "boot-recovery" dans MISC puis redemarrage simple ; Fastboot : "bootonce-bootloader" dans
+ *    MISC (lu seulement par le LK modifie, voir LK-UNLOCK.md du vault / docs/LK.md du noyau). Pas de
+ *    reboot(RESTART2, "recovery"/"bootloader") : le noyau stock poserait alors un drapeau RTC que le LK 21R7
+ *    ignore (fastboot) ou ne remet jamais a zero (recovery : recovery a chaque demarrage) ;
+ *  - avant de lancer Android, une commande "boot-recovery" / "bootonce-bootloader" restee dans MISC est effacee
+ *    (LK qui a demarre BOOTIMG quand meme : "fastboot continue", LK stock qui ignore bootonce-bootloader) ;
  *  - toute erreur d'affichage -> Android directement ; sans action : Android au bout de AUTOBOOT_S secondes.
  *
  * Modes :  /init (PID 1, boot normal) ; bootmenu --test (dans TWRP : affiche et reagit, Android = quitter).
@@ -24,7 +29,7 @@ static sl sys6(sl n,sl a,sl b,sl c,sl d,sl e,sl f){
 void*memset(void*d,int c,unsigned int n){volatile unsigned char*p=d;while(n--)*p++=(unsigned char)c;return d;}
 void*memcpy(void*d,const void*s,unsigned int n){volatile unsigned char*p=d;const unsigned char*q=s;while(n--)*p++=*q++;return d;}
 /* numeros ARM EABI (arch/arm/include/uapi/asm/unistd.h) */
-enum{SYS_exit=1,SYS_read=3,SYS_write=4,SYS_close=6,SYS_execve=11,SYS_getpid=20,SYS_sync=36,SYS_rename=38,
+enum{SYS_exit=1,SYS_read=3,SYS_write=4,SYS_close=6,SYS_execve=11,SYS_getpid=20,SYS_sync=36,SYS_rename=38,SYS_fsync=118,
  SYS_ioctl=54,SYS_umount2=52,SYS_reboot=88,SYS_munmap=91,SYS_nanosleep=162,SYS_mmap2=192,SYS_clock_gettime=263,
  SYS_openat=322,SYS_mkdirat=323,SYS_mknodat=324,SYS_ppoll=336,SYS_mount=21};
 #define AT_FDCWD -100
@@ -134,11 +139,40 @@ static int tp_open(int tries,int quiet){
   if(t+1<tries)msleep(40);}
  if(!quiet)klog("mtk-tpd pas encore la, recherche continue",0);return -1;}
 
+/* ------------------------------------------------------------------ MISC (bootloader message) */
+#define BCB_CMD 32	/* struct bootloader_message.command */
+static int has_line(const char*b,const char*l){	/* une ligne de b vaut exactement l */
+ while(*b){const char*q=l,*p=b;while(*q&&*p==*q){p++;q++;}if(!*q&&(*p=='\n'||!*p))return 1;
+  while(*b&&*b!='\n')b++;if(*b)b++;}
+ return 0;}
+static int misc_open(void){	/* partition GPT "MISC" de mmcblk0 (nom en majuscules sur ces unites) */
+ char p[64],b[256];
+ for(int t=0;t<30;t++){
+  for(int i=1;i<64;i++){
+   char*o=pstr(p,"/sys/class/block/mmcblk0p");o=pnum(o,i);pstr(o,"/uevent");
+   if(rdfile(p,b,sizeof b)<=0||!has_line(b,"PARTNAME=MISC"))continue;
+   o=pstr(p,"/sys/class/block/mmcblk0p");o=pnum(o,i);pstr(o,"/dev");
+   const char*n=testmode?"/tmp/bm_misc":"/dev/bm_misc";
+   if(mknode(p,n,0060000/*S_IFBLK*/)<0){klog("MISC : mknod echec",0);return -1;}
+   return op(n,O_RDWR|O_CLOEXEC);}
+  msleep(100);}
+ klog("MISC introuvable",0);return -1;}
+static int misc_cmd(const char*cmd){	/* ecrit la commande (cmd vide = effacer) */
+ char c[BCB_CMD];memset(c,0,sizeof c);for(int i=0;cmd[i]&&i<BCB_CMD-1;i++)c[i]=cmd[i];
+ int fd=misc_open();if(fd<0)return -1;
+ sl r=sys(SYS_write,fd,c,BCB_CMD,0);sys(SYS_fsync,fd,0,0,0);cl(fd);
+ klog(r==BCB_CMD?"MISC : ":"MISC : ecriture echec ",cmd[0]?cmd:"(efface)");return r==BCB_CMD?0:-1;}
+static void misc_clear_stale(void){	/* PID 1 : commande restee alors que le LK a demarre BOOTIMG */
+ char c[BCB_CMD];int fd=misc_open();if(fd<0)return;
+ sl r=sys(SYS_read,fd,c,BCB_CMD,0);cl(fd);if(r!=BCB_CMD)return;
+ c[BCB_CMD-1]=0;
+ if(streq(c,"boot-recovery")||streq(c,"bootonce-bootloader")){klog("MISC : commande restee : ",c);misc_cmd("");}}
+
 /* ------------------------------------------------------------------ actions */
 enum{A_NONE=-1,A_TWRP=0,A_ANDROID=1,A_FASTBOOT=2};
-static void do_reboot(const char*arg){
- klog("reboot ",arg);sys(SYS_sync,0,0,0,0);msleep(100);
- sys(SYS_reboot,0xfee1dead,672274793,0xA1B2C3D4/*RESTART2*/,arg);
+static void do_reboot(const char*cmd){	/* cmd : commande MISC, ou 0 = redemarrage normal */
+ if(cmd)misc_cmd(cmd);
+ klog("reboot ",cmd?cmd:"");sys(SYS_sync,0,0,0,0);msleep(100);
  sys(SYS_reboot,0xfee1dead,672274793,0x01234567/*RESTART*/,0);
  for(;;)msleep(1000);}
 
@@ -147,6 +181,7 @@ static void boot_android(void){
  if(testmode){klog("test : Android choisi (rien d'autre hors PID 1)",0);sys(SYS_exit,0,0,0,0);}
  if(fbm)sys(SYS_munmap,fbm,fbsz,0,0);
  cl(fbfd);
+ misc_clear_stale();		/* apres l'affichage du menu : l'eMMC est la, pas d'attente ajoutee */
  klog("init stock",0);
  cl(kmsg);kmsg=-1;
  sys(SYS_umount2,"/dev",2/*MNT_DETACH*/,0,0);
@@ -156,7 +191,7 @@ static void boot_android(void){
  sys(SYS_rename,"/init.stock","/init",0,0);
  char*av[]={"/init",0};
  sys(SYS_execve,"/init",av,g_envp,0);
- do_reboot("recovery");}
+ do_reboot("boot-recovery");}
 
 /* ------------------------------------------------------------------ interface */
 static int pressed=-1,msg=0,paused=0,dirty=1;static s64 t0,tlast;
@@ -173,8 +208,8 @@ static int card_at(int y){for(int i=0;i<3;i++)if(y>=card_y[i]&&y<card_y[i]+CARD_
 
 static void choose(int a){
  pressed=a;msg=a==A_TWRP?MSG_TWRP:a==A_FASTBOOT?MSG_FASTBOOT:MSG_BOOTING;draw(now_ms());msleep(a==A_ANDROID?50:350);
- if(a==A_TWRP)do_reboot("recovery");
- if(a==A_FASTBOOT)do_reboot("bootloader");
+ if(a==A_TWRP)do_reboot("boot-recovery");
+ if(a==A_FASTBOOT)do_reboot("bootonce-bootloader");
  boot_android();}
 
 static void run(void){
