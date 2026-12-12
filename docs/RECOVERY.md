@@ -112,6 +112,13 @@ du dépôt noyau) et d'une unité en marche. **Rien n'a encore été flashé sur
     détail dans le [README](../README.md)), un clic par cran de molette. Clé Jancar = `(répétition << 24) |
     (canal << 16) | (max << 8) | min` ; façade : appui si `min ≤ octet 1 ≤ max`, 255 = relâché ; molette : octet 1 =
     max et octet 2 = min.
+20. **Lecture de fichiers dans TWRP 9.0** (build 9, 12/12/2026 : « pas de temp cpu ») : `TWFunc::read_file(fichier,
+    string&)` de TWRP 9.0 fait `file >> results` et ne lit que le **premier mot** ; TWRP 12.1 (UJC201) lit toutes les
+    lignes. Les patchs repris de l'UJC201 lisaient ainsi `CPU:` au lieu de `CPU: 40 °C` (barre d'état), `K` au lieu de
+    la ligne de `/tmp/twpopup` (fenêtres vides) et `2024-05-07` au lieu de la date et de l'heure de `/tmp/mcu_time`
+    (horloge jamais réglée sur le MCU). Correctif (`apply_twrp_patches_8227l.py`) : lecture du fichier entier
+    (`istreambuf_iterator`). Vérifié par un essai `g++` avec les contenus réels (ancienne lecture : `CPU:`, `K`,
+    `sscanf` = 3 ; nouvelle : lignes entières, `sscanf` = 7).
 
 ## Repris du TWRP UJC201 / AC8257 (08/12/2026)
 

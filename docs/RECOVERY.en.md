@@ -107,6 +107,12 @@ of the kernel repository) and a running unit. **Nothing has been flashed on a un
     [README](../README.en.md)), one click per knob detent. Jancar key = `(repeat << 24) | (channel << 16) |
     (max << 8) | min`; front panel: press when `min <= byte 1 <= max`, 255 = released; knob: byte 1 = max and
     byte 2 = min.
+20. **Reading files in TWRP 9.0** (build 9, 2026-12-12: "no CPU temperature"): `TWFunc::read_file(file, string&)`
+    of TWRP 9.0 does `file >> results` and reads the **first word** only; TWRP 12.1 (UJC201) reads all the lines. The
+    patches taken from the UJC201 thus read `CPU:` instead of `CPU: 40 °C` (status bar), `K` instead of the
+    `/tmp/twpopup` line (empty popups) and `2024-05-07` instead of the date and time of `/tmp/mcu_time` (clock never
+    set from the MCU). Fix (`apply_twrp_patches_8227l.py`): the whole file is read (`istreambuf_iterator`). Checked
+    with a `g++` test on the real contents (old read: `CPU:`, `K`, `sscanf` = 3; new: whole lines, `sscanf` = 7).
 
 ## Taken from the UJC201 / AC8257 TWRP (2026-12-08)
 

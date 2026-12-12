@@ -10,7 +10,8 @@ copied in tools/twrp/ujc201/), keeping what is not specific to the UJC201:
      variable, not "return -1"), so the anchor differs from the UJC201 one (android-12.1).
   2. Theme landscape_mdpi/ui.xml (1024 x 600): header "%tw_cpu_temp%" instead of "CPU: %tw_cpu_temp% °C".
   3. gui/pages.cpp: windows drawn over every page (/tmp/twpopup, written by jacfix: steering wheel key, wheelkeys
-     prompt) and the clock set from the MCU (/tmp/mcu_time, local time, mktime() in the TWRP time zone).
+     prompt) and the clock set from the MCU (/tmp/mcu_time, local time, mktime() in the TWRP time zone). Files read
+     whole (jac_read_all): TWFunc::read_file(string&) of TWRP 9.0 reads one word only.
   4. gui/ (objects.hpp, pages.hpp, pages.cpp): key navigation (steering wheel / front keys through jacfix, USB
      keyboard): frame on the active element, arrows / VOL+ VOL- / OK (tools/twrp/ujc201/keynav/keynav.inc).
   5. Theme (tools/twrp/jac8227l_theme.py, like ujc201_theme.py): Advanced entries (vehicle / MCU dashboard, MCU info,
@@ -37,9 +38,11 @@ DATA_OLD_90 = '''		value = TWFunc::to_string(convert_temp);
 	else if (varName == "tw_battery")'''
 DATA_NEW_90 = '''#ifdef TW_CUSTOM_CPU_TEMP_PATH
 		{
-			/* JAC8227L-statustext : ready-made line (written by jacfix) */
-			string txt;
-			if (TWFunc::read_file(EXPAND(TW_CUSTOM_CPU_TEMP_PATH), txt) == 0 && txt.find("CPU") != string::npos) {
+			/* JAC8227L-statustext : ready-made line (written by jacfix). Whole file: TWFunc::read_file(string&) of
+			 * TWRP 9.0 reads one word ("file >> results": "CPU:" only), TWRP 12.1 reads the lines. */
+			std::ifstream f(EXPAND(TW_CUSTOM_CPU_TEMP_PATH));
+			string txt((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+			if (f.is_open() && txt.find("CPU") != string::npos) {
 				while (!txt.empty() && (txt[txt.size() - 1] == '\\n' || txt[txt.size() - 1] == '\\r'))
 					txt.erase(txt.size() - 1);
 				value = txt;
@@ -51,6 +54,24 @@ DATA_NEW_90 = '''#ifdef TW_CUSTOM_CPU_TEMP_PATH
 		return 0;
 	}
 	else if (varName == "tw_battery")'''
+# The UJC201 popup / MCU clock code reads /tmp/twpopup and /tmp/mcu_time with TWFunc::read_file(string&), which
+# reads the whole file in TWRP 12.1 but one word in TWRP 9.0 ("file >> results"): "K" instead of the popup line,
+# "2024-05-07" instead of the date and time (the clock was never set). Here: a reader of the whole file.
+READ_ALL = """#include <fstream>
+#include <iterator>
+/* JAC8227L-readall : whole file (the string variant of TWFunc::read_file in TWRP 9.0 stops at the first blank) */
+static int jac_read_all(const std::string& fn, std::string& results)
+{
+	std::ifstream file(fn.c_str());
+	if (!file.is_open())
+		return -1;
+	results.assign((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+	return 0;
+}
+"""
+PAGES_RENDER_NEW_90 = u.PAGES_RENDER_NEW.replace('#include <math.h>\n', '#include <math.h>\n' + READ_ALL, 1) \
+    .replace('TWFunc::read_file(', 'jac_read_all(')
+assert 'jac_read_all("/tmp/mcu_time"' in PAGES_RENDER_NEW_90 and 'jac_read_all("/tmp/twpopup"' in PAGES_RENDER_NEW_90
 UI_OLD = '<text>{@cpu_temp=CPU: %tw_cpu_temp% °C}</text>'
 UI_NEW = '<text>%tw_cpu_temp%</text>'
 
@@ -62,7 +83,7 @@ def main():
     j = lambda p: os.path.join(root, p)
     u.patch(j('data.cpp'), DATA_OLD_90, DATA_NEW_90, 'JAC8227L-statustext')
     u.patch(j('gui/theme/landscape_mdpi/ui.xml'), UI_OLD, UI_NEW, UI_NEW, count=1)
-    u.patch(j('gui/pages.cpp'), u.PAGES_RENDER_OLD, u.PAGES_RENDER_NEW, 'UJC201-popup')
+    u.patch(j('gui/pages.cpp'), u.PAGES_RENDER_OLD, PAGES_RENDER_NEW_90, 'UJC201-popup')
     u.patch(j('gui/pages.cpp'), u.PAGES_UPDATE_OLD, u.PAGES_UPDATE_NEW, 'UJC201 : fenetre apparue')
     u.keynav(root)
     la, ui = j('gui/theme/common/landscape.xml'), j('gui/theme/landscape_mdpi/ui.xml')
