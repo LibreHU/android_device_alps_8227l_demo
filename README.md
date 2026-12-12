@@ -16,6 +16,7 @@ Autochips **AC8227L** de la famille MediaTek MT8127, 4 × Cortex-A7, Mali-450, �
 > - politique vendor stock 8.1 : init d'Android 10 lit encore `nonplat_sepolicy.cil` et garde le mapping `27.0`
 >   (vérifié dans `system/core/init/selinux.cpp` et `system/sepolicy` de lineage-17.1) ;
 > - liste des permissions privilégiées d'Android 10 (`librehu/privileged-permissions-android10.txt`) ;
+> - SELinux : les types des fichiers de `/system` ont l'attribut `system_file_type` (exigé par `sepolicy_tests` d'Android 10) ;
 > - CI : même `lineage-build.yml`, sources `lineage-17.1`, releases `lineage-17.1-8227l-<date>-<sha>`.
 
 | Élément | Choix |

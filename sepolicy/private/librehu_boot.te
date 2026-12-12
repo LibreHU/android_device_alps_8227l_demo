@@ -5,7 +5,7 @@
 # permission to the LibreHU apps). Own domain as mtz_bootok and the AC8257 tree (the Android 9 init refuses a service
 # without a domain transition); permissive on its own (userdebug builds only).
 type librehu_boot, domain, coredomain;
-type librehu_boot_exec, exec_type, file_type;
+type librehu_boot_exec, exec_type, file_type, system_file_type;
 
 init_daemon_domain(librehu_boot)
 permissive librehu_boot;

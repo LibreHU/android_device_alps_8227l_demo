@@ -16,6 +16,7 @@ LineageOS 16.0 tree (Android 9, on the stock Android 8.1 vendor) for the Jancar 
 > - stock 8.1 vendor policy: the Android 10 init still reads `nonplat_sepolicy.cil` and keeps the `27.0` mapping
 >   (checked in `system/core/init/selinux.cpp` and `system/sepolicy` of lineage-17.1);
 > - Android 10 privileged permission list (`librehu/privileged-permissions-android10.txt`);
+> - SELinux: the types of `/system` files carry the `system_file_type` attribute (required by the Android 10 `sepolicy_tests`);
 > - CI: same `lineage-build.yml`, `lineage-17.1` sources, releases `lineage-17.1-8227l-<date>-<sha>`.
 
 | Item | Choice |
