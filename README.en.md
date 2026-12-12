@@ -47,6 +47,8 @@ Product: `lineage.mk` (LineageOS 15.1 only looks for `device/*/8227l_demo/lineag
 `lunch lineage_8227l_demo`; the `lineage_8227l_demo.mk` name of the 16.0 and later branches gives "Can not locate
 config makefile", first CI build). WebView: Git LFS file of the `external/chromium-webview/prebuilt/arm` project,
 fetched by the CI (Git LFS, else GitHub's LFS server) and checked (`unzip -t`).
+Jack (the Oreo Java compiler): the CI re-enables TLSv1 / TLSv1.1 in the `java.security` of the container's
+OpenJDK 8u372 (else "SSL error when connecting to the Jack server") and gives it 4 GB (`ANDROID_JACK_VM_ARGS`).
 
 ## Flashing (once an image exists)
 1. Full backup: SP Flash Tool, Readback tab ([`scatter/`](scatter/README.en.md)).

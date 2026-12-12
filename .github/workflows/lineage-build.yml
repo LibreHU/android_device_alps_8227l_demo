@@ -66,6 +66,12 @@ jobs:
             gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev \
             libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip \
             zlib1g-dev openjdk-8-jdk python python3 unzip >/dev/null
+          # Jack (the Oreo Java toolchain) talks TLSv1 to its local server. OpenJDK 8u372 of Ubuntu 18.04 disables
+          # TLSv1 and TLSv1.1 in java.security: "SSL error when connecting to the Jack server" (run 49016915600).
+          # Re-enable them in this throwaway container only.
+          J=/etc/java-8-openjdk/security/java.security
+          sed -i -E '/^jdk.tls.disabledAlgorithms=/ s/TLSv1(\.1)?, //g' "$J"
+          ! grep -E '^jdk.tls.disabledAlgorithms=.*TLSv1' "$J" || { echo "TLSv1 still disabled in $J"; exit 1; }
           curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo > /usr/local/bin/repo && chmod a+x /usr/local/bin/repo
           git config --global user.name "LibreHU CI"; git config --global user.email "ci@librehu.invalid"
           git config --global color.ui false
@@ -106,6 +112,8 @@ jobs:
           df -h /src /out
           export OUT_DIR=/out USE_CCACHE=1 CCACHE_DIR=/ccache CCACHE_EXEC=/usr/bin/ccache WITHOUT_CHECK_API=true
           ccache -M 4G >/dev/null
+          # Jack heap: the LineageOS 15.1 build guide gives 4 GB (the Oreo default has no -Xmx)
+          export ANDROID_JACK_VM_ARGS="-Dfile.encoding=UTF-8 -XX:+TieredCompilation -Xmx4G"
           source build/envsetup.sh
           lunch "$LUNCH"
           ( while sleep 300; do echo "$(tail -n 1 /logs/build.log | cut -c1-160) | disk $(df -h /out | awk 'NR==2{print $4}') free"; done ) &
