@@ -54,6 +54,13 @@ BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_COPY_OUT_VENDOR := vendor
 
+# Audio policy: audio_policy_configuration.xml of the stock vendor, as the stock 8.1 system (its logcat: APM::Serializer
+# reads /odm/etc then /vendor/etc/audio_policy_configuration.xml). Without this flag the audio policy of Android 9
+# reads audio_policy.conf (frameworks/av/services/audiopolicy/Android.mk), and Android 10 does not build at all:
+# "#error Audio policy no longer supports legacy .conf configuration format" (AudioPolicyManager.cpp, CI run
+# 48977600118 of 12/12/2026).
+USE_XML_AUDIO_POLICY_CONF := 1
+
 # Properties
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 
