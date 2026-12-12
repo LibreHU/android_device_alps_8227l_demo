@@ -95,6 +95,13 @@ du dépôt noyau) et d'une unité en marche. **Rien n'a encore été flashé sur
     - **depuis Android stock** (adb root, `dd` vers `RECOVERY` ou `BOOTIMG`) : `echo 0 > /sys/kernel/debug/mmc0/sw_wp_en`,
       `dd`, `sync`, vérifier le hachage de toute la partition, puis `echo 1` (ou redémarrer). L'`adbd` du recovery
       stock sait aussi la couper (`set_sw_wp_state`).
+18. **Noms des fichiers SELinux pour l'init stock 8.1** (essai sur la JCAC10003 le 12/12/2026, builds 1 à 7 :
+    écran noir puis redémarrage, avec le noyau stock comme avec le noyau LibreHU) : l'`/init` du recovery stock
+    (Android 8.1) cherche `/plat_file_contexts` + **`/nonplat_file_contexts`** et `/plat_property_contexts` +
+    **`/nonplat_property_contexts`** ; TWRP 9.0 nomme les seconds `vendor_*`. `/proc/last_kmsg` : `selinux:
+    selinux_android_file_context: Error getting file context handle (No such file or directory)` puis `init: panic:
+    rebooting to bootloader` à 4,8 s, avant même le premier marqueur `[librehu-twrp]`. `tools/twrp/stock_init.py`
+    copie chaque `vendor_*contexts` en `nonplat_*contexts` et refuse une image sans eux.
 
 ## Repris du TWRP UJC201 / AC8257 (08/12/2026)
 

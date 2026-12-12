@@ -5,6 +5,7 @@ Puts the stock V1.1.21R7 recovery start-up into a TWRP recovery image built by t
   /init        prebuilt/recovery_init_v1.1.21r7     (stock recovery /init; /sbin/ueventd links to it)
   /init.rc     recovery/stock-init/init.rc           (stock recovery init.rc, adapted for TWRP)
   /ueventd.rc  prebuilt/recovery_ueventd_v1.1.21r7.rc (stock recovery ueventd.rc)
+  /nonplat_*contexts  copies of the TWRP /vendor_*contexts (names the stock 8.1 init looks for)
 
 Why: on an AC8227L unit with its stock 3.18 kernel, the init built with TWRP hangs at coldboot (uevent
 regeneration stops at /sys/devices/odm, then the 60 s timeout on /dev/.coldboot_done); the same TWRP with the
@@ -93,6 +94,27 @@ def main():
             entries.insert(len(entries) - 1, [f, name, body])
         print("%-11s <- %s (%d bytes, sha256 %s)" % (name, os.path.relpath(path, ROOT), len(body),
                                                      hashlib.sha256(body).hexdigest()[:16]))
+    # The stock 8.1 /init reads the Android 8.1 names of the non-platform SELinux files (libselinux of O-MR1:
+    # /nonplat_file_contexts and /nonplat_property_contexts next to /plat_*); TWRP 9.0 calls them vendor_*. Without
+    # them init stops at 4.8 s ("selinux_android_file_context: Error getting file context handle",
+    # "init: panic: rebooting to bootloader": /proc/last_kmsg of the JCAC10003, 12/12/2026), black screen, then a
+    # reboot. Each vendor_*contexts file gets a nonplat_* copy.
+    names = [e[1] for e in entries]
+    for e in list(entries):
+        name = e[1]
+        if name.startswith("vendor_") and name.endswith("contexts") and "/" not in name:
+            twin = "nonplat_" + name[len("vendor_"):]
+            body = e[2]
+            if twin in names:
+                entries[names.index(twin)][2] = body
+            else:
+                f = [400000 + len(entries), 0o100644, 0, 0, 1, 0, len(body), 0, 0, 0, 0, len(twin) + 1, 0]
+                entries.insert(len(entries) - 1, [f, twin, body])
+                names = [x[1] for x in entries]
+            print("%-25s <- %s (%d bytes)" % (twin, name, len(body)))
+    for need in ("nonplat_file_contexts", "nonplat_property_contexts", "plat_file_contexts", "plat_property_contexts"):
+        if need not in names:
+            sys.exit("missing /%s: the stock 8.1 init would stop at boot" % need)
     link = entries[names.index("sbin/ueventd")][2] if "sbin/ueventd" in names else b""
     if link != b"../init":
         sys.exit("/sbin/ueventd does not link to ../init")
