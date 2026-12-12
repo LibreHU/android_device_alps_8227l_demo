@@ -1,0 +1,21 @@
+#!/sbin/sh
+# usbmode host|device - JCAC10003 (AC8227L) : role du port USB 0 (OTG), par /sys/class/dual_role_usb/otg (noyau
+# stock et noyau LibreHU). host : clef USB / disque sur le port 0, plus d'ADB ni de MTP ; device : ADB / MTP.
+R=/sys/class/dual_role_usb/otg
+A=/sys/class/android_usb/android0
+case "$1" in
+  host)
+    echo 0 > $A/enable 2>/dev/null           # coupe le gadget ADB / MTP
+    echo host > $R/data_role
+    sleep 2
+    ;;
+  device)
+    echo device > $R/data_role
+    sleep 2
+    echo 1 > $A/enable 2>/dev/null           # remet ADB / MTP
+    ;;
+  *)
+    echo "usage : usbmode host|device"
+    ;;
+esac
+echo "USB : role=$(cat $R/data_role 2>/dev/null || echo '?') gadget=$(cat $A/enable 2>/dev/null || echo '?')"

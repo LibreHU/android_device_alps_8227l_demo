@@ -74,6 +74,8 @@ TW_NO_SCREEN_BLANK := true
 TW_BRIGHTNESS_PATH := "/sys/class/leds/lcd-backlight/brightness"
 TW_MAX_BRIGHTNESS := 255
 TW_DEFAULT_BRIGHTNESS := 160
-TW_CUSTOM_CPU_TEMP_PATH := "/sys/class/thermal/thermal_zone0/temp"
+# Status line written by /sbin/jacfix (CPU temperature of thermal_zone0 + MCU state); TWRP shows it as is
+# (tools/twrp/apply_twrp_patches_8227l.py, patch 1). Without jacfix the file holds the temperature only.
+TW_CUSTOM_CPU_TEMP_PATH := "/tmp/twcpu"
 # /data is not encrypted on the stock firmware (encryptable=footer, no forceencrypt): no crypto, smaller image
 TW_INCLUDE_CRYPTO := false

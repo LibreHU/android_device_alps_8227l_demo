@@ -105,11 +105,26 @@ du dépôt noyau) et d'une unité en marche. **Rien n'a encore été flashé sur
   temps de la lire). Sans elle, le tactile peut être inversé ou hors de l'écran.
 - **Version de l'image** : `adb shell getprop ro.librehu.twrp` = `8227L-b<run>-<commit>` (aussi affichée par TWRP).
 - **Menu de démarrage** : `/sbin/bootmenu --test` l'affiche dans TWRP ([`tools/bootmenu`](../tools/bootmenu/README.md)).
-- **Pas repris**, propre à l'UJC201 : `touchfix` (écran portrait 720 × 1280 tourné, zone de touches sur la dalle,
-  rétroéclairage inversé, MCU UJC201 : horloge, touches au volant, fenêtres véhicule ; le MCU de la JCAC10003 parle
-  un autre protocole et le recovery stock ne lui parle que pour mettre à jour son firmware), navigation aux touches
-  (les touches de façade passent par le MCU), thème tourné, BCB sur `para`, zips LibreHU dans l'image (la
-  partition RECOVERY fait 16 Mio), patchs du code de TWRP 12.1 (cet arbre est en TWRP 9.0, noyau 3.18).
+- **Pas repris**, propre à l'UJC201 : tactile tourné et zone de touches sur la dalle (720 × 1280), rétroéclairage
+  inversé, tensions ADC, thème tourné, BCB sur `para`, images brutes d'une autre taille (boot 10 / 32 Mio), zips
+  LibreHU dans l'image (la partition RECOVERY fait 16 Mio).
+
+## Ajouts du 12/12/2026 (repris du TWRP UJC201, adaptés à la JCAC10003)
+
+| Ajout | Détail |
+|---|---|
+| Deux images | `twrp_8227l.img` (noyau stock V1.1.21R7) et `twrp_8227l_librehu_kernel.img` (même TWRP, noyau LibreHU AC8227L de `latest-main`, `clk_ignore_unused` ; ce noyau démarre Android depuis RECOVERY avec écran et tactile depuis r56). Essayer l'une, puis l'autre si l'écran reste noir. |
+| MCU Jancar (`/sbin/jacfix`, [`tools/jacfix`](../tools/jacfix/jacfix.c)) | port ARM32 du `touchfix` UJC201 sans la partie tactile : MCU JAC_V1 sur `/dev/ttyMT1` à 115200 bauds (port vu par `lsof` sous le stock) ; envoie seulement PC_READY (`1F 01`, comme Android à chaque démarrage) jusqu'à la première trame reçue ; lit ACC (`00`), version (`0A`), date et heure (`09`), touches (`20`) ; frein à main, feux et boîtier CAN (`04`, `0B`, `10`) seulement si la MCU les envoie (variante JCST, même code que la MCU de l'AC8257). Jamais `80` (chargeur) ni `0E` (reset). Journaux : `/tmp/jacfix.log`, `/tmp/mcu.log`. |
+| Ligne d'état | en haut de TWRP : `CPU: 45 °C   ACC:ON` (fichier `/tmp/twcpu`, patch 1 de `tools/twrp/apply_twrp_patches_8227l.py`). |
+| Horloge | réglée sur l'heure du MCU (trame `09`, heure locale, convertie dans le fuseau de TWRP). |
+| Touches au volant et de façade | trame MCU `20` → périphérique `jac8227l-keys` → touches TWRP. Table vide au départ : `wheelkeys learn` (terminal de TWRP ou adb) l'apprend dans `/data/media/0/TWRP/jac8227l_keys.conf` ; `wheelkeys` montre la table et les dernières trames. |
+| Navigation aux touches | cadre sur l'élément actif, flèches / VOL+ VOL- / OK (touches apprises ou clavier USB) : code `keynav` de l'UJC201, patch 4. |
+| Fenêtres | touche reçue, invite de `wheelkeys learn` (patch 3). |
+| `mcuinfo`, `usbmode host|device` | version et état du MCU ; rôle du port USB 0 par `/sys/class/dual_role_usb/otg` (host : clé USB, plus d'ADB). |
+
+Patchs TWRP 9.0 : `tools/twrp/apply_twrp_patches_8227l.py` (appliqué par la CI après `repo sync`), qui reprend les
+patchs 3 et 5 de l'UJC201 (copie dans `tools/twrp/ujc201/`) et adapte le patch 1 au `data.cpp` de TWRP 9.0. Rien
+n'est encore essayé sur une unité.
 
 ## Flasher TWRP
 

@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""
+apply_twrp_patches_8227l.py - TWRP 9.0 (omni twrp-9.0) source patches for the Jancar JCAC10003 (AC8227L)
+
+Taken from the UJC201 / AC8257 TWRP (android_device_alps_ac8257_demo, branch twrp, tools/apply_twrp_patches.py,
+copied in tools/twrp/ujc201/), keeping what is not specific to the UJC201:
+
+  1. data.cpp: tw_cpu_temp shows the text of TW_CUSTOM_CPU_TEMP_PATH as is when it contains "CPU" (status line
+     written by /sbin/jacfix: CPU temperature + MCU state). TWRP 9.0 has its own code after the value (the next
+     variable, not "return -1"), so the anchor differs from the UJC201 one (android-12.1).
+  2. Theme landscape_mdpi/ui.xml (1024 x 600): header "%tw_cpu_temp%" instead of "CPU: %tw_cpu_temp% °C".
+  3. gui/pages.cpp: windows drawn over every page (/tmp/twpopup, written by jacfix: steering wheel key, wheelkeys
+     prompt) and the clock set from the MCU (/tmp/mcu_time, local time, mktime() in the TWRP time zone).
+  4. gui/ (objects.hpp, pages.hpp, pages.cpp): key navigation (steering wheel / front keys through jacfix, USB
+     keyboard): frame on the active element, arrows / VOL+ VOL- / OK (tools/twrp/ujc201/keynav/keynav.inc).
+
+Not taken: BCB on "para" (the AC8227L LK reads MISC), raw images of another size than the partition (boot 10 / 32
+MiB of the AC8257; BOOTIMG is 16 MiB here), the UJC201 hdpi theme pages.
+
+Usage: apply_twrp_patches_8227l.py <workspace>/bootable/recovery   (idempotent)
+"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, 'ujc201'))
+import apply_twrp_patches as u  # noqa: E402
+
+DATA_OLD_90 = '''		value = TWFunc::to_string(convert_temp);
+		return 0;
+	}
+	else if (varName == "tw_battery")'''
+DATA_NEW_90 = '''#ifdef TW_CUSTOM_CPU_TEMP_PATH
+		{
+			/* JAC8227L-statustext : ready-made line (written by jacfix) */
+			string txt;
+			if (TWFunc::read_file(EXPAND(TW_CUSTOM_CPU_TEMP_PATH), txt) == 0 && txt.find("CPU") != string::npos) {
+				while (!txt.empty() && (txt[txt.size() - 1] == '\\n' || txt[txt.size() - 1] == '\\r'))
+					txt.erase(txt.size() - 1);
+				value = txt;
+				return 0;
+			}
+		}
+#endif
+		value = TWFunc::to_string(convert_temp);
+		return 0;
+	}
+	else if (varName == "tw_battery")'''
+UI_OLD = '<text>{@cpu_temp=CPU: %tw_cpu_temp% °C}</text>'
+UI_NEW = '<text>%tw_cpu_temp%</text>'
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    root = sys.argv[1]
+    j = lambda p: os.path.join(root, p)
+    u.patch(j('data.cpp'), DATA_OLD_90, DATA_NEW_90, 'JAC8227L-statustext')
+    u.patch(j('gui/theme/landscape_mdpi/ui.xml'), UI_OLD, UI_NEW, UI_NEW, count=1)
+    u.patch(j('gui/pages.cpp'), u.PAGES_RENDER_OLD, u.PAGES_RENDER_NEW, 'UJC201-popup')
+    u.patch(j('gui/pages.cpp'), u.PAGES_UPDATE_OLD, u.PAGES_UPDATE_NEW, 'UJC201 : fenetre apparue')
+    u.keynav(root)
+
+
+if __name__ == '__main__':
+    main()

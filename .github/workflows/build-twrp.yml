@@ -8,6 +8,11 @@ on:
     branches: [TWRP]
     paths:
       - '.github/workflows/build-twrp.yml'
+      - 'BoardConfig.mk'
+      - 'recovery/**'
+      - 'recovery.fstab'
+      - 'tools/jacfix/**'
+      - 'tools/twrp/**'
   workflow_dispatch:
     inputs:
       MANIFEST_BRANCH:
@@ -52,6 +57,12 @@ jobs:
           rm -rf /mnt/twrp/device-tree/.git /mnt/twrp/device-tree/.github
           df -h / /mnt
 
+      - name: jacfix (ARM32, MCU / status line / keys)
+        run: |
+          sudo apt-get install -y -qq clang lld >/dev/null
+          sh /mnt/twrp/device-tree/tools/jacfix/build.sh
+          file /mnt/twrp/device-tree/recovery/root/sbin/jacfix || true
+
       - name: Version string
         run: |
           echo "TWRP_TAG=8227L-b${{ github.run_number }}-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
@@ -78,6 +89,8 @@ jobs:
           rm -rf "$DEVICE_PATH"; cp -r /w/device-tree "$DEVICE_PATH"
           sed -i "s/^TW_DEVICE_VERSION := .*/TW_DEVICE_VERSION := $TWRP_TAG/" "$DEVICE_PATH/BoardConfig.mk"
           sed -i "s/@TWRP_TAG@/$TWRP_TAG/" "$DEVICE_PATH/recovery/root/init.recovery.ac8227l.rc"
+          # status line, MCU windows and clock, key navigation (from the UJC201 TWRP; tools/twrp/apply_twrp_patches_8227l.py)
+          python3 "$DEVICE_PATH/tools/twrp/apply_twrp_patches_8227l.py" bootable/recovery
           export ALLOW_MISSING_DEPENDENCIES=true LC_ALL=C
           source build/envsetup.sh
           lunch "$MAKEFILE_NAME-eng"
@@ -98,11 +111,25 @@ jobs:
         # stock 3.18 kernel the TWRP init hangs at coldboot on an AC8227L unit (docs/RECOVERY.md, pitfall 16).
         run: sudo python3 device-tree/tools/twrp/stock_init.py /mnt/twrp/twrp_8227l.img
 
+      - name: Same TWRP with the LibreHU AC8227L kernel
+        # zImage-dtb of the latest-main prerelease of the LibreHU kernel (boots Android from RECOVERY on the JCAC10003
+        # with display and touch since r56); clk_ignore_unused as the kernel CI images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p /mnt/twrp/k && cd /mnt/twrp/k
+          gh release download latest-main -R LibreHU/android_kernel_autochips_AC8227L -p zImage-dtb -p BUILD_INFO.txt -p release.txt --clobber
+          cat release.txt BUILD_INFO.txt | head -5
+          python3 "$GITHUB_WORKSPACE/device-tree/tools/twrp/repack_kernel.py" /mnt/twrp/twrp_8227l.img zImage-dtb \
+            /mnt/twrp/twrp_8227l_librehu_kernel.img --cmdline-append clk_ignore_unused
+          echo "KERNEL_VER=$(grep -m1 '^version=' release.txt | cut -d= -f2)" >> "$GITHUB_ENV"
+
       - name: Check the image
         run: |
-          IMG=/mnt/twrp/twrp_8227l.img
+          for IMG in /mnt/twrp/twrp_8227l.img /mnt/twrp/twrp_8227l_librehu_kernel.img; do
           SIZE=$(stat -c %s "$IMG")
-          echo "recovery image: $SIZE bytes (partition RECOVERY: 16777216)"
+          echo "$IMG: $SIZE bytes (partition RECOVERY: 16777216)"
           [ "$SIZE" -le 16777216 ] || { echo "::error::recovery image larger than the partition"; exit 1; }
           python3 - "$IMG" <<'PY'
           import struct, sys
@@ -117,7 +144,8 @@ jobs:
           print('os_version %d.%d.%d, patch %d-%02d (%#x)' % (v >> 14, (v >> 7) & 0x7f, v & 0x7f, 2000 + (p >> 4), p & 0xf, osv))
           assert osv == 0x1800015a, 'os_version / os_patch_level differ from the stock headers'
           PY
-          (cd /mnt/twrp && sha256sum twrp_8227l.img | tee SHA256SUMS)
+          done
+          (cd /mnt/twrp && sha256sum twrp_8227l.img twrp_8227l_librehu_kernel.img | tee SHA256SUMS)
 
       - name: Upload build log
         if: always()
@@ -133,6 +161,7 @@ jobs:
           name: twrp-${{ env.DEVICE_NAME }}-${{ github.run_number }}
           path: |
             /mnt/twrp/twrp_8227l.img
+            /mnt/twrp/twrp_8227l_librehu_kernel.img
             /mnt/twrp/SHA256SUMS
 
       - name: Publish prerelease
@@ -141,6 +170,7 @@ jobs:
         with:
           files: |
             /mnt/twrp/twrp_8227l.img
+            /mnt/twrp/twrp_8227l_librehu_kernel.img
             /mnt/twrp/SHA256SUMS
           name: TWRP JCAC10003 (AC8227L) - build ${{ github.run_number }}
           tag_name: twrp-8227l-build-${{ github.run_number }}
@@ -149,7 +179,13 @@ jobs:
           body: |
             Branche ${{ github.ref_name }}, commit ${{ github.sha }}. Version affichée par TWRP : ${{ env.TWRP_TAG }}.
             TWRP pour Jancar JCAC10003 (Autochips AC8227L, 1024 x 600), manifeste omni twrp-9.0,
-            noyau stock V1.1.21R7 (3.18.79, 07/05/2024), celui de l'unité JCAC10003.
+            Deux images, même TWRP :
+            - `twrp_8227l.img` : noyau stock V1.1.21R7 (3.18.79, 07/05/2024), celui de l'unité JCAC10003 ;
+            - `twrp_8227l_librehu_kernel.img` : noyau LibreHU AC8227L ${{ env.KERNEL_VER }} (latest-main), qui démarre
+              Android depuis RECOVERY avec écran et tactile sur la JCAC10003 ; `clk_ignore_unused` en plus.
+            Ajouts repris du TWRP UJC201 : MCU Jancar sur /dev/ttyMT1 (`/sbin/jacfix` : ACC, version, horloge,
+            touches au volant / façade -> navigation aux touches, `wheelkeys learn`), ligne d'état CPU + MCU,
+            fenêtres, navigation au clavier USB, `mcuinfo`, `usbmode host|device`, `getprop ro.librehu.twrp`.
 
             NON TESTÉ SUR UNE UNITÉ. Avant de flasher :
             - sauvegarder la partition RECOVERY (SP Flash Tool, onglet Readback uniquement) ;

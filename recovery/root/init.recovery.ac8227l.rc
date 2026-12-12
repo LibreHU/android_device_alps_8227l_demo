@@ -5,6 +5,12 @@ on init
     # build of this image, to check a flash on the unit (getprop ro.librehu.twrp); the CI replaces the value
     setprop ro.librehu.twrp @TWRP_TAG@
 
+on post-fs
+    # MCU (JAC_V1 on /dev/ttyMT1), status line, steering wheel / front keys, MCU clock (tools/jacfix); started
+    # before TWRP so that its key device exists when TWRP scans /dev/input; /tmp/twcpu must exist when TWRP starts
+    write /tmp/twcpu "CPU: --"
+    start jacfix
+
 on boot
     write /sys/class/leds/lcd-backlight/brightness 160
     # factory touch calibration of the Goodix panel (gt9xx_props from /jancar/config/pointercal*.xml), as ivi-services
@@ -14,6 +20,13 @@ on boot
 service librehu_touchcal /sbin/sh /sbin/librehu_touchcal.sh
     user root
     group root
+    oneshot
+    disabled
+    seclabel u:r:recovery:s0
+
+service jacfix /sbin/jacfix
+    user root
+    group root input
     oneshot
     disabled
     seclabel u:r:recovery:s0
