@@ -16,7 +16,47 @@ CI : `.github/workflows/build-twrp.yml` (onglet Actions, « Run workflow »). La
 Ubuntu 18.04 (outils de twrp-9.0) ; l'image est vérifiée (taille ≤ 16 Mio, adresses du `boot.img` stock) puis
 publiée en prerelease `twrp-8227l-build-<n>`.
 
-## Avant de flasher (non testé sur une unité)
+## État (unité JCAC10003, 12/12/2026)
+**Démarre et fonctionne** depuis la build 7 corrigée (`nonplat_*contexts` pour l'init stock 8.1,
+[docs/RECOVERY.md](docs/RECOVERY.md), piège 18). Les fonctions sont celles du TWRP UJC201 / AC8257
+([android_device_alps_ac8257_demo](https://github.com/LibreHU/android_device_alps_ac8257_demo/tree/twrp)), adaptées.
+
+| Fonction | État |
+|---|---|
+| Démarrage depuis `RECOVERY` (noyau stock, init stock) | OK |
+| Affichage 1024 × 600, tactile (calibration usine `pointercal.xml`) | OK |
+| MCU Jancar (`/dev/ttyMT1`, `/sbin/jacfix`) : version, horloge, ACC | OK (version `JCMM30-0-2024.06.09_23:12` lue) |
+| Barre d'état : température CPU à gauche, ACC / frein / feux à droite | à vérifier (build 9) |
+| Touches de façade + molette (table apprise par Jancar, `/etc/jac8227l_keys.conf`) | à vérifier (build 9) |
+| Touches au volant | à apprendre : Advanced > Touches : apprentissage |
+| Navigation aux touches (cadre sur l'élément actif) | à vérifier (build 9) |
+| Advanced : tableau de bord véhicule / MCU, infos MCU, touches, USB hôte / PC | à vérifier (build 9) |
+| Textes en 19 langues (toutes celles de TWRP 9.0) | à vérifier (build 9) |
+| Sauvegarde / restauration, « System Image » | à vérifier |
+
+Pas repris de l'UJC201 : « Power info » (aucune sonde de tension d'entrée connue sur cette carte), zips boot 32 Mio
+(`BOOTIMG` = 16 Mio, l'image tient), BCB sur `para` (le LK de l'AC8227L lit `MISC`).
+
+### Touches de façade et molette
+Le MCU envoie chaque touche en trame `0x20` `[canal, valeur…]` ; `jacfix` la compare à la table et l'envoie à TWRP.
+Table par défaut = celle que Jancar a apprise sur la JCAC10003 (`/jancar/config/ivi-studykey.ini`), décodée comme le
+fait le service Jancar `ivi-services`.
+
+| Touche | Valeur MCU (canal 3, octet 1) | Dans TWRP |
+|---|---|---|
+| POWER (appui court) | 0..2 | OK (appui) |
+| NEXT / PREV | 21..25 / 101..105 | élément du dessous / du dessus |
+| PLAY / PAUSE | 228..232 | OK (appui) |
+| MUTE, MODE | 79..83, 126..130 | retour |
+| RADIO, EQ | 194..198, 174..178 | menu principal |
+| Rétroéclairage | 151..155 | écran éteint / allumé |
+| Molette (canal 2) | octet 2 = 0 (sens +) / 1 (sens −) | élément suivant / précédent, un cran = un pas |
+
+Autre table : Advanced > Touches : apprentissage (`wheelkeys learn`), ou un fichier
+`/data/media/0/TWRP/jac8227l_keys.conf` (prioritaire). Essai sans reflasher : `adb push jac8227l_keys.conf /tmp/`
+(relu par `jacfix` en ~1 s).
+
+## Avant de flasher
 - Sauvegarder toute l'eMMC (SP Flash Tool, onglet **Readback** uniquement) : liste prête dans
   [`scatter/`](scatter/README.md).
 - Image sans signature Jancar : le LK peut la refuser si sa politique vérifie le recovery (écran rouge). Le démarrage

@@ -16,7 +16,46 @@ CI: `.github/workflows/build-twrp.yml` (Actions tab, "Run workflow"). The build 
 (twrp-9.0 host tools); the image is checked (≤ 16 MiB, stock `boot.img` addresses) and published as the
 `twrp-8227l-build-<n>` prerelease.
 
-## Before flashing (not tested on a unit)
+## Status (JCAC10003 unit, 2026-12-12)
+**Boots and works** since the fixed build 7 (`nonplat_*contexts` for the stock 8.1 init,
+[docs/RECOVERY.en.md](docs/RECOVERY.en.md)). The features are those of the UJC201 / AC8257 TWRP
+([android_device_alps_ac8257_demo](https://github.com/LibreHU/android_device_alps_ac8257_demo/tree/twrp)), adapted.
+
+| Feature | Status |
+|---|---|
+| Boot from `RECOVERY` (stock kernel, stock init) | OK |
+| 1024 × 600 display, touch (factory calibration `pointercal.xml`) | OK |
+| Jancar MCU (`/dev/ttyMT1`, `/sbin/jacfix`): version, clock, ACC | OK (version `JCMM30-0-2024.06.09_23:12` read) |
+| Status bar: CPU temperature on the left, ACC / handbrake / lights on the right | to check (build 9) |
+| Front panel keys + knob (table learnt by Jancar, `/etc/jac8227l_keys.conf`) | to check (build 9) |
+| Steering wheel keys | to learn: Advanced > Keys: learn |
+| Key navigation (frame on the active element) | to check (build 9) |
+| Advanced: vehicle / MCU dashboard, MCU info, keys, USB host / PC | to check (build 9) |
+| Texts in 19 languages (all those of TWRP 9.0) | to check (build 9) |
+| Backup / restore, "System Image" | to check |
+
+Not taken from the UJC201: "Power info" (no input voltage probe known on this board), boot 32 MiB zips (`BOOTIMG` is
+16 MiB, the image fits), BCB on `para` (the AC8227L LK reads `MISC`).
+
+### Front panel keys and knob
+The MCU sends each key as a `0x20` frame `[channel, value...]`; `jacfix` looks it up in the table and sends it to
+TWRP. Default table = the one Jancar learnt on the JCAC10003 (`/jancar/config/ivi-studykey.ini`), decoded the way
+the Jancar service `ivi-services` does.
+
+| Key | MCU value (channel 3, byte 1) | In TWRP |
+|---|---|---|
+| POWER (short press) | 0..2 | OK (press) |
+| NEXT / PREV | 21..25 / 101..105 | element below / above |
+| PLAY / PAUSE | 228..232 | OK (press) |
+| MUTE, MODE | 79..83, 126..130 | back |
+| RADIO, EQ | 194..198, 174..178 | main menu |
+| Backlight | 151..155 | screen off / on |
+| Knob (channel 2) | byte 2 = 0 (+ direction) / 1 (- direction) | next / previous element, one step per detent |
+
+Other table: Advanced > Keys: learn (`wheelkeys learn`), or a file `/data/media/0/TWRP/jac8227l_keys.conf` (takes
+priority). Try without flashing: `adb push jac8227l_keys.conf /tmp/` (read again by `jacfix` within ~1 s).
+
+## Before flashing
 - Back up the whole eMMC (SP Flash Tool, **Readback** tab only): ready-made list in
   [`scatter/`](scatter/README.en.md).
 - Image without a Jancar signature: the LK may refuse it if its policy checks the recovery (red screen). Normal boot

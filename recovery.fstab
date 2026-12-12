@@ -2,6 +2,7 @@
 # partitions; its /data line only adds "quota")
 # mount point  fs    device                                                    flags
 /system        ext4  /dev/block/platform/soc/11230000.mmc/by-name/ANDROID      flags=display="System"
+/system_image  emmc  /dev/block/platform/soc/11230000.mmc/by-name/ANDROID      flags=display="System Image";backup=1
 /vendor        ext4  /dev/block/platform/soc/11230000.mmc/by-name/VENDOR       flags=display="Vendor";backup=1
 /jancar        ext4  /dev/block/platform/soc/11230000.mmc/by-name/jancar       flags=display="Jancar";backup=1
 /data          ext4  /dev/block/platform/soc/11230000.mmc/by-name/userdata     flags=encryptable=footer;length=-16384

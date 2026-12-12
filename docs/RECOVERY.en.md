@@ -91,6 +91,22 @@ of the kernel repository) and a running unit. **Nothing has been flashed on a un
     - **from stock Android** (adb root, `dd` to `RECOVERY` or `BOOTIMG`): `echo 0 > /sys/kernel/debug/mmc0/sw_wp_en`,
       `dd`, `sync`, check the hash of the whole partition, then `echo 1` (or reboot). The stock recovery `adbd` can
       also turn it off (`set_sw_wp_state`).
+18. **SELinux file names for the stock 8.1 init** (test on the JCAC10003 on 2026-12-12, builds 1 to 7: black screen
+    then reboot, with the stock kernel as with the LibreHU kernel): the `/init` of the stock recovery (Android 8.1)
+    looks for `/plat_file_contexts` + **`/nonplat_file_contexts`** and `/plat_property_contexts` +
+    **`/nonplat_property_contexts`**; TWRP 9.0 names the second ones `vendor_*`. `/proc/last_kmsg`: `selinux:
+    selinux_android_file_context: Error getting file context handle (No such file or directory)` then `init: panic:
+    rebooting to bootloader` at 4.8 s. `tools/twrp/stock_init.py` copies each `vendor_*contexts` to
+    `nonplat_*contexts` and refuses an image without them. **Checked on the unit on 2026-12-12**: the fixed build 7
+    (`twrp_8227l_b7fix.img`, stock kernel) boots; first working TWRP on the JCAC10003.
+19. **Front panel keys did nothing** (b7fix, 2026-12-12): on the JCAC10003 the front keys and the knob are not wired
+    to the SoC (`mtk-kpd` gets nothing) but to the MCU, which sends the raw ADC value of each press as a `20` frame
+    (channel 3 = front panel, channel 2 = knob). Android (`ivi-services`) translates these values with the table
+    learnt at the factory, `/jancar/config/ivi-studykey.ini`. The `jacfix` table was empty, so no press became a key.
+    Fix: default table taken from the unit's `ivi-studykey.ini` (`/etc/jac8227l_keys.conf`, details in the
+    [README](../README.en.md)), one click per knob detent. Jancar key = `(repeat << 24) | (channel << 16) |
+    (max << 8) | min`; front panel: press when `min <= byte 1 <= max`, 255 = released; knob: byte 1 = max and
+    byte 2 = min.
 
 ## Taken from the UJC201 / AC8257 TWRP (2026-12-08)
 
@@ -101,11 +117,29 @@ of the kernel repository) and a running unit. **Nothing has been flashed on a un
   can be mirrored or off the screen.
 - **Image version**: `adb shell getprop ro.librehu.twrp` = `8227L-b<run>-<commit>` (also shown by TWRP).
 - **Boot menu**: `/sbin/bootmenu --test` shows it inside TWRP ([`tools/bootmenu`](../tools/bootmenu/README.md)).
-- **Not taken**, UJC201-specific: `touchfix` (rotated 720 × 1280 portrait panel, touch key zone, inverted backlight,
-  UJC201 MCU: clock, steering-wheel keys, vehicle popups; the JCAC10003 MCU speaks another protocol and the stock
-  recovery only talks to it to update its firmware), key navigation (front keys go through the MCU), rotated theme,
-  BCB on `para`, LibreHU zips inside the image (RECOVERY is 16 MiB), TWRP 12.1 source patches (this tree is TWRP
-  9.0, kernel 3.18).
+- **Not taken**, UJC201-specific: rotated touch and touch key zone (720 × 1280 panel), inverted backlight, ADC
+  voltages ("Power info"), rotated hdpi theme, BCB on `para`, raw images of another size (boot 10 / 32 MiB), LibreHU
+  zips inside the image (RECOVERY is 16 MiB).
+
+## Added on 2026-12-12 (taken from the UJC201 TWRP, adapted to the JCAC10003)
+
+| Addition | Details |
+|---|---|
+| Two images | `twrp_8227l.img` (stock V1.1.21R7 kernel) and `twrp_8227l_librehu_kernel.img` (same TWRP, LibreHU AC8227L kernel of `latest-main`, `clk_ignore_unused`). |
+| Jancar MCU (`/sbin/jacfix`, [`tools/jacfix`](../tools/jacfix/jacfix.c)) | ARM32 port of the UJC201 `touchfix` without the touch part: JAC_V1 MCU on `/dev/ttyMT1` at 115200 baud; sends only PC_READY (`1F 01`) until the first frame; reads ACC (`00`), version (`0A`), date and time (`09`), keys (`20`); handbrake, lights and CAN box (`04`, `0B`, `10`) only if the MCU sends them. Never `80` (loader) nor `0E` (reset). Logs: `/tmp/jacfix.log`, `/tmp/mcu.log`. |
+| Status bar | `CPU: 45 °C` on the left (`/tmp/twcpu`), `ACC ON   HB --   LIGHTS --` on the right (`jac.car` property, theme). |
+| Clock | set from the MCU time (frame `09`, local time). |
+| Front panel keys, knob, steering wheel | MCU frame `20` -> `jac8227l-keys` device -> TWRP keys. Front panel and knob: factory table of the unit in `/etc/jac8227l_keys.conf` (pitfall 19). Steering wheel: `wheelkeys learn` (Advanced > Keys: learn, terminal or adb) writes `/data/media/0/TWRP/jac8227l_keys.conf`. |
+| Key navigation | frame on the active element, arrows / VOL+ VOL- / OK: UJC201 `keynav` code. |
+| Popups | key received, `wheelkeys learn` prompt. |
+| Theme (`tools/twrp/jac8227l_theme.py`) | like `ujc201_theme.py`, laid out for `landscape_mdpi` (800 × 480): Advanced > vehicle / MCU dashboard (page `jac_vehicle`), MCU info, keys (learn, show), USB host / PC. Values = `jac.*` properties of `jacfix`, read with `%property.jac.<name>%`. |
+| Languages | the added texts (`jac_*`) are translated in the 19 languages of TWRP 9.0. |
+| "System Image" | raw backup / restore of `ANDROID` (system), like the UJC201. |
+| `mcuinfo`, `usbmode host|device` | MCU version and state; role of USB port 0. |
+
+TWRP 9.0 patches: `tools/twrp/apply_twrp_patches_8227l.py` (run by the CI after `repo sync`). Checked off the unit:
+the script runs on the TWRP `android-9.0` sources (twice, idempotent); `jacfix` tested under `qemu-arm` with
+simulated MCU frames. TWRP start checked on the unit (b7fix); keys and theme: build 9.
 
 ## Flashing TWRP
 

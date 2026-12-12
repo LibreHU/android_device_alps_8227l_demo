@@ -119,7 +119,20 @@ jobs:
         run: |
           set -e
           mkdir -p /mnt/twrp/k && cd /mnt/twrp/k
-          gh release download latest-main -R LibreHU/android_kernel_autochips_AC8227L -p zImage-dtb -p BUILD_INFO.txt -p release.txt --clobber
+          # api.github.com can drop a connection (build 8: "error connecting to api.github.com"): retries, then the
+          # public download URL of the release
+          ok=
+          for i in 1 2 3 4; do
+            gh release download latest-main -R LibreHU/android_kernel_autochips_AC8227L -p zImage-dtb -p BUILD_INFO.txt \
+              -p release.txt --clobber && { ok=1; break; }
+            sleep $((i * 15))
+          done
+          if [ -z "$ok" ]; then
+            for f in zImage-dtb BUILD_INFO.txt release.txt; do
+              curl -fsSL --retry 5 --retry-delay 10 -o "$f" \
+                "https://github.com/LibreHU/android_kernel_autochips_AC8227L/releases/download/latest-main/$f"
+            done
+          fi
           cat release.txt BUILD_INFO.txt | head -5
           python3 "$GITHUB_WORKSPACE/device-tree/tools/twrp/repack_kernel.py" /mnt/twrp/twrp_8227l.img zImage-dtb \
             /mnt/twrp/twrp_8227l_librehu_kernel.img --cmdline-append clk_ignore_unused
@@ -184,8 +197,10 @@ jobs:
             - `twrp_8227l_librehu_kernel.img` : noyau LibreHU AC8227L ${{ env.KERNEL_VER }} (latest-main), qui démarre
               Android depuis RECOVERY avec écran et tactile sur la JCAC10003 ; `clk_ignore_unused` en plus.
             Ajouts repris du TWRP UJC201 : MCU Jancar sur /dev/ttyMT1 (`/sbin/jacfix` : ACC, version, horloge,
-            touches au volant / façade -> navigation aux touches, `wheelkeys learn`), ligne d'état CPU + MCU,
-            fenêtres, navigation au clavier USB, `mcuinfo`, `usbmode host|device`, `getprop ro.librehu.twrp`.
+            touches de façade et molette avec la table apprise par Jancar sur la JCAC10003, touches au volant
+            apprises par `wheelkeys learn` -> navigation aux touches), ligne d'état CPU + état du véhicule à droite,
+            fenêtres, menus Advanced (tableau de bord véhicule / MCU, infos MCU, touches, USB hôte / PC), textes en
+            19 langues, navigation au clavier USB, entrée « System Image », `getprop ro.librehu.twrp`.
 
             NON TESTÉ SUR UNE UNITÉ. Avant de flasher :
             - sauvegarder la partition RECOVERY (SP Flash Tool, onglet Readback uniquement) ;

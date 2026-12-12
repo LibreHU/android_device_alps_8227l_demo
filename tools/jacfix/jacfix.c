@@ -184,7 +184,7 @@ static void mcu_clock(int h,int mi,int se){
 struct kmap{unsigned char ch,idx,lo,hi;signed char act;char name[14];};
 static struct kmap km[NMAP+1];static int nkm;   /* km[NMAP] : touche du boitier CAN sans ligne dans la table */
 static const struct{const char*n;s16 code;const char*label;}acts[]={
- {"volup",115,"Volume +"},{"voldown",114,"Volume -"},{"enter",28,"Enter"},{"back",158,"Back"},{"home",172,"Home"},
+ {"volup",115,"Previous (VOL+)"},{"voldown",114,"Next (VOL-)"},{"enter",28,"Enter"},{"back",158,"Back"},{"home",172,"Home"},
  {"power",116,"Screen / lock"},{"up",103,"Up"},{"down",108,"Down"},{"left",105,"Left"},{"right",106,"Right"},
  {"bl+",-1,"Brightness +"},{"bl-",-2,"Brightness -"},{"none",0,"popup only"}};
 #define NACT ((int)(sizeof acts/sizeof acts[0]))
@@ -203,7 +203,7 @@ static void keys_load(void){
    if(m->act>=0&&m->idx>=1&&m->idx<=4)nkm++;}
   *e=c;l=*e?e+1:e;}
  dwi("keymap",nkm);
- char s[64],*o=s;o=pstr(o,"jacfix: touches volant : ");o=pnum(o,nkm);o=pstr(o," (");o=pstr(o,kcfg[w]);o=pstr(o,")\n");logs(s);}
+ char s[128],*o=s;o=pstr(o,"jacfix: touches : ");o=pnum(o,nkm);o=pstr(o," (");o=pstr(o,kcfg[w]);o=pstr(o,")\n");*o=0;logs(s);}
 static int hw_default(int code);
 static int kfd=-1,k_held,k_map=-1,k_seq;static s64 k_last,k_hide;static char k_popup[160];
 static void key_emit(int code,int v){if(kfd<0||code<=0)return;emit(kfd,EV_KEY,(u16)code,v);emit(kfd,EV_SYN,SYN_REPORT,0);}
@@ -221,19 +221,25 @@ static void mcu_key(const unsigned char*d,int dl){
  if(dl<2)return;int ch=d[0];unsigned char v[5]={0,d[1],dl>2?d[2]:255,dl>3?d[3]:255,dl>4?d[4]:255};
  int rel=ch==1?v[2]==255:ch==7?v[1]==255:(ch>=5?(v[2]==255&&v[3]==255&&v[4]==255):v[1]==255);
  if(rel){key_release();return;}
- k_last=now_ms();if(k_held)return;                      /* repetition pendant l'appui */
+ /* molette (canal 2) : une trame par cran, sans relache (ivi-services la traite en touche repetee) -> un clic par
+  * trame ; autres canaux : une touche par appui, relache sur la trame 255 */
+ int knob=ch==2;
+ k_last=now_ms();if(k_held&&!knob)return;              /* repetition pendant l'appui */
+ if(k_held)key_release();
  k_held=1;k_hide=0;k_seq++;
  {char s[48],*o=s;o=pnum(o,k_seq);for(int i=0;i<5;i++){*o++=' ';o=pnum(o,i?v[i]:ch);}*o++='\n';wrtxt("/tmp/mcu_key",s,o-s);}
  keys_load();k_map=-1;for(int i=0;i<nkm;i++)if(km[i].ch==ch&&v[km[i].idx]>=km[i].lo&&v[km[i].idx]<=km[i].hi){k_map=i;break;}
  if(k_map<0&&ch==7)k_map=hw_default(v[1]);              /* boitier CAN : table Hiworld par defaut */
+ const char*src=ch==2?"Knob: ":(ch==3||ch==4)?"Front panel: ":ch==1?"Remote: ":"Steering wheel: ";
  char*o=k_popup;o=pstr(o,"K\t");
- if(k_map>=0){const struct kmap*m=&km[k_map];int a=m->act;o=pstr(o,"Steering wheel: ");o=pstr(o,m->name);o=pstr(o,"\tAction: ");o=pstr(o,acts[a].label);
+ if(k_map>=0){const struct kmap*m=&km[k_map];int a=m->act;o=pstr(o,src);o=pstr(o,m->name);o=pstr(o,"\tAction: ");o=pstr(o,acts[a].label);
   if(acts[a].code>0)key_emit(acts[a].code,1);else if(acts[a].code<0)bl_step(acts[a].code==-1?1:-1);}
- else{o=pstr(o,"Steering wheel: unknown key\tch ");o=pnum(o,ch);o=pstr(o," \xC2\xB7 ");for(int i=1;i<5;i++){o=phex(o,v[i]);*o++=' ';}
-  o=pstr(o,"\xC2\xB7 Advanced > Steering wheel keys");}
+ else{o=pstr(o,src);o=pstr(o,"unknown key\tch ");o=pnum(o,ch);o=pstr(o," \xC2\xB7 ");for(int i=1;i<5;i++){o=phex(o,v[i]);*o++=' ';}
+  o=pstr(o,"\xC2\xB7 Advanced > Keys: learn");}
  *o++='\n';*o=0;
  {char b[64],*q=b;if(k_map>=0){q=pstr(q,km[k_map].name);q=pstr(q," \xC2\xB7 ");q=pstr(q,acts[km[k_map].act].label);}
-  else{q=pstr(q,"ch ");q=pnum(q,ch);for(int i=1;i<5;i++){*q++=' ';q=phex(q,v[i]);}q=pstr(q," (?)");}dw("key",b,(int)(q-b));}}
+  else{q=pstr(q,"ch ");q=pnum(q,ch);for(int i=1;i<5;i++){*q++=' ';q=phex(q,v[i]);}q=pstr(q," (?)");}dw("key",b,(int)(q-b));}
+ if(knob)key_release();}                                 /* molette : clic complet par cran */
 /* -- fenetres : /tmp/twpopup, une ligne par fenetre "<W|K|I>\t<titre>\t<texte>" (dessinees par TWRP patche) -- */
 static s64 w_until;static int w_prev=-1;static char pop_last[512];
 static void popup_update(void){
@@ -348,7 +354,7 @@ static void can_load(void){
  if(fr_baud>=0&&m_fd>=0){unsigned char d[2]={0,(unsigned char)fr_baud};mcu_send(m_fd,0x0F,d,2);}   /* vitesse du boitier (USART1) */
  char s[160],*o=s;o=pstr(o,"jacfix: boitier CAN : trame");for(int i=0;i<fr_hn;i++){*o++=' ';o=phex(o,fr_head[i]);}
  o=pstr(o,", accuses ");o=pstr(o,can_ack?"oui":"non");o=pstr(o,", messages ");o=pnum(o,can_n);o=pstr(o,", touches ");o=pnum(o,ckn);
- o=pstr(o," (");o=pstr(o,w<0?"sans fichier":ccfg[w]);o=pstr(o,")\n");logs(s);}
+ o=pstr(o," (");o=pstr(o,w<0?"sans fichier":ccfg[w]);o=pstr(o,")\n");*o=0;logs(s);}
 static void can_tick(void){s64 t=now_ms();
  for(int i=0;i<can_n;i++){if(!can_tx[i].due||t<can_tx[i].due)continue;
   mcu_send_q(m_fd,0x10,can_tx[i].b,can_tx[i].len);static int logged;if(logged++<20)mcu_log("tx can",can_tx[i].b,can_tx[i].len);

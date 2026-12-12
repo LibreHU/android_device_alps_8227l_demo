@@ -13,9 +13,12 @@ copied in tools/twrp/ujc201/), keeping what is not specific to the UJC201:
      prompt) and the clock set from the MCU (/tmp/mcu_time, local time, mktime() in the TWRP time zone).
   4. gui/ (objects.hpp, pages.hpp, pages.cpp): key navigation (steering wheel / front keys through jacfix, USB
      keyboard): frame on the active element, arrows / VOL+ VOL- / OK (tools/twrp/ujc201/keynav/keynav.inc).
+  5. Theme (tools/twrp/jac8227l_theme.py, like ujc201_theme.py): Advanced entries (vehicle / MCU dashboard, MCU info,
+     keys learn / show, USB host / PC mode), dashboard page "jac_vehicle", right side of the status bar
+     (%property.jac.car%), texts in the 19 languages of the image (gui/theme/common/languages).
 
 Not taken: BCB on "para" (the AC8227L LK reads MISC), raw images of another size than the partition (boot 10 / 32
-MiB of the AC8257; BOOTIMG is 16 MiB here), the UJC201 hdpi theme pages.
+MiB of the AC8257; BOOTIMG is 16 MiB here, no resize), Power info (no input voltage probe known on this board).
 
 Usage: apply_twrp_patches_8227l.py <workspace>/bootable/recovery   (idempotent)
 """
@@ -25,6 +28,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'ujc201'))
 import apply_twrp_patches as u  # noqa: E402
+sys.path.insert(0, HERE)
+import jac8227l_theme  # noqa: E402
 
 DATA_OLD_90 = '''		value = TWFunc::to_string(convert_temp);
 		return 0;
@@ -60,6 +65,12 @@ def main():
     u.patch(j('gui/pages.cpp'), u.PAGES_RENDER_OLD, u.PAGES_RENDER_NEW, 'UJC201-popup')
     u.patch(j('gui/pages.cpp'), u.PAGES_UPDATE_OLD, u.PAGES_UPDATE_NEW, 'UJC201 : fenetre apparue')
     u.keynav(root)
+    la, ui = j('gui/theme/common/landscape.xml'), j('gui/theme/landscape_mdpi/ui.xml')
+    l2, u2, msg = jac8227l_theme.apply(open(la, encoding='utf-8').read(), open(ui, encoding='utf-8').read())
+    open(la, 'w', encoding='utf-8').write(l2)
+    open(ui, 'w', encoding='utf-8').write(u2)
+    print('theme:', ', '.join(msg))
+    print('languages:', ' '.join(jac8227l_theme.languages(j('gui/theme/common/languages'))))
 
 
 if __name__ == '__main__':
