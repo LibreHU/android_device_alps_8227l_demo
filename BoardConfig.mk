@@ -27,6 +27,9 @@ TARGET_USES_64_BIT_BINDER := false
 # Kernel: stock 3.18.79 of V1.1.21R7, the firmware of the stock vendor (its modules need it: prebuilt/README.md);
 # it only unpacks gzip ramdisks.
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/kernel
+# vendor/lineage/build/tasks/kernel.mk (lineage-16.0) stops when it is empty, even with a prebuilt kernel
+# (run 2: "BOARD_KERNEL_IMAGE_NAME not defined"); the stock image is a zImage with the DTB appended
+BOARD_KERNEL_IMAGE_NAME := zImage-dtb
 BOARD_KERNEL_BASE := 0x80000000
 BOARD_KERNEL_PAGESIZE := 2048
 BOARD_KERNEL_OFFSET := 0x00008000
