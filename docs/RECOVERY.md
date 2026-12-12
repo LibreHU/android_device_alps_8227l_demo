@@ -102,6 +102,8 @@ du dépôt noyau) et d'une unité en marche. **Rien n'a encore été flashé sur
     selinux_android_file_context: Error getting file context handle (No such file or directory)` puis `init: panic:
     rebooting to bootloader` à 4,8 s, avant même le premier marqueur `[librehu-twrp]`. `tools/twrp/stock_init.py`
     copie chaque `vendor_*contexts` en `nonplat_*contexts` et refuse une image sans eux.
+    **Vérifié sur l'unité le 12/12/2026** : la build 7 ainsi corrigée (`twrp_8227l_b7fix.img`, noyau stock) démarre ;
+    premier TWRP qui fonctionne sur la JCAC10003.
 
 ## Repris du TWRP UJC201 / AC8257 (08/12/2026)
 
