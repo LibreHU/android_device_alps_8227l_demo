@@ -43,6 +43,11 @@ device/alps/8227l_demo/tools/patch_lineage_sources.sh
 source build/envsetup.sh && lunch lineage_8227l_demo-userdebug && make -j$(nproc) bootimage systemimage
 ```
 
+Product: `lineage.mk` (LineageOS 15.1 only looks for `device/*/8227l_demo/lineage.mk` after
+`lunch lineage_8227l_demo`; the `lineage_8227l_demo.mk` name of the 16.0 and later branches gives "Can not locate
+config makefile", first CI build). WebView: Git LFS file of the `external/chromium-webview/prebuilt/arm` project,
+fetched by the CI (Git LFS, else GitHub's LFS server) and checked (`unzip -t`).
+
 ## Flashing (once an image exists)
 1. Full backup: SP Flash Tool, Readback tab ([`scatter/`](scatter/README.en.md)).
 2. `boot.img` to `BOOTIMG`, `system.img` to `ANDROID`: TWRP (Install › Image) or SP Flash Tool (Download, these two
