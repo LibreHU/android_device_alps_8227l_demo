@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Software Keymaster 3.0 found by the stock vendor keymaster service once its own implementation fails to load on
-# Android 9 (see librehu_keymaster.cpp). /system/lib/hw, system libraries of Android 9 only (the stock vendor has no
+# Android 9 and 10 (see librehu_keymaster.cpp). /system/lib/hw, system libraries of Android 9 / 10 only (the stock vendor has no
 # copy of them, so they resolve to /system/lib).
 #
 

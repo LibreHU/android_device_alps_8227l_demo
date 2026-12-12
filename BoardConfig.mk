@@ -2,8 +2,13 @@
 # Copyright (C) 2026 LibreHU
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# LineageOS for the Jancar JCAC10003 (Autochips AC8227L = MT8127 family, 4 x Cortex-A7, Mali-450, 1024 x 600 LVDS).
-# Built: boot image (stock kernel + LineageOS ramdisk) and system image. The vendor partition stays the stock one.
+# LineageOS 17.1 (Android 10, branch lineage-17.1, experimental) for the Jancar JCAC10003 (Autochips AC8227L = MT8127
+# family, 4 x Cortex-A7, Mali-450, 1024 x 600 LVDS). Built: boot image (stock kernel + LineageOS first-stage ramdisk)
+# and system image. The vendor partition stays the stock one (Android 8.1, split SELinux policy, 27.0 mapping: the
+# Android 10 system keeps the 27.0 mapping file, system/sepolicy PLATFORM_SEPOLICY_COMPAT_VERSIONS).
+# Not system-as-root: the first-stage init of Android 10 mounts system from the DT fstab (ODMDTBO of the LK) and
+# switches root to it (system/core/init/first_stage_mount.cpp, TrySwitchSystemAsRoot); Android 10 always builds
+# system.img with the root layout, so nothing to set for that.
 # Values from the stock boot.img headers (V1.1.80R6 and V1.1.21R7: same), scatter and kernel config (docs/RECOVERY.md).
 DEVICE_PATH := device/alps/8227l_demo
 
@@ -24,10 +29,15 @@ TARGET_NO_RECOVERY := true
 # The stock kernel has CONFIG_ANDROID_BINDER_IPC_32BIT=y: 32-bit binder ABI in the system
 TARGET_USES_64_BIT_BINDER := false
 
-# Kernel: stock 3.18.79 of V1.1.21R7, the firmware of the stock vendor (its modules need it: prebuilt/README.md);
+# APEX flattened (folders in /system/apex, no APEX image or loop device at boot): the 3.18 kernel has no dm-verity
+# per APEX; default of Android 10 for a device that does not inherit updatable_apex.mk (core/board_config.mk), given
+# here on purpose.
+TARGET_FLATTEN_APEX := true
+
+# Kernel: stock 3.18.79 (Android 10 accepts 3.18 for a device upgraded from an older Android) of V1.1.21R7, the firmware of the stock vendor (its modules need it: prebuilt/README.md);
 # it only unpacks gzip ramdisks.
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/kernel
-# vendor/lineage/build/tasks/kernel.mk (lineage-16.0) stops when it is empty, even with a prebuilt kernel
+# vendor/lineage/build/tasks/kernel.mk (lineage-16.0 and 17.1) stops when it is empty, even with a prebuilt kernel
 # (run 2: "BOARD_KERNEL_IMAGE_NAME not defined"); the stock image is a zImage with the DTB appended
 BOARD_KERNEL_IMAGE_NAME := zImage-dtb
 BOARD_KERNEL_BASE := 0x80000000
@@ -62,10 +72,16 @@ BOARD_PLAT_PRIVATE_SEPOLICY_DIR += $(DEVICE_PATH)/sepolicy/private
 
 # LineageOS labels fuseblk as vfat (device/lineage/sepolicy/common/private/genfs_contexts) and the stock Jancar
 # vendor policy as sdcardfs (first line of nonplat_sepolicy.cil): at boot secilc refuses the two genfscon, init
-# loads no policy and reboots to the bootloader (seen on the AC8257 tree, 12/11/2026). tools/patch_lineage_sources.sh
-# drops the LineageOS line after repo sync; without it, the build stops here.
-ifneq ($(filter-out 0,$(shell grep -s -c '^genfscon fuseblk ' device/lineage/sepolicy/common/private/genfs_contexts)),)
-$(error genfscon fuseblk of LineageOS conflicts with the Jancar vendor policy: run device/alps/8227l_demo/tools/patch_lineage_sources.sh from the top of the sources)
+# loads no policy and reboots to the bootloader (seen on the AC8257 tree, 12/11/2026). LineageOS 17.1 drops its line
+# with these two settings (device/lineage/sepolicy/common/sepolicy.mk: board_excludes_fuseblk_sepolicy, only with
+# TARGET_USES_PREBUILT_VENDOR_SEPOLICY, which LineageOS sets by itself only without BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE).
+# The vendor policy is the stock one anyway: the LineageOS rules then go to the system policy (common/dynamic and
+# common/system in BOARD_PLAT_PRIVATE_SEPOLICY_DIR), as on the AC8257 tree. tools/patch_lineage_sources.sh also drops
+# the line, and the CI checks plat_sepolicy.cil after the build.
+TARGET_USES_PREBUILT_VENDOR_SEPOLICY := true
+TARGET_HAS_FUSEBLK_SEPOLICY_ON_VENDOR := true
+ifeq ($(shell grep -s -c 'board_excludes_fuseblk_sepolicy' device/lineage/sepolicy/common/private/genfs_contexts),0)
+$(error genfscon fuseblk of LineageOS without the board_excludes_fuseblk_sepolicy condition (sources changed?): conflict with the Jancar vendor policy)
 endif
 
 -include vendor/jancar/8227l_demo/BoardConfigVendor.mk

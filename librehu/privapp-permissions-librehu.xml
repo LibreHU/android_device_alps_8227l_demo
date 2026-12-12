@@ -4,8 +4,8 @@
      SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <!--
-     Applis LibreHU de la ROM, toutes dans /system/priv-app : permissions privilegiees d'Android 9 que leurs APK
-     demandent (liste des permissions privilegiees : privileged-permissions-android9.txt). LineageOS impose
+     Applis LibreHU de la ROM, toutes dans /system/priv-app : permissions privilegiees d'Android 10 que leurs APK
+     demandent (liste des permissions privilegiees : privileged-permissions-android10.txt). LineageOS impose
      ro.control_privapp_permissions=enforce : une permission privilegiee demandee et absente d'ici fait planter
      system_server au demarrage. check_privapp.py (lance par fetch_apks.sh) verifie chaque APK telecharge.
      Une appli sans permission privilegiee n'a pas d'entree.

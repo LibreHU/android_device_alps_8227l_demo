@@ -1,10 +1,22 @@
-# LineageOS 16.0 — Jancar JCAC10003 (Autochips AC8227L)
+# LineageOS 17.1 — Jancar JCAC10003 (Autochips AC8227L)
 
 *Français : [README.md](README.md)*
 
 LineageOS 16.0 tree (Android 9, on the stock Android 8.1 vendor) for the Jancar **JCAC10003** head unit (JAC_829C1 board, Autochips
 **AC8227L** SoC of the MediaTek MT8127 family, 4 × Cortex-A7, Mali-450, 1024 × 600 LVDS panel). Stock name:
 `8227L_demo`. Part of [LibreHU](https://github.com/LibreHU). **Not tested on a unit.**
+
+> **Branch `lineage-17.1` (Android 10, experimental)**, made from `lineage-16.0` on 12/12/2026. The text below
+> describes 16.0; what 17.1 changes:
+> - `TARGET_FLATTEN_APEX := true` (3.18 kernel, no dm-verity per APEX);
+> - fuseblk: `TARGET_USES_PREBUILT_VENDOR_SEPOLICY` + `TARGET_HAS_FUSEBLK_SEPOLICY_ON_VENDOR` (the LineageOS 17.1
+>   mechanism, as on the AC8257 tree), on top of `tools/patch_lineage_sources.sh`;
+> - Android 10 first-stage init: mounts `system` from the DT fstab (ODMDTBO of the LK), then switches root to it;
+>   Android 10 always builds `system.img` with the root layout (nothing to set);
+> - stock 8.1 vendor policy: the Android 10 init still reads `nonplat_sepolicy.cil` and keeps the `27.0` mapping
+>   (checked in `system/core/init/selinux.cpp` and `system/sepolicy` of lineage-17.1);
+> - Android 10 privileged permission list (`librehu/privileged-permissions-android10.txt`);
+> - CI: same `lineage-build.yml`, `lineage-17.1` sources, releases `lineage-17.1-8227l-<date>-<sha>`.
 
 | Item | Choice |
 |---|---|

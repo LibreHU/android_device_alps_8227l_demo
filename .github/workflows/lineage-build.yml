@@ -1,19 +1,19 @@
-name: LineageOS 16.0 build (lineage_8227l_demo)
+name: LineageOS 17.1 build (lineage_8227l_demo)
 
-# Boot image (stock kernel + LineageOS ramdisk) and system image of LineageOS 16.0 for the Jancar JCAC10003
+# Boot image (stock kernel + LineageOS first-stage ramdisk) and system image of LineageOS 17.1 (Android 10) for the Jancar JCAC10003
 # (AC8227L), on the stock vendor partition (never rebuilt). By hand only (Actions tab, "Run workflow"): no ROM build
-# without the owner's go-ahead. The build runs in an Ubuntu 18.04 container (the host LineageOS 16.0 was made for: python 2).
+# without the owner's go-ahead. The build runs in an Ubuntu 18.04 container (supported host of Android 10, python 2 for its scripts).
 # Disk: sources in /mnt, output and ccache in /.
 on:
   workflow_dispatch:
     inputs:
       publish:
-        description: "Publish a prerelease (lineage-16.0-8227l-<date>-<sha>). Unticked: images kept 14 days as an artifact."
+        description: "Publish a prerelease (lineage-17.1-8227l-<date>-<sha>). Unticked: images kept 14 days as an artifact."
         type: boolean
         default: false
 
 concurrency:
-  group: lineage-16.0-8227l
+  group: lineage-17.1-8227l
   cancel-in-progress: true
 
 jobs:
@@ -51,8 +51,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: /home/runner/.ccache
-          key: lineage-16.0-8227l-ccache-${{ github.sha }}
-          restore-keys: lineage-16.0-8227l-ccache-
+          key: lineage-17.1-8227l-ccache-${{ github.sha }}
+          restore-keys: lineage-17.1-8227l-ccache-
 
       - name: Sources and build (Ubuntu 18.04 container)
         id: build
@@ -70,12 +70,12 @@ jobs:
           git config --global user.name "LibreHU CI"; git config --global user.email "ci@librehu.invalid"
           git config --global color.ui false
           cd /src
-          repo init -u https://github.com/LineageOS/android.git -b lineage-16.0 --depth=1 -g default,-darwin,-mips --no-clone-bundle
+          repo init -u https://github.com/LineageOS/android.git -b lineage-17.1 --depth=1 -g default,-darwin,-mips --no-clone-bundle
           mkdir -p .repo/local_manifests
           cat > .repo/local_manifests/8227l.xml <<XML
           <?xml version="1.0" encoding="UTF-8"?>
           <manifest>
-            <project name="LibreHU/android_device_alps_8227l_demo" path="device/alps/8227l_demo" remote="github" revision="lineage-16.0" />
+            <project name="LibreHU/android_device_alps_8227l_demo" path="device/alps/8227l_demo" remote="github" revision="lineage-17.1" />
             <project name="LibreHU/android_vendor_jancar_8227l_demo" path="vendor/jancar/8227l_demo" remote="github" revision="main" />
           </manifest>
           XML
@@ -136,7 +136,7 @@ jobs:
             exit 1
           fi
           D=$(date -u +%Y%m%d)
-          N=lineage-16.0-8227l-$D-${GITHUB_SHA::7}
+          N=lineage-17.1-8227l-$D-${GITHUB_SHA::7}
           echo "RELEASE=$N" >> "$GITHUB_ENV"
           cp "$P/boot.img" /home/runner/flash/boot.img
           zstd -T0 -10 "$P/system.img" -o /home/runner/flash/system.img.zst
@@ -147,7 +147,7 @@ jobs:
         if: steps.build.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
-          name: lineage-16.0-8227l-images
+          name: lineage-17.1-8227l-images
           path: /home/runner/flash
           retention-days: 14
 
@@ -155,7 +155,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lineage-16.0-8227l-build-log
+          name: lineage-17.1-8227l-build-log
           path: /home/runner/build.log
           if-no-files-found: ignore
 
@@ -168,7 +168,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: /home/runner/.ccache
-          key: lineage-16.0-8227l-ccache-${{ github.sha }}
+          key: lineage-17.1-8227l-ccache-${{ github.sha }}
 
       - name: Publish prerelease
         if: steps.build.outcome == 'success' && inputs.publish
@@ -178,12 +178,12 @@ jobs:
             /home/runner/flash/boot.img
             /home/runner/flash/system.img.zst
             /home/runner/flash/SHA256SUMS
-          name: LineageOS 16.0 JCAC10003 (AC8227L) - ${{ env.RELEASE }}
+          name: LineageOS 17.1 JCAC10003 (AC8227L) - ${{ env.RELEASE }}
           tag_name: ${{ env.RELEASE }}
           target_commitish: ${{ github.sha }}
           prerelease: true
           body: |
-            LineageOS 16.0 (userdebug) pour Jancar JCAC10003 (Autochips AC8227L), branche ${{ github.ref_name }},
+            LineageOS 17.1 (Android 10, userdebug, expérimental) pour Jancar JCAC10003 (Autochips AC8227L), branche ${{ github.ref_name }},
             commit ${{ github.sha }}. Noyau stock V1.1.21R7, partition vendor stock (pas fournie, celle de l'unité).
 
             NON TESTÉ SUR UNE UNITÉ. Avant : sauvegarde complète (SP Flash Tool, Readback). Flash : `boot.img` sur
