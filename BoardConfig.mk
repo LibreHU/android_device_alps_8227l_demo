@@ -27,6 +27,9 @@ TARGET_USES_64_BIT_BINDER := false
 # Kernel: stock 3.18.79 of V1.1.21R7, the firmware of the stock vendor (its modules need it: prebuilt/README.md);
 # it only unpacks gzip ramdisks.
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/kernel
+# vendor/lineage/build/tasks/kernel.mk (lineage-15.1, l. 115) stops when it is empty, even with a prebuilt kernel
+# (same as lineage-16.0); the stock image is a zImage with the DTB appended
+BOARD_KERNEL_IMAGE_NAME := zImage-dtb
 BOARD_KERNEL_BASE := 0x80000000
 BOARD_KERNEL_PAGESIZE := 2048
 BOARD_KERNEL_OFFSET := 0x00008000
@@ -41,6 +44,10 @@ BOARD_MKBOOTIMG_ARGS += --os_version 12.0.0 --os_patch_level 2021-10-01
 
 # Partitions (stock scatter)
 BOARD_FLASH_BLOCK_SIZE := 131072
+# Android 8.1 build/core/config.mk: PRODUCT_SHIPPING_API_LEVEL 27 (stock, device.mk) requires mke2fs for the ext4
+# images (run 49015283818: "When PRODUCT_SHIPPING_API_LEVEL >= 27, TARGET_USES_MKE2FS must be true"). Android 9
+# dropped the flag (mke2fs by default).
+TARGET_USES_MKE2FS := true
 BOARD_BOOTIMAGE_PARTITION_SIZE := 16777216
 BOARD_SYSTEMIMAGE_PARTITION_SIZE := 1610612736
 BOARD_VENDORIMAGE_PARTITION_SIZE := 536870912
