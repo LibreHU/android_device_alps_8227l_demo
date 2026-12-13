@@ -12,6 +12,12 @@
 PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
     ro.control_privapp_permissions=log
 
+# Audio effects with the ViPER4Android RE driver (configs/audio_effects.conf, driver put in /vendor/lib/soundfx by the
+# TWRP zip). Before the inherits: the first PRODUCT_COPY_FILES entry of a destination wins (build/make core/Makefile,
+# unique_product_copy_files_destinations), and AOSP's file has the same destination (full_base.mk).
+PRODUCT_COPY_FILES += \
+    device/alps/8227l_demo/configs/audio_effects.conf:system/etc/audio_effects.conf
+
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base.mk)
 $(call inherit-product, vendor/lineage/config/common_full_tablet_wifionly.mk)
 $(call inherit-product, device/alps/8227l_demo/device.mk)

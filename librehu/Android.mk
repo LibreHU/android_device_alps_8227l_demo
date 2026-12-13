@@ -4,7 +4,7 @@
 #
 # LibreHU apps built into /system/priv-app (APKs downloaded by fetch_apks.sh, original signature kept). A missing APK
 # is skipped: the ROM builds without it. Taken from the AC8257 tree (android_device_alps_ac8257_demo, lineage-16.0),
-# without ViPER4Android, LibreHU Disc and the KernelSU parts (see fetch_apks.sh).
+# without LibreHU Disc and KernelSU Next (see fetch_apks.sh).
 # All privileged, as LibreHU-service asks (SET_TIME, Bluetooth, reliable start): their Android 9 privileged
 # permissions are in privapp-permissions-librehu.xml, checked against each downloaded APK by check_privapp.py.
 # lineage_8227l_demo.mk sets ro.control_privapp_permissions=log like the stock vendor: a miss is only a logcat
@@ -15,7 +15,7 @@
 
 LOCAL_PATH := $(call my-dir)
 
-LIBREHU_APPS := LibreHUService LibreHULauncher LibreHUOTA LibreHUDialer LibreHUFM LibreHUWidgets \
+LIBREHU_APPS := LibreHUService LibreHULauncher LibreHUOTA LibreHUViPER LibreHUDialer LibreHUFM LibreHUWidgets \
     LibreHUBtnRemap LibreHUEasySource LibreHUAndroidAuto LibreHUCarPlay
 
 # $(1): module name (= APK name), $(2): replaced packages
@@ -49,7 +49,11 @@ endef
 # boot, without another home screen the boot animation would never end. At first boot Android asks which one to
 # keep: choose LibreHU Launcher, "Always".
 $(eval $(call librehu-priv-app,LibreHULauncher,Launcher3 Launcher3QuickStep))
-$(foreach app,$(filter-out LibreHULauncher,$(LIBREHU_APPS)),$(eval $(call librehu-priv-app,$(app),)))
+# ViPER4Android: equalizer and effects of the ROM; replaces AudioFX (LineageOS equalizer, applied on top of ViPER:
+# effects twice, conflict seen on the AC8257 ROM on 13/11/2026) and MusicFX (AOSP's). Without the ViPER APK, AudioFX
+# stays.
+$(eval $(call librehu-priv-app,LibreHUViPER,AudioFX MusicFX))
+$(foreach app,$(filter-out LibreHULauncher LibreHUViPER,$(LIBREHU_APPS)),$(eval $(call librehu-priv-app,$(app),)))
 
 include $(CLEAR_VARS)
 LOCAL_MODULE := privapp-permissions-librehu.xml
@@ -74,3 +78,27 @@ LOCAL_MODULE_PATH := $(TARGET_OUT_EXECUTABLES)
 LOCAL_SRC_FILES := boot/librehu_grants.sh
 LOCAL_INIT_RC := boot/librehu_grants.rc
 include $(BUILD_PREBUILT)
+
+# Ordinary apps installed in /data/app at the first boot (userapps/: LibreHU Helper, Aurora Store), APKs kept in
+# /system/etc/librehu, by boot/librehu_userapps.sh
+LIBREHU_USERAPPS := $(foreach a,LibreHUHelper AuroraStore,$(if $(wildcard $(LOCAL_PATH)/userapps/$(a).apk),$(a).apk))
+define librehu-user-apk
+include $$(CLEAR_VARS)
+LOCAL_MODULE := $(1)
+LOCAL_MODULE_CLASS := ETC
+LOCAL_MODULE_RELATIVE_PATH := librehu
+LOCAL_SRC_FILES := userapps/$(1)
+include $$(BUILD_PREBUILT)
+endef
+$(foreach a,$(LIBREHU_USERAPPS),$(eval $(call librehu-user-apk,$(a))))
+
+ifneq ($(LIBREHU_USERAPPS),)
+include $(CLEAR_VARS)
+LOCAL_MODULE := librehu_userapps
+LOCAL_MODULE_CLASS := ETC
+LOCAL_MODULE_PATH := $(TARGET_OUT_EXECUTABLES)
+LOCAL_SRC_FILES := boot/librehu_userapps.sh
+LOCAL_INIT_RC := boot/librehu_userapps.rc
+LOCAL_REQUIRED_MODULES := $(LIBREHU_USERAPPS)
+include $(BUILD_PREBUILT)
+endif

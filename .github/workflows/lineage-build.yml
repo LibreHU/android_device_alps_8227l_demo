@@ -1,7 +1,7 @@
 name: LineageOS 16.0 build (lineage_8227l_demo)
 
-# Boot image (stock kernel + LineageOS ramdisk) and system image of LineageOS 16.0 for the Jancar JCAC10003
-# (AC8227L), on the stock vendor partition (never rebuilt). By hand only (Actions tab, "Run workflow"): no ROM build
+# Boot image (LibreHU kernel + LineageOS ramdisk) and system image of LineageOS 16.0 for the Jancar JCAC10003
+# (AC8227L), on the stock vendor partition (never rebuilt; the TWRP zip removes its maker apps after a backup). By hand only (Actions tab, "Run workflow"): no ROM build
 # without the owner's go-ahead. The build runs in an Ubuntu 18.04 container (the host LineageOS 16.0 was made for: python 2).
 # Kernel: LibreHU AC8227L kernel, branch main (tools/ci/fetch_kernel.py). Outputs: TWRP zip (tools/make_flashable_zip.py:
 # system, boot always with the LibreHU boot menu (tools/bootmenu/mkboot.py),
@@ -103,8 +103,11 @@ jobs:
             unzip -tq "$W/webview.apk" >/dev/null || { echo "webview.apk is not a valid APK"; exit 1; }
             ls -l "$W/webview.apk"
           fi
-          # LibreHU apps (latest-<branch> releases), checked against the privileged permission whitelist
+          # LibreHU apps (latest-<branch> releases), checked against the privileged permission whitelist; LibreHU Helper
+          # and Aurora Store for the first boot
           device/alps/8227l_demo/librehu/fetch_apks.sh
+          # ViPERFX_RE driver of the ROM's ViPER4Android app (32-bit), for the TWRP zip: put in /vendor/lib/soundfx
+          device/alps/8227l_demo/tools/fetch_viper.sh
           # genfscon fuseblk of LineageOS vs the Jancar vendor policy (docs/RECOVERY.md, BoardConfig.mk)
           device/alps/8227l_demo/tools/patch_lineage_sources.sh
           # Release-keys of LibreHU (tools/ci/use_release_keys.sh); without the secret: public AOSP test-keys
@@ -146,7 +149,8 @@ jobs:
           V=$(sed -n 's/^ro.lineage.build.version=//p' $P/system/build.prop)
           D=$(date -u +%Y%m%d)
           python3 device/alps/8227l_demo/tools/make_flashable_zip.py $P/system.img $F/boot-bootmenu.img /logs/unsigned.zip \
-            --build "lineage-$V $D, tree ${GITHUB_SHA::7}, kernel LibreHU main $(cat /logs/kernel/version)" --lineage-version "$V" --twrp /logs/twrp
+            --build "lineage-$V $D, tree ${GITHUB_SHA::7}, kernel LibreHU main $(cat /logs/kernel/version)" --lineage-version "$V" --twrp /logs/twrp \
+            --viper device/alps/8227l_demo/prebuilt/viper
           if [ "$(cat /logs/rom_keys)" = release ]; then K=vendor/lineage-priv/keys/releasekey; else K=build/make/target/product/security/testkey; fi
           J=prebuilts/jdk/jdk9/linux-x86/bin/java; [ -x $J ] || J=java
           $J -Xmx2g -Djava.library.path=/out/host/linux-x86/lib64 -jar /out/host/linux-x86/framework/signapk.jar -w \

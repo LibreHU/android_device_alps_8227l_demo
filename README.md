@@ -37,9 +37,11 @@ Pièges connus et différences avec l'AC8257 : [docs/RECOVERY.md](docs/RECOVERY.
   `/system/lib/hw` : le service vendor le prend quand le sien ne se charge pas. Le keymaster TEE de Jancar
   (`keystore.ac8227l.so`) n'est pas utilisé.
 - **Applis LibreHU** dans `/system/priv-app` (`librehu/`, APK téléchargés par `librehu/fetch_apks.sh`, lancé par la CI) :
-  service, launcher, OTA, téléphone, FM, widgets, touches au volant, sources, Android Auto, CarPlay, avec la liste
+  service, launcher, OTA, ViPER4Android, téléphone, FM, widgets, touches au volant, sources, Android Auto, CarPlay, avec la liste
   blanche de leurs permissions privilégiées (`ro.control_privapp_permissions=log` comme le stock) et
-  `librehu_grants`. Pas ViPER4Android (pilote dans `/vendor`), ni LibreHU Disc, ni KernelSU (noyau stock 3.18).
+  `librehu_grants` ; ViPER4Android remplace AudioFX, son pilote est posé dans `/vendor` par le zip. LibreHU Helper
+  et Aurora Store : applis ordinaires installées une fois au premier démarrage (`librehu_userapps`). Pas LibreHU
+  Disc (pas de lecteur) ni KernelSU (pas dans le noyau AC8227L).
   Le service n'a pas encore de profil MCU pour la JCAC10003. Applis pour Android 9 : rien en 15.1.
 
 ## Construire
@@ -79,7 +81,17 @@ Le zip ([`tools/make_flashable_zip.py`](tools/make_flashable_zip.py), installeur
 4. écrit `boot-bootmenu.img` sur `BOOTIMG` (noyau LibreHU et menu de démarrage, toujours) ;
 5. écrit sa TWRP 8227L sur `RECOVERY` **seulement si elle est plus récente** que celle installée (numéro de build
    `8227L-b<N>`), puis la relit. Fichier `LibreHU/keep-recovery` sur la mémoire interne : TWRP jamais touchée ;
-6. ne touche pas à `data`.
+6. pose le pilote ViPER4Android RE (ViPERFX_RE 32 bits, `tools/fetch_viper.sh`) dans `/vendor/lib/soundfx` ;
+   l'effet est déclaré par `/system/etc/audio_effects.conf` de la ROM ([`configs/`](configs/audio_effects.conf),
+   lu par la libeffects du vendor 8.1). Fichier `LibreHU/no-viper` : pilote jamais touché ;
+7. retire les applis du fabricant de `/vendor/app` (TXZ, EasyConnection, SpeedPlay, CarPlay Autochips, timacarnet,
+   outils d'usine, MTKLogger), le RRO MediaTek de `/vendor/overlay` et les applis de `/jancar/oem/app`, **après**
+   une sauvegarde relue dans `LibreHU/backup/vendor-cleanup-<date>` (avec `README.md` en anglais et `restore.sh`,
+   [`tools/flashable/vendor-cleanup/`](tools/flashable/vendor-cleanup/README.md)). Pas de place ou copie
+   différente : rien n'est retiré. Fichier `LibreHU/keep-vendor-apps` : rien n'est retiré. Les valeurs du RRO
+   utiles à l'unité (barre de navigation, partage de connexion, Wi-Fi) sont dans l'overlay de la ROM. Pas de
+   dm-verity sur `VENDOR` au 8227L (fstab : `wait`) : le démarrage n'en souffre pas ;
+8. ne touche pas à `data`.
 
 Menu de démarrage : programme du ramdisk (il devient `/init`, l'init de LineageOS devient `/init.stock`). Il marche
 avec le noyau stock.

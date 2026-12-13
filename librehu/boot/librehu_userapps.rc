@@ -1,0 +1,13 @@
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# LibreHU Helper et Aurora Store dans /data/app une fois Android demarre (voir librehu_userapps.sh)
+on property:sys.boot_completed=1
+    start librehu_userapps
+
+service librehu_userapps /system/bin/librehu_userapps
+    class late_start
+    user root
+    group root
+    oneshot
+    disabled

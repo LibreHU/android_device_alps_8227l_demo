@@ -47,13 +47,16 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     android.hardware.keymaster@3.0-impl-librehu
 
-# LibreHU apps in /system/priv-app (service, launcher, OTA, phone, FM, widgets, steering wheel keys, sources,
-# Android Auto, CarPlay), with the whitelist of their privileged permissions (librehu/privapp-permissions-librehu.xml;
-# APKs from librehu/fetch_apks.sh, which checks it; a missing APK is skipped). Same set as the AC8257 ROM without
-# ViPER4Android (driver in /vendor), LibreHU Disc (no drive) and the KernelSU parts (no KernelSU in the stock kernel).
+# LibreHU apps in /system/priv-app (service, launcher, OTA, ViPER4Android, phone, FM, widgets, steering wheel keys,
+# sources, Android Auto, CarPlay), with the whitelist of their privileged permissions
+# (librehu/privapp-permissions-librehu.xml; APKs from librehu/fetch_apks.sh, which checks it; a missing APK is
+# skipped). Same set as the AC8257 ROM without LibreHU Disc (no drive) and KernelSU Next (no KernelSU in the kernel).
+# ViPERFX_RE driver: put in /vendor/lib/soundfx by the TWRP zip (tools/fetch_viper.sh), effect declared by
+# configs/audio_effects.conf (lineage_8227l_demo.mk). LibreHU Helper and Aurora Store: installed as ordinary apps at
+# the first boot (librehu/userapps, librehu_userapps below).
 # Apps targeting Android 9: not for LineageOS 15.1.
 PRODUCT_PACKAGES += \
-    $(foreach app,LibreHUService LibreHULauncher LibreHUOTA LibreHUDialer LibreHUFM LibreHUWidgets \
+    $(foreach app,LibreHUService LibreHULauncher LibreHUOTA LibreHUViPER LibreHUDialer LibreHUFM LibreHUWidgets \
         LibreHUBtnRemap LibreHUEasySource LibreHUAndroidAuto LibreHUCarPlay,\
         $(if $(wildcard $(LOCAL_PATH)/librehu/$(app).apk),$(app)))
 
@@ -67,7 +70,7 @@ PRODUCT_COPY_FILES += \
 
 # Speed precompilation (full native code) of these apps when the ROM is built (Android 9 dexpreopt)
 PRODUCT_DEXPREOPT_SPEED_APPS += \
-    LibreHUService LibreHULauncher LibreHUOTA LibreHUDialer LibreHUFM LibreHUWidgets \
+    LibreHUService LibreHULauncher LibreHUOTA LibreHUViPER LibreHUDialer LibreHUFM LibreHUWidgets \
     LibreHUBtnRemap LibreHUEasySource LibreHUAndroidAuto LibreHUCarPlay
 
 # Every permission to the LibreHU apps, without asking the user (head unit apps: Android Auto, CarPlay and the
@@ -81,3 +84,8 @@ PRODUCT_DEXPREOPT_SPEED_APPS += \
 PRODUCT_PACKAGES += \
     default-permissions-librehu.xml \
     librehu_grants
+
+# LibreHU Helper and Aurora Store installed once in /data/app after the first boot (librehu/boot/librehu_userapps.sh),
+# when fetch_apks.sh downloaded them
+PRODUCT_PACKAGES += \
+    $(if $(wildcard $(LOCAL_PATH)/librehu/userapps/*.apk),librehu_userapps)

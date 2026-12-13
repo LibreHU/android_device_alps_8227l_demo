@@ -10,6 +10,25 @@
     <!-- No vibrator, no telephony radio -->
     <bool name="config_voice_capable">false</bool>
     <bool name="config_sms_capable">false</bool>
+    <!-- Values of MediaTek's framework overlay of the stock vendor (/vendor/overlay/framework-res__auto_generated_rro.apk),
+         removed by the ROM zip (tools/flashable/update-binary.sh, vendor cleanup), that this unit needs: the same
+         values as that overlay, except the Bluetooth tethering interfaces, empty there (bt-pan / bt-dun as in the
+         AC8257 ROM). Without them: no on-screen navigation bar (the JCAC10003 has no Android keys) and no hotspot /
+         USB tethering (empty interface lists in LineageOS). -->
+    <bool name="config_showNavigationBar">true</bool>
+    <string-array name="config_tether_usb_regexs" translatable="false">
+        <item>rndis\\d</item>
+    </string-array>
+    <string-array name="config_tether_wifi_regexs" translatable="false">
+        <item>ap\\d</item>
+    </string-array>
+    <string-array name="config_tether_bluetooth_regexs" translatable="false">
+        <item>bt-pan</item>
+        <item>bt-dun</item>
+    </string-array>
+    <bool translatable="false" name="config_wifi_dual_band_support">true</bool>
+    <bool translatable="false" name="config_wifi_background_scan_support">true</bool>
+    <bool name="config_useDevInputEventForAudioJack">true</bool>
     <!-- LibreHU: notification access of the LibreHU apps from the first boot, without asking (current title in the
          Launcher, EasySource, LED blinking of the service); librehu_grants then grants it at each boot. -->
     <string name="config_defaultListenerAccessPackages" translatable="false">org.librehu.launcher:org.librehu.easysource:org.librehu.service</string>
