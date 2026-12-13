@@ -132,9 +132,10 @@ du dépôt noyau) et d'une unité en marche. **Rien n'a encore été flashé sur
 
 - **Calibration tactile** au démarrage de TWRP (`/sbin/librehu_touchcal.sh`, service `librehu_touchcal`) : comme
   `librehu_touchcal` de la ROM AC8257 et `ivi-services` du stock, la matrice `A B C D E F Div` du nœud de la dalle
-  (19 premiers caractères de `/proc/gt9xx_config`) dans `/jancar/config/pointercal-1024x600.xml` ou
-  `pointercal.xml` est écrite dans `gt9xx_props` (la partition `jancar` est montée en lecture seule dans `/tmp` le
-  temps de la lire). Sans elle, le tactile peut être inversé ou hors de l'écran.
+  (19 premiers caractères de `/proc/gt9xx_config`) est écrite dans `gt9xx_props` (la partition `jancar` est montée en
+  lecture seule dans `/tmp` le temps de la lire). Fichiers dans l'ordre d'`ivi-services` (même code sur AC8227L) :
+  `pointercal-<grand>x<petit>.xml` sauf en 1024x600, puis `pointercal.xml` ; taille de `fb0/modes`, sinon 1024x600.
+  Sans elle, le tactile peut être inversé ou hors de l'écran.
 - **Version de l'image** : `adb shell getprop ro.librehu.twrp` = `8227L-b<run>-<commit>` (aussi affichée par TWRP).
 - **Menu de démarrage** : `/sbin/bootmenu --test` l'affiche dans TWRP ([`tools/bootmenu`](../tools/bootmenu/README.md)).
 - **Pas repris**, propre à l'UJC201 : tactile tourné et zone de touches sur la dalle (720 × 1280), rétroéclairage

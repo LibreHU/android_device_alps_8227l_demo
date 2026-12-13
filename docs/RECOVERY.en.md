@@ -126,9 +126,10 @@ of the kernel repository) and a running unit. **Nothing has been flashed on a un
 
 - **Touch calibration** at TWRP start (`/sbin/librehu_touchcal.sh`, service `librehu_touchcal`): like
   `librehu_touchcal` of the AC8257 ROM and the stock `ivi-services`, the `A B C D E F Div` matrix of the panel's node
-  (first 19 characters of `/proc/gt9xx_config`) in `/jancar/config/pointercal-1024x600.xml` or `pointercal.xml` is
-  written to `gt9xx_props` (the `jancar` partition is mounted read-only in `/tmp` to read it). Without it the touch
-  can be mirrored or off the screen.
+  (first 19 characters of `/proc/gt9xx_config`) is written to `gt9xx_props` (the `jancar` partition is mounted
+  read-only in `/tmp` to read it). Files in the `ivi-services` order (same code on AC8227L):
+  `pointercal-<long>x<short>.xml` unless 1024x600, then `pointercal.xml`; size from `fb0/modes`, else 1024x600.
+  Without it the touch can be mirrored or off the screen.
 - **Image version**: `adb shell getprop ro.librehu.twrp` = `8227L-b<run>-<commit>` (also shown by TWRP).
 - **Boot menu**: `/sbin/bootmenu --test` shows it inside TWRP ([`tools/bootmenu`](../tools/bootmenu/README.md)).
 - **Not taken**, UJC201-specific: rotated touch and touch key zone (720 × 1280 panel), inverted backlight, ADC

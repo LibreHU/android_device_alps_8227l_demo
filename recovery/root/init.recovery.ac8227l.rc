@@ -20,6 +20,8 @@ on boot
     start librehu_touchcal
 
 service librehu_touchcal /sbin/sh /sbin/librehu_touchcal.sh
+    # screen size when /sys/class/graphics/fb0/modes gives none: picks pointercal.xml (1024 x 600), as ivi-services
+    setenv TOUCHCAL_SCREEN 1024x600
     user root
     group root
     oneshot
