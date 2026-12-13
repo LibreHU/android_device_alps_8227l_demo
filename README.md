@@ -56,6 +56,11 @@ Autre table : Advanced > Touches : apprentissage (`wheelkeys learn`), ou un fich
 `/data/media/0/TWRP/jac8227l_keys.conf` (prioritaire). Essai sans reflasher : `adb push jac8227l_keys.conf /tmp/`
 (relu par `jacfix` en ~1 s).
 
+Couper les touches au volant : Advanced > Touches : volant activé / désactivé (`wheelkeys toggle`, ou
+`wheelkeys off` / `wheelkeys on`). Seuls les canaux du volant (5, 6) et du boîtier CAN (7) sont coupés : façade,
+molette et télécommande restent actives. Revenir à la table par défaut : Advanced > Touches : revenir à la table par
+défaut (`wheelkeys reset`, supprime la table apprise).
+
 ## Avant de flasher
 - Sauvegarder toute l'eMMC (SP Flash Tool, onglet **Readback** uniquement) : liste prête dans
   [`scatter/`](scatter/README.md).

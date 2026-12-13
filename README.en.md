@@ -55,6 +55,11 @@ the Jancar service `ivi-services` does.
 Other table: Advanced > Keys: learn (`wheelkeys learn`), or a file `/data/media/0/TWRP/jac8227l_keys.conf` (takes
 priority). Try without flashing: `adb push jac8227l_keys.conf /tmp/` (read again by `jacfix` within ~1 s).
 
+Turn the steering wheel keys off: Advanced > Keys: steering wheel on / off (`wheelkeys toggle`, or
+`wheelkeys off` / `wheelkeys on`). Only the steering wheel channels (5, 6) and the CAN box channel (7) are turned off:
+front panel, knob and IR remote keep working. Back to the default table: Advanced > Keys: reset to the default table
+(`wheelkeys reset`, deletes the learned table).
+
 ## Before flashing
 - Back up the whole eMMC (SP Flash Tool, **Readback** tab only): ready-made list in
   [`scatter/`](scatter/README.en.md).
