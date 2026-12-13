@@ -70,6 +70,8 @@ Add the tree (`device/alps/8227l_demo`, branch `lineage-16.0`) and the vendor (`
 ```bash
 device/alps/8227l_demo/tools/patch_lineage_sources.sh
 ```
+It also patches the sources with `tools/lineage-patches/` (patches of the AC8257 ROM): inverted brightness of the
+Jancar LED driver (`ro.librehu.backlight_inverted`, 0 = brightest), no Wi-Fi scan while a Wi-Fi Direct group is up, AOSP 10 SystemUI crash.
 ```bash
 source build/envsetup.sh && lunch lineage_8227l_demo-userdebug && make -j$(nproc) bootimage systemimage
 ```

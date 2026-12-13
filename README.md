@@ -70,6 +70,8 @@ branche `main`) dans `.repo/local_manifests`, `repo sync`, puis :
 ```bash
 device/alps/8227l_demo/tools/patch_lineage_sources.sh
 ```
+Il corrige aussi les sources avec `tools/lineage-patches/` (correctifs de la ROM AC8257) : luminosité inversée du
+pilote LED Jancar (`ro.librehu.backlight_inverted`, 0 = le plus clair), pas de scan Wi-Fi pendant un groupe Wi-Fi Direct, plantage SystemUI d'AOSP 10.
 ```bash
 source build/envsetup.sh && lunch lineage_8227l_demo-userdebug && make -j$(nproc) bootimage systemimage
 ```

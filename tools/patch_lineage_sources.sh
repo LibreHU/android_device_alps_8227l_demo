@@ -12,6 +12,18 @@
 #    compiles the system + vendor policy with secilc, which refuses two different genfscon for the same file system
 #    and path ("Found conflicting genfscon rules"); init then loads no policy and reboots to the bootloader. The
 #    LineageOS line goes: fuseblk keeps the vendor label, as under stock.
+# 3. frameworks/base (lineage-patches/frameworks_base, 0001): the Jancar LED driver of the kernel (stock and LibreHU,
+#    drivers/leds/led-core.c) is inverted: lcd-backlight 0 = brightest, 255 = dimmest (TWRP docs/RECOVERY.md, trap 21;
+#    the stock system makes up for it). LightsService converts Android's brightness (255 - value) when
+#    ro.librehu.backlight_inverted is true (system.prop, with ro.librehu.backlight_min=255). Patch of the AC8257 ROM
+#    (android_device_alps_ac8257_demo), comments for this unit.
+# 4. frameworks/opt/net/wifi (lineage-patches/frameworks_opt_net_wifi, 0001): no internal Wi-Fi scan of Android while
+#    a Wi-Fi Direct group is up (wireless Android Auto / CarPlay): a scan on the shared radio cut the group. Patch of
+#    the AC8257 ROM, as is.
+# 5. frameworks/base (lineage-patches/frameworks_base, 0002): SystemUI crashed (NullPointerException in
+#    PhoneStateMonitor.isLauncherShowing) on each task moved to front without a top activity; AOSP 10 bug, seen on the
+#    AC8257 ROM (logs of 23/11/2026). Patch of the AC8257 ROM, as is.
+#
 set -e
 MODE=${1:-}
 F=device/lineage/sepolicy/common/private/genfs_contexts
@@ -52,3 +64,12 @@ apply_patch frameworks/av services/audiopolicy/engine/common/src/EngineBase.cpp 
 apply_patch frameworks/av services/camera/libcameraservice/common/CameraProviderManager.cpp \
     librehuCameraProvidersRegistered "$P/frameworks_av/0002-librehu-camera-providers-registered.patch" \
     "camera providers of the manifest that nobody serves"
+apply_patch frameworks/base services/core/java/com/android/server/lights/LightsService.java \
+    ro.librehu.backlight_inverted "$P/frameworks_base/0001-librehu-backlight-inverted.patch" \
+    "inverted backlight of the Jancar LED driver"
+apply_patch frameworks/opt/net/wifi service/java/com/android/server/wifi/WifiConnectivityManager.java \
+    librehuP2pGroupScanHold "$P/frameworks_opt_net_wifi/0001-librehu-p2p-group-scan-hold.patch" \
+    "no Wi-Fi scan while a Wi-Fi Direct group is up"
+apply_patch frameworks/base packages/SystemUI/src/com/android/systemui/assist/PhoneStateMonitor.java \
+    librehuLauncherShowingNull "$P/frameworks_base/0002-librehu-systemui-launcher-showing-null.patch" \
+    "SystemUI crash on a task without a top activity"
