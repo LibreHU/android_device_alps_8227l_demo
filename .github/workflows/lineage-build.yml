@@ -1,7 +1,7 @@
 name: LineageOS 15.1 build (lineage_8227l_demo)
 
-# Boot image (stock kernel + LineageOS ramdisk) and system image of LineageOS 15.1 for the Jancar JCAC10003
-# (AC8227L), on the stock vendor partition (never rebuilt). By hand only (Actions tab, "Run workflow"): no ROM build
+# Boot image (LibreHU kernel + LineageOS ramdisk) and system image of LineageOS 15.1 for the Jancar JCAC10003
+# (AC8227L), on the stock vendor partition (never rebuilt; the TWRP zip removes its maker apps after a backup). By hand only (Actions tab, "Run workflow"): no ROM build
 # without the owner's go-ahead. The build runs in an Ubuntu 18.04 container (Oreo host tools: python 2, OpenJDK 8).
 # Kernel: LibreHU AC8227L kernel, branch main (tools/ci/fetch_kernel.py). Outputs: TWRP zip (tools/make_flashable_zip.py:
 # system, boot always with the LibreHU boot menu (tools/bootmenu/mkboot.py),

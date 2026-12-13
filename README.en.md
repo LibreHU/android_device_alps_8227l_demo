@@ -70,7 +70,14 @@ The zip ([`tools/make_flashable_zip.py`](tools/make_flashable_zip.py), installer
 4. writes `boot-bootmenu.img` to `BOOTIMG` (LibreHU kernel and boot menu, always);
 5. writes its 8227L TWRP to `RECOVERY` **only if it is newer** than the installed one (build number `8227L-b<N>`),
    then reads it back. File `LibreHU/keep-recovery` on internal storage: TWRP never touched;
-6. does not touch `data`.
+6. removes the maker's apps of `/vendor/app` (TXZ, EasyConnection, SpeedPlay, Autochips CarPlay, timacarnet,
+   factory tools, MTKLogger), MediaTek's RRO of `/vendor/overlay` and the apps of `/jancar/oem/app`, **after** a
+   backup read back in `LibreHU/backup/vendor-cleanup-<date>` (with an English `README.md` and `restore.sh`,
+   [`tools/flashable/vendor-cleanup/`](tools/flashable/vendor-cleanup/README.md)). No room or a different copy:
+   nothing is removed. File `LibreHU/keep-vendor-apps`: nothing is removed. The RRO values this unit needs
+   (navigation bar, tethering, Wi-Fi) are in the ROM's overlay. No dm-verity on `VENDOR` on the 8227L (fstab:
+   `wait`): boot is not affected;
+7. does not touch `data`.
 
 Boot menu: a ramdisk program (it becomes `/init`, the LineageOS init becomes `/init.stock`). It works with the stock
 kernel.
