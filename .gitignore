@@ -4,3 +4,5 @@ librehu/*.apk
 librehu/*.apk.part
 librehu/*.raw
 librehu/*-lib/
+librehu/userapps/
+prebuilt/viper/

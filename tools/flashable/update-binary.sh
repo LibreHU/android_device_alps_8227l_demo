@@ -3,9 +3,12 @@
 # Ecrit system (ANDROID : image brute en morceaux de 1 Gio, empreinte relue sur toute l'image), boot (BOOTIMG : noyau
 # LibreHU et menu de demarrage LibreHU, toujours), et la TWRP du zip dans RECOVERY
 # seulement si elle est plus recente que celle qui tourne (getprop ro.librehu.twrp ; sauf LibreHU/keep-recovery dans
-# la memoire interne). Sauvegarde boot et recovery avant de les ecrire. N'efface pas /data, ne touche ni vendor ni
-# jancar. Mises a jour par l'appli Mises a jour de LineageOS : meme version de LineageOS seulement.
-# Essai sur PC : L8_TEST=1 L8_BYNAME=<dossier de fichiers> L8_SDCARD=<dossier> L8_TMP=<dossier> L8_TWRP=<version>.
+# la memoire interne). Sauvegarde boot et recovery avant de les ecrire. Dans vendor : pilote ViPER4Android RE (zips
+# 16.0 et plus, sauf LibreHU/no-viper), puis retrait des applis du fabricant et du RRO MediaTek de vendor et jancar,
+# apres sauvegarde relue dans la memoire interne (sauf LibreHU/keep-vendor-apps). N'efface pas /data. Mises a jour par
+# l'appli Mises a jour de LineageOS : meme version de LineageOS seulement.
+# Essai sur PC : L8_TEST=1 L8_BYNAME=<dossier de fichiers> L8_SDCARD=<dossier> L8_TMP=<dossier> L8_TWRP=<version>
+# L8_VENMNT=<dossier vendor> L8_JANMNT=<dossier jancar>.
 OUTFD=$2
 ZIPFILE=$3
 ui_print() { if [ -n "$OUTFD" ] && [ -e /proc/self/fd/$OUTFD ] && [ -z "$L8_TEST" ]; then echo "ui_print $1" > /proc/self/fd/$OUTFD; echo "ui_print" > /proc/self/fd/$OUTFD; else echo "$1"; fi; }
@@ -16,8 +19,16 @@ SDCARD=${L8_SDCARD:-/data/media/0}
 TMPD=${L8_TMP:-/tmp}/librehu_lineage
 OTAZIP=${L8_TMP:-/tmp}/librehu_lineage_ota.zip
 
+MOUNTED_VEN=0
+MOUNTED_JAN=0
+unmount_vendor() {
+	[ $MOUNTED_JAN = 1 ] && { sync; umount $JANMNT 2>/dev/null && rmdir $JANMNT 2>/dev/null; MOUNTED_JAN=0; }
+	[ $MOUNTED_VEN = 1 ] && { sync; umount $VENMNT 2>/dev/null; MOUNTED_VEN=0; }
+	return 0
+}
 cleanup() {
 	rm -f $OTAZIP
+	unmount_vendor
 	[ -n "$L8_TEST" ] && return
 	sync
 	rm -rf $TMPD
@@ -177,6 +188,148 @@ if [ -f $TMPD/recovery/twrp.img ]; then
 		ui_print "recovery: TWRP $ZT written and checked"
 	fi
 fi
+
+# --- vendor (VENDOR) monte en ecriture une seule fois pour les deux etapes suivantes (pilote ViPER, nettoyage). Un echec
+# ici n'arrete pas l'installation : system et boot sont deja ecrits.
+VENMNT=${L8_VENMNT:-/vendor}
+JANMNT=${L8_JANMNT:-/tmp/librehu_jancar}
+vendor_mount() {
+	[ -n "$L8_TEST" ] && return 0
+	umount $VENMNT 2>/dev/null
+	mkdir -p $VENMNT
+	blockdev --setrw $(part VENDOR) 2>/dev/null
+	mount -t ext4 -o rw $(part VENDOR) $VENMNT && MOUNTED_VEN=1
+}
+
+# --- pilote ViPER4Android RE (ViPERFX_RE de l'appli ViPER4Android LibreHU de la ROM, meme version ; zips 16.0 et plus
+# seulement, l'appli demande Android 9) : libv4a_re.so dans /vendor/lib/soundfx (le HAL d'effets du vendor 8.1 ne charge
+# que des bibliotheques du vendor). L'effet « v4a_standard_re » est declare par /system/etc/audio_effects.conf de la ROM
+# (configs/audio_effects.conf), lu par la libeffects du vendor 8.1 (pas de /vendor/etc/audio_effects.xml ni .conf sur la
+# JCAC10003). Rien n'est fait si la memoire interne contient LibreHU/no-viper.
+viper_install() {
+	while read -r S F; do
+		[ -n "$F" ] || continue
+		[ "$(sha256sum $TMPD/viper/$F | cut -d' ' -f1)" = "$S" ] || { ui_print "ViPER: wrong checksum for $F"; return 1; }
+	done < $TMPD/viper/SHA256SUMS
+	VV=$(cat $TMPD/viper/version)
+	d=$VENMNT/lib/soundfx
+	[ -d $d ] || { ui_print "ViPER: $d not found"; return 1; }
+	so=$TMPD/viper/libv4a_re_armeabi-v7a.so
+	if cmp -s $so $d/libv4a_re.so; then
+		ui_print "ViPER: driver already $VV"
+		return 0
+	fi
+	if [ -f $d/libv4a_re.so ]; then ST="updated"; else ST="installed"; fi
+	cp $so $d/libv4a_re.so.librehu.new || { rm -f $d/libv4a_re.so.librehu.new; ui_print "ViPER: cannot copy into $d (vendor full?)"; return 1; }
+	chmod 0644 $d/libv4a_re.so.librehu.new; chown 0:0 $d/libv4a_re.so.librehu.new 2>/dev/null
+	[ -z "$L8_TEST" ] && chcon u:object_r:vendor_file:s0 $d/libv4a_re.so.librehu.new
+	mv -f $d/libv4a_re.so.librehu.new $d/libv4a_re.so || { ui_print "ViPER: cannot replace $d/libv4a_re.so"; return 1; }
+	ui_print "ViPER: $d/libv4a_re.so $ST ($VV)"
+	return 0
+}
+
+# --- applis d'origine et restes du fabricant (confiance zero, comme la ROM AC8257) : toutes les applis de /vendor/app
+# (sur la V1.1.21R7 : TXZ assistant vocal, EasyConnection / CarbitLink, SpeedPlay, CarPlay Autochips, timacarnet, outils
+# d'usine Jancar, MTKLogger), le RRO MediaTek de framework-res (/vendor/overlay : il passe par-dessus les reglages de
+# la ROM ; ce qu'il fallait en garder est dans l'overlay de la ROM) et les applis de /jancar/oem/app. Tout est d'abord
+# copie dans la memoire interne (LibreHU/backup/vendor-cleanup-<date> : fichiers, droits, proprietaire, contexte SELinux,
+# SHA-256, README.md en anglais, restore.sh), chaque copie relue, puis seulement retire. Pas de memoire interne, pas
+# assez de place ou une copie differente : rien n'est retire. Rien n'est fait si la memoire interne contient
+# LibreHU/keep-vendor-apps. Le reste de vendor (HAL, bibliotheques, firmwares, init) et /jancar/config ne sont pas touches.
+TAB=$(printf '\t')
+# Chemins a retirer, relatifs a la racine de la partition, un par ligne : « vendor <chemin> » ou « jancar <chemin> »
+clean_targets() {
+	for d in $VENMNT/app/*; do [ -e "$d" ] && echo "vendor app/${d##*/}"; done
+	[ -e $VENMNT/overlay/framework-res__auto_generated_rro.apk ] && echo "vendor overlay/framework-res__auto_generated_rro.apk"
+	if [ $MOUNTED_JAN = 1 ] || [ -n "$L8_TEST" ]; then
+		for d in $JANMNT/oem/app/*; do [ -e "$d" ] && echo "jancar oem/app/${d##*/}"; done
+	fi
+}
+root_of() { [ $1 = vendor ] && echo $VENMNT || echo $JANMNT; }
+# Une ligne de files.txt par entree (dossiers avant leur contenu) : partie, type, droits, uid, gid, contexte, sha256 ou
+# cible du lien, chemin
+clean_list() {
+	R=$(root_of $1)
+	find "$R/$2" | while read -r F; do
+		REL=${F#$R/}
+		CTX=$(ls -dZ "$F" 2>/dev/null | awk '{print $1}')
+		case "$CTX" in u:*) ;; *) CTX=-;; esac
+		if [ -L "$F" ]; then T=l; X=$(readlink "$F")
+		elif [ -d "$F" ]; then T=d; X=-
+		else T=f; X=$(sha256sum "$F" | cut -d' ' -f1)
+		fi
+		echo "$1$TAB$T$TAB$(stat -c "%a$TAB%u$TAB%g" "$F")$TAB$CTX$TAB$X$TAB$REL"
+	done
+}
+vendor_cleanup() {
+	if [ -z "$L8_TEST" ]; then
+		mkdir -p $JANMNT
+		blockdev --setrw $(part jancar) 2>/dev/null
+		if mount -t ext4 -o rw $(part jancar) $JANMNT; then MOUNTED_JAN=1; else ui_print "cleanup: jancar partition not mounted, /jancar/oem/app left alone"; fi
+	fi
+	LIST=$TMPD/clean_targets
+	clean_targets > $LIST
+	if [ ! -s $LIST ]; then
+		ui_print "cleanup: no maker app or MediaTek overlay left: nothing to do"
+		return 0
+	fi
+	[ -n "$BK" ] || { ui_print "cleanup: no internal storage for the backup, nothing removed"; return 1; }
+	NEED=0
+	while read -r P REL; do
+		K=$(du -sk "$(root_of $P)/$REL" 2>/dev/null | awk '{print $1}')
+		NEED=$((NEED + ${K:-0}))
+	done < $LIST
+	FREE=$(df -k $SDCARD 2>/dev/null | tail -1 | awk '{print $4}')
+	[ "${FREE:-0}" -gt $((NEED + 65536)) ] 2>/dev/null || { ui_print "cleanup: $((NEED / 1024)) MiB needed for the backup, $((${FREE:-0} / 1024)) MiB free: nothing removed"; return 1; }
+	CB=$BK/vendor-cleanup-$(date +%Y%m%d-%H%M%S)
+	mkdir -p $CB || { ui_print "cleanup: cannot create $CB, nothing removed"; return 1; }
+	ui_print "cleanup: backing up $((NEED / 1024)) MiB to $CB"
+	: > $CB/files.txt
+	while read -r P REL; do
+		R=$(root_of $P)
+		clean_list $P "$REL" >> $CB/files.txt
+		mkdir -p "$CB/$P/$(dirname "$REL")"
+		cp -a "$R/$REL" "$CB/$P/$(dirname "$REL")/" || { ui_print "cleanup: cannot back up $P/$REL, nothing removed"; return 1; }
+	done < $LIST
+	# chaque fichier relu dans la sauvegarde avant de retirer quoi que ce soit
+	BAD=0
+	while IFS="$TAB" read -r P T MODE U G CTX SUM REL; do
+		[ $T = f ] || continue
+		[ "$(sha256sum "$CB/$P/$REL" 2>/dev/null | cut -d' ' -f1)" = "$SUM" ] || { BAD=$((BAD + 1)); ui_print "cleanup: backup of $P/$REL differs"; }
+	done < $CB/files.txt
+	[ $BAD = 0 ] || { ui_print "cleanup: $BAD file(s) not backed up correctly, nothing removed"; return 1; }
+	unzip -o -q "$ZIPFILE" 'vendor-cleanup/*' -d $TMPD && cp $TMPD/vendor-cleanup/README.md $TMPD/vendor-cleanup/restore.sh $CB/ \
+		|| ui_print "cleanup: README.md / restore.sh not found in the zip (see files.txt)"
+	cp $LIST $CB/removed.txt
+	N=0
+	while read -r P REL; do
+		rm -rf "$(root_of $P)/$REL" && N=$((N + 1))
+	done < $LIST
+	sync
+	ui_print "cleanup: $N item(s) removed: maker apps, MediaTek overlay (list: $CB/removed.txt)"
+	ui_print "cleanup: why, and how to put them back: $CB/README.md"
+	return 0
+}
+
+VIPER=0
+unzip -o -q "$ZIPFILE" 'viper/*' -d $TMPD 2>/dev/null && [ -f $TMPD/viper/version ] && VIPER=1
+if ! vendor_mount; then
+	ui_print "vendor: cannot mount read-write: ViPER driver and cleanup skipped"
+else
+	if [ $VIPER = 1 ]; then
+		if [ -f $SDCARD/LibreHU/no-viper ]; then
+			ui_print "ViPER: LibreHU/no-viper in internal storage, driver left alone"
+		elif ! viper_install; then
+			ui_print "ViPER: driver not installed, the rest of the ROM is: flash the zip again"
+		fi
+	fi
+	if [ -f $SDCARD/LibreHU/keep-vendor-apps ]; then
+		ui_print "cleanup: LibreHU/keep-vendor-apps in internal storage, maker apps left alone"
+	elif ! vendor_cleanup; then
+		ui_print "cleanup: the maker apps stay; the rest of the ROM is installed"
+	fi
+fi
+unmount_vendor
 
 # --- /data : jamais effacee ici
 if [ -f /data/system/packages.xml ] && ! grep -q "org.lineageos" /data/system/packages.xml 2>/dev/null; then

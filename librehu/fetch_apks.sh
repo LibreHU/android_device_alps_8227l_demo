@@ -10,10 +10,11 @@
 # privileged permission they ask for, and stops otherwise.
 #
 # Same list as the AC8257 ROM (android_device_alps_ac8257_demo, lineage-16.0) without:
-#  - ViPER4Android: its ViPERFX driver goes into /vendor, and this ROM never rebuilds the stock vendor partition;
 #  - LibreHU Disc: the JCAC10003 has no CD / DVD drive;
-#  - KernelSU Next, LibreHU Helper and Aurora Store: the stock 3.18 kernel has no KernelSU (the AC8257 ROM installs
-#    them with its KernelSU Next manager).
+#  - KernelSU Next: the LibreHU AC8227L kernel (branch main) has no KernelSU.
+# ViPER4Android: its ViPERFX_RE driver is put in /vendor by the TWRP zip (tools/fetch_viper.sh), the effect declared by
+# configs/audio_effects.conf. LibreHU Helper and Aurora Store (userapps/): ordinary apps installed in /data/app at the
+# first boot by librehu_userapps (boot/librehu_userapps.sh), as in the AC8257 ROM.
 # The AC8227L is 32-bit only (armeabi-v7a): native_libs.py drops an app that has no 32-bit library.
 # Runs in the Ubuntu 18.04 build container of the CI: bash, curl, unzip, Python 3.6.
 #
@@ -26,6 +27,7 @@ APPS=(
     "LibreHU-service      latest-main             LibreHU-service-main.apk                LibreHUService.apk"
     "LibreHU-launcher-app latest-librehu-service  LibreHU-Launcher-librehu-service.apk    LibreHULauncher.apk"
     "LibreHU-OTA-app      latest-main             LibreHU-OTA-main.apk                    LibreHUOTA.apk"
+    "LibreHU-viper4android-app latest-librehu-service ViPER4Android-LibreHU-librehu-service.apk LibreHUViPER.apk"
     "LibreHU-dialer-app   latest-librehu-service  LibreHU-Dialer-librehu-service.apk      LibreHUDialer.apk"
     "LibreHU-FM-app       latest-librehu-service  LibreHU-FM-librehu-service.apk          LibreHUFM.apk"
     "LibreHU-widget-app   latest-librehu-service  LibreHU-Widgets-librehu-service.apk     LibreHUWidgets.apk"
@@ -43,7 +45,26 @@ for line in "${APPS[@]}"; do
     unzip -tq "$out.part" >/dev/null
     mv "$out.part" "$out"
 done
-sha256sum ./*.apk
+
+# Apps installed in /data/app at the first boot (userapps/, boot/librehu_userapps.sh), as ordinary apps: they update
+# themselves and the user can uninstall them (they do not come back). Same as the AC8257 ROM:
+#  - LibreHU Helper (diagnostics, reports): latest release, signed with the common key of the LibreHU apps;
+#  - Aurora Store (GPL-3.0, https://gitlab.com/AuroraOSS/AuroraStore): fixed version, F-Droid build checked by its
+#    SHA-256.
+mkdir -p userapps
+HELPER_URL=https://github.com/LibreHU/LibreHU-helper-app/releases/download/latest-main/LibreHU-Helper-main.apk
+echo "userapps/LibreHUHelper.apk <- $HELPER_URL"
+curl -fL --retry 3 -o userapps/LibreHUHelper.apk.part "$HELPER_URL"
+unzip -tq userapps/LibreHUHelper.apk.part >/dev/null
+mv userapps/LibreHUHelper.apk.part userapps/LibreHUHelper.apk
+AURORA_URL=https://f-droid.org/repo/com.aurora.store_76.apk
+AURORA_SHA256=fd9c75d90d0f4a7c132b9b4a5a2cf1992a45e03b8d8ff988b7dcfbc0db2c4d11
+echo "userapps/AuroraStore.apk <- $AURORA_URL (4.8.4)"
+curl -fL --retry 3 -o userapps/AuroraStore.apk.part "$AURORA_URL"
+echo "$AURORA_SHA256  userapps/AuroraStore.apk.part" | sha256sum -c -
+mv userapps/AuroraStore.apk.part userapps/AuroraStore.apk
+
+sha256sum ./*.apk userapps/*.apk
 python3 -I check_privapp.py .
 # Native libraries: 32-bit only, raw install of the APKs with compressed libraries (see native_libs.py)
 python3 -I native_libs.py .
