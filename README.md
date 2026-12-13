@@ -8,8 +8,8 @@ Autochips **AC8227L** de la famille MediaTek MT8127, 4 × Cortex-A7, Mali-450, �
 
 | Élément | Choix |
 |---|---|
-| Construit | `boot.img` (noyau stock + ramdisk LineageOS), `system.img`, zip TWRP signé (menu de démarrage, TWRP) |
-| Noyau | **stock** V1.1.21R7 (3.18.79), même firmware que le vendor stock (ses modules Wi-Fi / BT en ont besoin), `prebuilt/kernel` ([détail](prebuilt/README.md)) |
+| Construit | `boot.img` (noyau LibreHU + ramdisk LineageOS + menu de démarrage), `system.img`, zip TWRP signé (TWRP comprise) |
+| Noyau | CI : **noyau LibreHU AC8227L, branche `main`** (release `latest-main`, `tools/ci/fetch_kernel.py`, depuis le 13/12/2026) : même vermagic `3.18.79+` et mêmes CRC que le stock, donc les modules Wi-Fi / BT du vendor stock se chargent. Build à la maison : `prebuilt/kernel` = noyau **stock** V1.1.21R7 ([détail](prebuilt/README.md)) |
 | Vendor | partition **stock** de l'unité, jamais reconstruite (Android 8.1, Treble « VNDK-lite », politique SELinux 27.0) |
 | Fichiers propriétaires | [android_vendor_jancar_8227l_demo](https://github.com/LibreHU/android_vendor_jancar_8227l_demo) (`proprietary-files.txt`, `extract-files.sh`) |
 | Binder | 32 bits (noyau stock) |
@@ -66,7 +66,8 @@ La CI (`lineage-build.yml`, option `publish` cochée) publie la release `lineage
 |---|---|
 | `LibreHU-LineageOS-16.0-8227l_demo-<date>-<sha>.zip` | zip TWRP : `system`, `boot` avec menu de démarrage, TWRP 8227L la plus récente |
 | `boot-bootmenu.img` | `boot.img` + menu de démarrage LibreHU ([`tools/bootmenu`](tools/bootmenu)) |
-| `boot.img`, `system.img.zst` | images brutes (SP Flash Tool, ou TWRP Installer › Image) |
+| `boot-bootmenu-stockkernel.img` | même boot avec le noyau **stock** V1.1.21R7 : retour si le noyau LibreHU ne démarre pas |
+| `system.img.zst` | image brute (SP Flash Tool, ou TWRP Installer › Image) |
 | `build.prop`, `SHA256SUMS` | propriétés du build, sommes sha256 |
 
 Le zip ([`tools/make_flashable_zip.py`](tools/make_flashable_zip.py), installeur
@@ -75,7 +76,7 @@ Le zip ([`tools/make_flashable_zip.py`](tools/make_flashable_zip.py), installeur
    `ro.product.device` = `8227L_demo` ;
 2. sauvegarde `BOOTIMG` et `RECOVERY` dans `LibreHU/backup` (mémoire interne) avant d'y écrire ;
 3. écrit `system` par morceaux de 1 Gio et vérifie le sha256 de chaque morceau ;
-4. écrit `boot-bootmenu.img` sur `BOOTIMG` ; zip renommé avec `plain` dans son nom : `boot.img` sans menu ;
+4. écrit `boot-bootmenu.img` sur `BOOTIMG` (noyau LibreHU et menu de démarrage, toujours) ;
 5. écrit sa TWRP 8227L sur `RECOVERY` **seulement si elle est plus récente** que celle installée (numéro de build
    `8227L-b<N>`), puis la relit. Fichier `LibreHU/keep-recovery` sur la mémoire interne : TWRP jamais touchée ;
 6. ne touche pas à `data`.
@@ -99,7 +100,7 @@ reçoit donc pas un build signé avec les clés release. Ce premier passage se f
 2. Flasher la TWRP 8227L de LibreHU (release `twrp-8227l-build-<N>`, branche `TWRP`), démarrer dessus.
 3. Installer le zip (TWRP › Installer). Premier passage depuis le stock : effacer `data` et `cache`.
 
-Sans TWRP : `boot.img` (ou `boot-bootmenu.img`) sur `BOOTIMG`, `system.img` sur `ANDROID`, avec SP Flash Tool
+Sans TWRP : `boot-bootmenu.img` sur `BOOTIMG`, `system.img` sur `ANDROID`, avec SP Flash Tool
 (Download, ces deux partitions seulement). **Jamais Format All ni Firmware Upgrade.**
 
 Retour au stock : remettre `boot.img` et `system.img` de la sauvegarde.

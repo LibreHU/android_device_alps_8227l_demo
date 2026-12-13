@@ -7,12 +7,12 @@ LineageOS's own zip (`mka bacon`, ota_from_target_files.py) is not made for this
 vendor, no recovery built). This one holds:
 - system.img as a raw image cut in pieces of --chunk-mib MiB (each under 2 GiB: no zip64, which TWRP's unzip may not
   read), written to ANDROID at their offsets and checked against the SHA-256 of the whole image;
-- boot-bootmenu.img (default) and boot.img: the build's boot image, with and without the LibreHU boot menu
-  (tools/bootmenu/mkboot.py: bootmenu as /init of the ramdisk; TWRP / Android / Fastboot, Android after 3 s);
+- boot-bootmenu.img: the build's boot image (LibreHU kernel) with the LibreHU boot menu, always (decision of the owner,
+  13/12/2026; tools/bootmenu/mkboot.py: bootmenu as /init of the ramdisk; TWRP / Android / Fastboot, Android after 3 s);
 - recovery/twrp.img (--twrp DIR, tools/ci/fetch_twrp.py): the latest TWRP of this unit, written to RECOVERY by the zip
   only when it is newer than the TWRP running (getprop ro.librehu.twrp), decision of the owner of 13/12/2026.
 
-    tools/make_flashable_zip.py <system.img (sparse or raw)> <boot.img> <boot-bootmenu.img> <out.zip>
+    tools/make_flashable_zip.py <system.img (sparse or raw)> <boot-bootmenu.img> <out.zip>
         [--build NAME] [--lineage-version V] [--twrp DIR] [--chunk-mib N]
 --lineage-version: ro.lineage.build.version of the system image, written to info/lineage_version: the installer
 refuses an update from the LineageOS Updater app when the installed system is another version.
@@ -82,7 +82,6 @@ def sha256(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("system")
-    ap.add_argument("boot")
     ap.add_argument("boot_bootmenu")
     ap.add_argument("out")
     ap.add_argument("--build", default="")
@@ -91,12 +90,11 @@ def main():
     ap.add_argument("--chunk-mib", type=int, default=1024)
     a = ap.parse_args()
     chunk = a.chunk_mib << 20
-    for p in (a.system, a.boot, a.boot_bootmenu):
+    for p in (a.system, a.boot_bootmenu):
         if not os.path.isfile(p):
             raise SystemExit(f"{p} missing")
-    for p in (a.boot, a.boot_bootmenu):
-        if open(p, "rb").read(8) != b"ANDROID!":
-            raise SystemExit(f"{p}: not an Android boot image")
+    if open(a.boot_bootmenu, "rb").read(8) != b"ANDROID!":
+        raise SystemExit(f"{a.boot_bootmenu}: not an Android boot image")
 
     with zipfile.ZipFile(a.out, "w", zipfile.ZIP_DEFLATED, allowZip64=False) as z:
         def add_bytes(name, data, mode=0o644):
@@ -140,7 +138,7 @@ def main():
             out.close()
 
         sums = []
-        for name, src in (("boot.img", a.boot), ("boot-bootmenu.img", a.boot_bootmenu)):
+        for name, src in (("boot-bootmenu.img", a.boot_bootmenu),):
             z.write(src, name)
             sums.append(f"{sha256(src)}  {name}")
         twrp = ""

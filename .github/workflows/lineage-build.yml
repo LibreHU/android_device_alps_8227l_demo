@@ -3,7 +3,8 @@ name: LineageOS 16.0 build (lineage_8227l_demo)
 # Boot image (stock kernel + LineageOS ramdisk) and system image of LineageOS 16.0 for the Jancar JCAC10003
 # (AC8227L), on the stock vendor partition (never rebuilt). By hand only (Actions tab, "Run workflow"): no ROM build
 # without the owner's go-ahead. The build runs in an Ubuntu 18.04 container (the host LineageOS 16.0 was made for: python 2).
-# Outputs: TWRP zip (tools/make_flashable_zip.py: system, boot with the LibreHU boot menu (tools/bootmenu/mkboot.py),
+# Kernel: LibreHU AC8227L kernel, branch main (tools/ci/fetch_kernel.py). Outputs: TWRP zip (tools/make_flashable_zip.py:
+# system, boot always with the LibreHU boot menu (tools/bootmenu/mkboot.py),
 # latest TWRP of this unit written only when newer), signed with the release-keys of LibreHU (secret
 # LIBREHU_ROM_KEYS_B64, keys/rom of the private vault, same keys as the UJC201 ROMs; test-keys without it); published:
 # release + updater feed lineage-16.0-8227l-ota of the LineageOS Updater app (tools/ci/publish_release.sh).
@@ -113,6 +114,12 @@ jobs:
             echo "WARNING: no LIBREHU_ROM_KEYS_B64 secret: public AOSP test-keys"; echo test > /logs/rom_keys
           fi
           unset LIBREHU_ROM_KEYS_B64
+          # Kernel: the LibreHU AC8227L kernel, branch main (release latest-main), in place of the stock V1.1.21R7 one
+          # (decision of the owner, 13/12/2026). Same vermagic and symbol CRCs as the stock kernel: the modules of the
+          # stock vendor load (tools/ci/fetch_kernel.py). The stock kernel is kept for boot-bootmenu-stockkernel.img.
+          cp device/alps/8227l_demo/prebuilt/kernel /logs/kernel_stock
+          python3 device/alps/8227l_demo/tools/ci/fetch_kernel.py /logs/kernel
+          cp /logs/kernel/kernel device/alps/8227l_demo/prebuilt/kernel
           # Latest TWRP of this unit (stable release first, else the highest build), for the ROM zip
           python3 device/alps/8227l_demo/tools/ci/fetch_twrp.py "$GITHUB_REPOSITORY" twrp-8227l-build- twrp_8227l.img /logs/twrp \
             || echo "WARNING: TWRP not fetched: ROM zip without TWRP"
@@ -126,15 +133,20 @@ jobs:
           ( while sleep 300; do echo "$(tail -n 1 /logs/build.log | cut -c1-160) | disk $(df -h /out | awk 'NR==2{print $4}') free"; done ) &
           timeout --signal=INT --kill-after=3m "$BUILD_MINUTES"m make -j"$(nproc)" bootimage systemimage signapk > /logs/build.log 2>&1
           ls -la "/out/target/product/$DEVICE"
-          # TWRP zip: boot image with the boot menu, system, TWRP; signed with the key the build used (otacerts.zip)
+          # TWRP zip: boot image with the boot menu (always: decision of the owner, 13/12/2026), system, TWRP; signed
+          # with the key the build used (otacerts.zip)
           P=/out/target/product/$DEVICE
           F=/logs/flash
           mkdir -p $F
           python3 device/alps/8227l_demo/tools/bootmenu/mkboot.py $P/boot.img $F/boot-bootmenu.img
+          # Way back if the LibreHU kernel does not boot: the same boot image with the stock kernel (release only)
+          python3 device/alps/8227l_demo/tools/ci/repack_kernel.py $P/boot.img /logs/kernel_stock /logs/boot-stockkernel.img
+          python3 device/alps/8227l_demo/tools/bootmenu/mkboot.py /logs/boot-stockkernel.img $F/boot-bootmenu-stockkernel.img
+          rm -f /logs/boot-stockkernel.img
           V=$(sed -n 's/^ro.lineage.build.version=//p' $P/system/build.prop)
           D=$(date -u +%Y%m%d)
-          python3 device/alps/8227l_demo/tools/make_flashable_zip.py $P/system.img $P/boot.img $F/boot-bootmenu.img /logs/unsigned.zip \
-            --build "lineage-$V $D, tree ${GITHUB_SHA::7}, kernel stock V1.1.21R7" --lineage-version "$V" --twrp /logs/twrp
+          python3 device/alps/8227l_demo/tools/make_flashable_zip.py $P/system.img $F/boot-bootmenu.img /logs/unsigned.zip \
+            --build "lineage-$V $D, tree ${GITHUB_SHA::7}, kernel LibreHU main $(cat /logs/kernel/version)" --lineage-version "$V" --twrp /logs/twrp
           if [ "$(cat /logs/rom_keys)" = release ]; then K=vendor/lineage-priv/keys/releasekey; else K=build/make/target/product/security/testkey; fi
           J=prebuilts/jdk/jdk9/linux-x86/bin/java; [ -x $J ] || J=java
           $J -Xmx2g -Djava.library.path=/out/host/linux-x86/lib64 -jar /out/host/linux-x86/framework/signapk.jar -w \
@@ -191,14 +203,14 @@ jobs:
           sudo rm -rf /mnt/lineage/vendor/lineage-priv
           F=/home/runner/flash
           ls -la $F
-          [ -f $F/boot-bootmenu.img ] && ls $F/LibreHU-LineageOS-*.zip >/dev/null || { echo "::error::boot menu image or TWRP zip missing"; exit 1; }
-          cp "$P/boot.img" $F/boot.img
+          [ -f $F/boot-bootmenu.img ] && [ -f $F/boot-bootmenu-stockkernel.img ] && ls $F/LibreHU-LineageOS-*.zip >/dev/null || { echo "::error::boot menu images or TWRP zip missing"; exit 1; }
           zstd -T0 -10 "$P/system.img" -o $F/system.img.zst
           cp "$P/system/build.prop" $F/build.prop
-          (cd $F && sha256sum LibreHU-LineageOS-*.zip boot-bootmenu.img boot.img system.img.zst build.prop > SHA256SUMS && cat SHA256SUMS)
+          (cd $F && sha256sum LibreHU-LineageOS-*.zip boot-bootmenu.img boot-bootmenu-stockkernel.img system.img.zst build.prop > SHA256SUMS && cat SHA256SUMS)
           # not in SHA256SUMS: notes of the release (tools/ci/publish_release.sh)
           cp /home/runner/rom_keys $F/keys.txt
           cat /home/runner/twrp/twrp.version > $F/twrp.txt 2>/dev/null || echo aucune > $F/twrp.txt
+          cat /home/runner/kernel/version > $F/kernel.txt
 
       - name: Upload images
         if: steps.build.outcome == 'success'
