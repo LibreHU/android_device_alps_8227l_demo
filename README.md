@@ -95,6 +95,17 @@ certificats OTA du système installé (`RecoverySystem.verifyPackage`) : un buil
 reçoit donc pas un build signé avec les clés release. Ce premier passage se fait dans TWRP, avec effacement de `data`
 (les signatures des applis système changent).
 
+## Débogage (premières builds, à retirer quand la ROM sera stable)
+Demande du propriétaire (13/12/2026) : adb et un maximum de journaux tant que la ROM n'est pas stable.
+- **adb dès le démarrage, sans autorisation, `adb root` permis** (`persist.sys.usb.config=adb`, `ro.adb.secure=0`,
+  `persist.sys.root_access=2`) : quiconque branche l'USB de l'unité a un shell root.
+- **logpersist** : tous les tampons de logcat (noyau compris, `ro.logd.kernel=true`, 4 Mio par tampon) gardés d'un
+  démarrage à l'autre dans `/data/misc/logd/` (`adb shell logpersist.cat`, ou depuis TWRP).
+- **`librehu_bootlog`** ([`debug/`](debug/librehu_bootlog.sh)) : à chaque démarrage, journal noyau du démarrage
+  précédent (pstore `console-ramoops`, `pmsg-ramoops`, `/proc/last_kmsg`), dmesg, propriétés, logcat, tombstones dans
+  `/data/misc/librehu/logs/boot-NNNNNN` (10 derniers), copiés dans `/sdcard/LibreHU/logs` : `adb pull /sdcard/LibreHU/logs`.
+- **Pas de Rescue Party** (`persist.sys.disable_rescue=true`) : une boucle de démarrage ne demande pas d'effacer `/data`.
+
 ## Flasher
 1. Sauvegarde complète : SP Flash Tool, onglet Readback ([`scatter/`](scatter/README.md)).
 2. Flasher la TWRP 8227L de LibreHU (release `twrp-8227l-build-<N>`, branche `TWRP`), démarrer dessus.
