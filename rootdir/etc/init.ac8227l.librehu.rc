@@ -72,10 +72,13 @@ on boot
 
 # Factory touch calibration (gt9xx_props), as ivi-services does on the stock firmware: without it the touch of some
 # Jancar panels is mirrored or off the screen. /jancar is mounted by the stock vendor fstab before "on boot".
+# File of the screen size (pointercal-<long>x<short>.xml unless 1024 x 600, then pointercal.xml, same code in the
+# AC8227L ivi-services); TOUCHCAL_SCREEN: size when neither fb0/modes nor librehu_rotation gives one.
 on boot
     start librehu_touchcal
 
 service librehu_touchcal /system/bin/sh /system/bin/librehu_touchcal.sh
+    setenv TOUCHCAL_SCREEN 1024x600
     user root
     group root
     oneshot

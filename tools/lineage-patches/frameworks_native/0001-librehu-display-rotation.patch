@@ -1,0 +1,87 @@
+--- a/services/surfaceflinger/SurfaceFlinger.cpp
++++ b/services/surfaceflinger/SurfaceFlinger.cpp
+@@ -339,6 +339,33 @@
+             SurfaceFlinger::primaryDisplayOrientation = DisplayState::eOrientationDefault;
+             break;
+     }
++    // LibreHU (AC8227L head units): rotation of the panel, chosen at boot by librehu_rotation from the MetaZone of
++    // the unit (dword 0x10033, as the stock firmware), else the shape of the panel; the configstore of the stock
++    // vendor gives 0. Read from persist.librehu.display_rotation, else ro.librehu.display_rotation: 0, 90, 180 or
++    // 270; the InputReader turns the touch by as much (services/inputflinger/InputReader.cpp).
++    {
++        char librehuRotation[PROPERTY_VALUE_MAX];
++        property_get("persist.librehu.display_rotation", librehuRotation, "");
++        if (librehuRotation[0] == '\0') {
++            property_get("ro.librehu.display_rotation", librehuRotation, "");
++        }
++        if (librehuRotation[0] != '\0') {
++            switch (atoi(librehuRotation)) {
++                case 90:
++                    SurfaceFlinger::primaryDisplayOrientation = DisplayState::eOrientation90;
++                    break;
++                case 180:
++                    SurfaceFlinger::primaryDisplayOrientation = DisplayState::eOrientation180;
++                    break;
++                case 270:
++                    SurfaceFlinger::primaryDisplayOrientation = DisplayState::eOrientation270;
++                    break;
++                default:
++                    SurfaceFlinger::primaryDisplayOrientation = DisplayState::eOrientationDefault;
++                    break;
++            }
++        }
++    }
+     ALOGV("Primary Display Orientation is set to %2d.", SurfaceFlinger::primaryDisplayOrientation);
+ 
+     mInternalDisplayPrimaries = sysprop::getDisplayNativePrimaries();
+--- a/services/inputflinger/InputReader.cpp
++++ b/services/inputflinger/InputReader.cpp
+@@ -55,6 +55,7 @@
+ #include <log/log.h>
+ 
+ #include <android-base/stringprintf.h>
++#include <cutils/properties.h>
+ #include <input/Keyboard.h>
+ #include <input/VirtualKeyMap.h>
+ #include <statslog.h>
+@@ -3070,6 +3071,26 @@
+     mRotaryEncoderScrollAccumulator.finishSync();
+ }
+ 
++// LibreHU (AC8227L head units): rotation of the panel applied by SurfaceFlinger
++// (services/surfaceflinger/SurfaceFlinger.cpp), as a display orientation (quarter turns).
++static int32_t librehuDisplayRotation() {
++    char value[PROPERTY_VALUE_MAX];
++    property_get("persist.librehu.display_rotation", value, "");
++    if (value[0] == '\0') {
++        property_get("ro.librehu.display_rotation", value, "0");
++    }
++    switch (atoi(value)) {
++        case 90:
++            return DISPLAY_ORIENTATION_90;
++        case 180:
++            return DISPLAY_ORIENTATION_180;
++        case 270:
++            return DISPLAY_ORIENTATION_270;
++        default:
++            return DISPLAY_ORIENTATION_0;
++    }
++}
++
+ // --- TouchInputMapper ---
+ 
+ TouchInputMapper::TouchInputMapper(InputDevice* device) :
+@@ -3506,6 +3527,13 @@
+             viewport = mConfig.getDisplayViewportByType(ViewportType::VIEWPORT_INTERNAL);
+         }
+ 
++        // LibreHU (AC8227L head units): SurfaceFlinger turns the panel by persist.librehu.display_rotation (else
++        // ro.librehu.display_rotation); the touch, which reports in the frame of the panel (after the gt9xx_props
++        // calibration), turns by as much, as for a rotation of the screen by the window manager.
++        if (viewport && viewportTypeToUse == ViewportType::VIEWPORT_INTERNAL) {
++            viewport->orientation = (viewport->orientation + librehuDisplayRotation()) % 4;
++        }
++
+         return viewport;
+     }
+ 

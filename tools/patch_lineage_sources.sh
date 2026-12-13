@@ -23,6 +23,11 @@
 # 5. frameworks/base (lineage-patches/frameworks_base, 0002): SystemUI crashed (NullPointerException in
 #    PhoneStateMonitor.isLauncherShowing) on each task moved to front without a top activity; AOSP 10 bug, seen on the
 #    AC8257 ROM (logs of 23/11/2026). Patch of the AC8257 ROM, as is.
+# 6. frameworks/native (lineage-patches/frameworks_native, 0001): rotation of the panel. SurfaceFlinger takes
+#    persist.librehu.display_rotation, else ro.librehu.display_rotation, set at boot by librehu_rotation from the
+#    MetaZone of the unit (librehu/rotation); the InputReader turns the internal touch by as much. 0 on the
+#    JCAC10003 (1024 x 600 landscape panel): nothing changes there. Patch of the AC8257 ROM
+#    (android_device_alps_ac8257_demo, lineage-17.1), comments for this unit.
 #
 set -e
 MODE=${1:-}
@@ -73,3 +78,5 @@ apply_patch frameworks/opt/net/wifi service/java/com/android/server/wifi/WifiCon
 apply_patch frameworks/base packages/SystemUI/src/com/android/systemui/assist/PhoneStateMonitor.java \
     librehuLauncherShowingNull "$P/frameworks_base/0002-librehu-systemui-launcher-showing-null.patch" \
     "SystemUI crash on a task without a top activity"
+apply_patch frameworks/native services/surfaceflinger/SurfaceFlinger.cpp librehu.display_rotation \
+    "$P/frameworks_native/0001-librehu-display-rotation.patch" "rotation of the panel and of the touch"
