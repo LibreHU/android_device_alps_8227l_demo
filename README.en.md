@@ -109,6 +109,17 @@ certificates of the installed system (`RecoverySystem.verifyPackage`): a build s
 receive a build signed with the release keys. That first switch is done in TWRP, with a `data` wipe (the system app
 signatures change).
 
+## Debugging (first builds, to remove once the ROM is stable)
+Owner's request (13/12/2026): adb and as many logs as possible while the ROM is not stable.
+- **adb from boot, without authorization, `adb root` allowed** (`persist.sys.usb.config=adb`, `ro.adb.secure=0`,
+  `persist.sys.root_access=2`): anyone plugged into the unit's USB gets a root shell.
+- **logpersist**: every logcat buffer (kernel included, `ro.logd.kernel=true`, 4 MiB per buffer) kept across reboots
+  in `/data/misc/logd/` (`adb shell logpersist.cat`, or from TWRP).
+- **`librehu_bootlog`** ([`debug/`](debug/librehu_bootlog.sh)): at each boot, kernel log of the previous boot (pstore
+  `console-ramoops`, `pmsg-ramoops`, `/proc/last_kmsg`), dmesg, properties, logcat, tombstones in
+  `/data/misc/librehu/logs/boot-NNNNNN` (last 10), copied to `/sdcard/LibreHU/logs`: `adb pull /sdcard/LibreHU/logs`.
+- **No Rescue Party** (`persist.sys.disable_rescue=true`): a boot loop does not ask to wipe `/data`.
+
 ## Flashing
 1. Full backup: SP Flash Tool, Readback tab ([`scatter/`](scatter/README.en.md)).
 2. Flash the LibreHU 8227L TWRP (release `twrp-8227l-build-<N>`, branch `TWRP`), boot into it.

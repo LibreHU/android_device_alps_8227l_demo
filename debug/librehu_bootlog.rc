@@ -1,0 +1,22 @@
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# DEBUG of the first builds: logs of each boot kept in /data/misc/librehu/logs (see librehu_bootlog.sh)
+on post-fs-data
+    start librehu_bootlog_early
+
+on property:sys.boot_completed=1
+    start librehu_bootlog_late
+
+service librehu_bootlog_early /system/bin/librehu_bootlog early
+    user root
+    group root
+    oneshot
+    disabled
+
+service librehu_bootlog_late /system/bin/librehu_bootlog late
+    class late_start
+    user root
+    group root
+    oneshot
+    disabled

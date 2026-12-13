@@ -3,3 +3,4 @@
 /system/bin/mtz_bootok    u:object_r:mtz_bootok_exec:s0
 /system/bin/librehu_grants    u:object_r:librehu_boot_exec:s0
 /system/bin/librehu_userapps    u:object_r:librehu_boot_exec:s0
+/system/bin/librehu_bootlog    u:object_r:librehu_boot_exec:s0
