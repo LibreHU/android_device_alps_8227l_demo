@@ -7,3 +7,7 @@ ro.librehu.soc=ac8227l
 # is not rebuilt here: without it the linker does not pick /system/etc/ld.config.vndk_lite.txt (bionic linker.cpp,
 # get_ld_config_file_vndk_path). Set from the system side instead.
 ro.vndk.lite=true
+# Inverted Jancar LED driver (lcd-backlight 0 = brightest, 255 = dimmest): LightsService converts
+# Android's brightness (tools/lineage-patches/frameworks_base/0001-librehu-backlight-inverted.patch)
+ro.librehu.backlight_inverted=true
+ro.librehu.backlight_min=255

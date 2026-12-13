@@ -1,0 +1,26 @@
+--- a/services/core/java/com/android/server/lights/LightsService.java
++++ b/services/core/java/com/android/server/lights/LightsService.java
+@@ -23,6 +23,7 @@
+ import android.content.pm.PackageManager;
+ import android.os.Handler;
+ import android.os.Message;
++import android.os.SystemProperties;
+ import android.os.Trace;
+ import android.provider.Settings;
+ import android.util.Slog;
+@@ -54,6 +55,15 @@
+                     return;
+                 }
+ 
++                // LibreHU (JCAC10003, AC8227L): inverted Jancar LED driver, lcd-backlight 0 = brightest, 255 = dimmest
++                // (drivers/leds/led-core.c of the kernel maps each value into the MetaZone range; the stock system
++                // makes up for it, TWRP too in jacfix). ro.librehu.backlight_inverted turns the conversion on,
++                // ro.librehu.backlight_min is the value of the minimum (255 here); 0 (screen off) gives 255.
++                if (mId == LightsManager.LIGHT_ID_BACKLIGHT
++                        && SystemProperties.getBoolean("ro.librehu.backlight_inverted", false)) {
++                    int low = SystemProperties.getInt("ro.librehu.backlight_min", 179);
++                    brightness = brightness <= 0 ? 255 : low - Math.min(brightness, 255) * low / 255;
++                }
+                 int color = brightness & 0x000000ff;
+                 color = 0xff000000 | (color << 16) | (color << 8) | color;
+                 setLightLocked(color, LIGHT_FLASH_NONE, 0, 0, brightnessMode);
