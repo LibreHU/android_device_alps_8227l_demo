@@ -21,7 +21,7 @@ Autochips **AC8227L** de la famille MediaTek MT8127, 4 × Cortex-A7, Mali-450, �
 
 | Élément | Choix |
 |---|---|
-| Construit | `boot.img` (noyau stock + ramdisk LineageOS) et `system.img` |
+| Construit | `boot.img` (noyau stock + ramdisk LineageOS), `system.img`, zip TWRP signé (menu de démarrage, TWRP) |
 | Noyau | **stock** V1.1.21R7 (3.18.79), même firmware que le vendor stock (ses modules Wi-Fi / BT en ont besoin), `prebuilt/kernel` ([détail](prebuilt/README.md)) |
 | Vendor | partition **stock** de l'unité, jamais reconstruite (Android 8.1, Treble « VNDK-lite », politique SELinux 27.0) |
 | Fichiers propriétaires | [android_vendor_jancar_8227l_demo](https://github.com/LibreHU/android_vendor_jancar_8227l_demo) (`proprietary-files.txt`, `extract-files.sh`) |
@@ -72,10 +72,47 @@ device/alps/8227l_demo/tools/patch_lineage_sources.sh
 source build/envsetup.sh && lunch lineage_8227l_demo-userdebug && make -j$(nproc) bootimage systemimage
 ```
 
-## Flasher (quand une image existera)
+## Zip TWRP, menu de démarrage et mises à jour (OTA)
+La CI (`lineage-build.yml`, option `publish` cochée) publie la release `lineage-17.1-8227l-<date>-<sha>` :
+
+| Fichier | Contenu |
+|---|---|
+| `LibreHU-LineageOS-17.1-8227l_demo-<date>-<sha>.zip` | zip TWRP : `system`, `boot` avec menu de démarrage, TWRP 8227L la plus récente |
+| `boot-bootmenu.img` | `boot.img` + menu de démarrage LibreHU ([`tools/bootmenu`](tools/bootmenu)) |
+| `boot.img`, `system.img.zst` | images brutes (SP Flash Tool, ou TWRP Installer › Image) |
+| `build.prop`, `SHA256SUMS` | propriétés du build, sommes sha256 |
+
+Le zip ([`tools/make_flashable_zip.py`](tools/make_flashable_zip.py), installeur
+[`tools/flashable/update-binary.sh`](tools/flashable/update-binary.sh)) :
+1. refuse une autre unité : il faut la TWRP 8227L de LibreHU (`ro.librehu.twrp` = `8227L-…`) ou
+   `ro.product.device` = `8227L_demo` ;
+2. sauvegarde `BOOTIMG` et `RECOVERY` dans `LibreHU/backup` (mémoire interne) avant d'y écrire ;
+3. écrit `system` par morceaux de 1 Gio et vérifie le sha256 de chaque morceau ;
+4. écrit `boot-bootmenu.img` sur `BOOTIMG` ; zip renommé avec `plain` dans son nom : `boot.img` sans menu ;
+5. écrit sa TWRP 8227L sur `RECOVERY` **seulement si elle est plus récente** que celle installée (numéro de build
+   `8227L-b<N>`), puis la relit. Fichier `LibreHU/keep-recovery` sur la mémoire interne : TWRP jamais touchée ;
+6. ne touche pas à `data`.
+
+Menu de démarrage : programme du ramdisk (il devient `/init`, l'init de LineageOS devient `/init.stock`). Il marche
+avec le noyau stock.
+
+Signature : clés release de LibreHU si le secret `LIBREHU_ROM_KEYS_B64` du dépôt existe
+([`tools/ci/use_release_keys.sh`](tools/ci/use_release_keys.sh)), sinon clés de test AOSP. Les notes de la release
+disent lesquelles.
+
+Mises à jour : appli Updater de LineageOS, flux `updater.json` de la release `lineage-17.1-8227l-ota`
+([`overlay/packages/apps/Updater`](overlay/packages/apps/Updater), [`tools/ci/publish_release.sh`](tools/ci/publish_release.sh)).
+L'Updater ne propose qu'un build plus récent de la même version de LineageOS. Il vérifie la signature du zip avec les
+certificats OTA du système installé (`RecoverySystem.verifyPackage`) : un build signé avec les clés de test ne
+reçoit donc pas un build signé avec les clés release. Ce premier passage se fait dans TWRP, avec effacement de `data`
+(les signatures des applis système changent).
+
+## Flasher
 1. Sauvegarde complète : SP Flash Tool, onglet Readback ([`scatter/`](scatter/README.md)).
-2. `boot.img` sur `BOOTIMG`, `system.img` sur `ANDROID` : TWRP (Installer › Image) ou SP Flash Tool (Download,
-   ces deux partitions seulement). **Jamais Format All ni Firmware Upgrade.**
-3. Effacer `data` et `cache` (TWRP) au premier passage depuis le stock.
+2. Flasher la TWRP 8227L de LibreHU (release `twrp-8227l-build-<N>`, branche `TWRP`), démarrer dessus.
+3. Installer le zip (TWRP › Installer). Premier passage depuis le stock : effacer `data` et `cache`.
+
+Sans TWRP : `boot.img` (ou `boot-bootmenu.img`) sur `BOOTIMG`, `system.img` sur `ANDROID`, avec SP Flash Tool
+(Download, ces deux partitions seulement). **Jamais Format All ni Firmware Upgrade.**
 
 Retour au stock : remettre `boot.img` et `system.img` de la sauvegarde.

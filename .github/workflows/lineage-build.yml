@@ -2,7 +2,11 @@ name: LineageOS 17.1 build (lineage_8227l_demo)
 
 # Boot image (stock kernel + LineageOS first-stage ramdisk) and system image of LineageOS 17.1 (Android 10) for the Jancar JCAC10003
 # (AC8227L), on the stock vendor partition (never rebuilt). By hand only (Actions tab, "Run workflow"): no ROM build
-# without the owner's go-ahead. The build runs in an Ubuntu 18.04 container (supported host of Android 10, python 2 for its scripts).
+# without the owner's go-ahead. Outputs: TWRP zip (tools/make_flashable_zip.py: system, boot with the LibreHU boot menu
+# (tools/bootmenu/mkboot.py), latest TWRP of this unit written only when newer), signed with the release-keys of
+# LibreHU (secret LIBREHU_ROM_KEYS_B64, keys/rom of the private vault, same keys as the UJC201 ROMs; test-keys without
+# it); published: release + updater feed lineage-17.1-8227l-ota of the LineageOS Updater app (tools/ci/publish_release.sh).
+# The build runs in an Ubuntu 18.04 container (supported host of Android 10, python 2 for its scripts).
 # Disk: sources in /mnt, output and ccache in /.
 on:
   workflow_dispatch:
@@ -65,7 +69,7 @@ jobs:
           apt-get install -y -qq bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs gnupg \
             gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev \
             libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip \
-            zlib1g-dev openjdk-8-jdk python python3 unzip >/dev/null
+            zlib1g-dev openjdk-8-jdk python python3 unzip openssl >/dev/null
           curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo > /usr/local/bin/repo && chmod a+x /usr/local/bin/repo
           git config --global user.name "LibreHU CI"; git config --global user.email "ci@librehu.invalid"
           git config --global color.ui false
@@ -102,6 +106,16 @@ jobs:
           device/alps/8227l_demo/librehu/fetch_apks.sh
           # genfscon fuseblk of LineageOS vs the Jancar vendor policy (docs/RECOVERY.md, BoardConfig.mk)
           device/alps/8227l_demo/tools/patch_lineage_sources.sh
+          # Release-keys of LibreHU (tools/ci/use_release_keys.sh); without the secret: public AOSP test-keys
+          if [ -n "${LIBREHU_ROM_KEYS_B64:-}" ]; then
+            device/alps/8227l_demo/tools/ci/use_release_keys.sh; echo release > /logs/rom_keys
+          else
+            echo "WARNING: no LIBREHU_ROM_KEYS_B64 secret: public AOSP test-keys"; echo test > /logs/rom_keys
+          fi
+          unset LIBREHU_ROM_KEYS_B64
+          # Latest TWRP of this unit (stable release first, else the highest build), for the ROM zip
+          python3 device/alps/8227l_demo/tools/ci/fetch_twrp.py "$GITHUB_REPOSITORY" twrp-8227l-build- twrp_8227l.img /logs/twrp \
+            || echo "WARNING: TWRP not fetched: ROM zip without TWRP"
           # The build reads no Git metadata: room for the output
           rm -rf .repo/project-objects .repo/projects
           df -h /src /out
@@ -110,13 +124,31 @@ jobs:
           source build/envsetup.sh
           lunch "$LUNCH"
           ( while sleep 300; do echo "$(tail -n 1 /logs/build.log | cut -c1-160) | disk $(df -h /out | awk 'NR==2{print $4}') free"; done ) &
-          timeout --signal=INT --kill-after=3m "$BUILD_MINUTES"m make -j"$(nproc)" bootimage systemimage > /logs/build.log 2>&1
+          timeout --signal=INT --kill-after=3m "$BUILD_MINUTES"m make -j"$(nproc)" bootimage systemimage signapk > /logs/build.log 2>&1
           ls -la "/out/target/product/$DEVICE"
+          # TWRP zip: boot image with the boot menu, system, TWRP; signed with the key the build used (otacerts.zip)
+          P=/out/target/product/$DEVICE
+          F=/logs/flash
+          mkdir -p $F
+          python3 device/alps/8227l_demo/tools/bootmenu/mkboot.py $P/boot.img $F/boot-bootmenu.img
+          V=$(sed -n 's/^ro.lineage.build.version=//p' $P/system/build.prop)
+          D=$(date -u +%Y%m%d)
+          python3 device/alps/8227l_demo/tools/make_flashable_zip.py $P/system.img $P/boot.img $F/boot-bootmenu.img /logs/unsigned.zip \
+            --build "lineage-$V $D, tree ${GITHUB_SHA::7}, kernel stock V1.1.21R7" --lineage-version "$V" --twrp /logs/twrp
+          if [ "$(cat /logs/rom_keys)" = release ]; then K=vendor/lineage-priv/keys/releasekey; else K=build/make/target/product/security/testkey; fi
+          J=prebuilts/jdk/jdk9/linux-x86/bin/java; [ -x $J ] || J=java
+          $J -Xmx2g -Djava.library.path=/out/host/linux-x86/lib64 -jar /out/host/linux-x86/framework/signapk.jar -w \
+            $K.x509.pem $K.pk8 /logs/unsigned.zip $F/LibreHU-LineageOS-$V-8227l_demo-$D-${GITHUB_SHA::7}.zip
+          rm -f /logs/unsigned.zip
           SH
           LEFT=$(( (JOB_START + 320 * 60 - $(date +%s)) / 60 ))
           docker run --rm -v /mnt/lineage:/src -v /home/runner/out:/out -v /home/runner/.ccache:/ccache \
             -v /home/runner:/logs -v /home/runner/build.sh:/build.sh:ro \
-            -e DEVICE -e LUNCH -e BUILD_MINUTES="$LEFT" ubuntu:18.04 bash /build.sh
+            -e DEVICE -e LUNCH -e BUILD_MINUTES="$LEFT" -e GITHUB_SHA -e GITHUB_REPOSITORY -e GH_TOKEN \
+            -e LIBREHU_ROM_KEYS_B64 ubuntu:18.04 bash /build.sh
+        env:
+          LIBREHU_ROM_KEYS_B64: ${{ secrets.LIBREHU_ROM_KEYS_B64 }}
+          GH_TOKEN: ${{ github.token }}
         continue-on-error: true
 
       - name: What failed
@@ -146,13 +178,27 @@ jobs:
             echo "::error::plat_sepolicy.cil labels fuseblk: conflict with the Jancar vendor policy, the unit would not boot"
             exit 1
           fi
-          D=$(date -u +%Y%m%d)
-          N=lineage-17.1-8227l-$D-${GITHUB_SHA::7}
-          echo "RELEASE=$N" >> "$GITHUB_ENV"
-          cp "$P/boot.img" /home/runner/flash/boot.img
-          zstd -T0 -10 "$P/system.img" -o /home/runner/flash/system.img.zst
-          cp "$P/system/build.prop" /home/runner/flash/build.prop
-          (cd /home/runner/flash && sha256sum boot.img system.img.zst build.prop > SHA256SUMS && cat SHA256SUMS)
+          # Release-keys: framework-res.apk signed with the LibreHU platform key, otacerts.zip = releasekey only
+          K=/mnt/lineage/vendor/lineage-priv/keys
+          fp() { openssl x509 -noout -fingerprint -sha256 | cut -d= -f2; }
+          if [ "$(cat /home/runner/rom_keys)" = release ]; then
+            FW=$(unzip -p "$P/system/framework/framework-res.apk" 'META-INF/*.RSA' | openssl pkcs7 -inform DER -print_certs | fp)
+            [ "$FW" = "$(sudo cat $K/platform.x509.pem | fp)" ] || { echo "::error::framework-res.apk not signed with the LibreHU platform key"; exit 1; }
+            [ "$(unzip -Z1 "$P/system/etc/security/otacerts.zip")" = releasekey.x509.pem ] || { echo "::error::otacerts.zip: $(unzip -Z1 "$P/system/etc/security/otacerts.zip")"; exit 1; }
+            [ "$(unzip -p "$P/system/etc/security/otacerts.zip" releasekey.x509.pem | fp)" = "$(sudo cat $K/releasekey.x509.pem | fp)" ] || { echo "::error::otacerts.zip is not the LibreHU releasekey"; exit 1; }
+            echo "release-keys: framework-res.apk and otacerts.zip OK"
+          fi
+          sudo rm -rf /mnt/lineage/vendor/lineage-priv
+          F=/home/runner/flash
+          ls -la $F
+          [ -f $F/boot-bootmenu.img ] && ls $F/LibreHU-LineageOS-*.zip >/dev/null || { echo "::error::boot menu image or TWRP zip missing"; exit 1; }
+          cp "$P/boot.img" $F/boot.img
+          zstd -T0 -10 "$P/system.img" -o $F/system.img.zst
+          cp "$P/system/build.prop" $F/build.prop
+          (cd $F && sha256sum LibreHU-LineageOS-*.zip boot-bootmenu.img boot.img system.img.zst build.prop > SHA256SUMS && cat SHA256SUMS)
+          # not in SHA256SUMS: notes of the release (tools/ci/publish_release.sh)
+          cp /home/runner/rom_keys $F/keys.txt
+          cat /home/runner/twrp/twrp.version > $F/twrp.txt 2>/dev/null || echo aucune > $F/twrp.txt
 
       - name: Upload images
         if: steps.build.outcome == 'success'
@@ -181,28 +227,18 @@ jobs:
           path: /home/runner/.ccache
           key: lineage-17.1-8227l-ccache-${{ github.sha }}
 
-      - name: Publish prerelease
+      - name: Device tree tools (publish)
         if: steps.build.outcome == 'success' && inputs.publish
-        uses: softprops/action-gh-release@v2
+        uses: actions/checkout@v4
         with:
-          files: |
-            /home/runner/flash/boot.img
-            /home/runner/flash/system.img.zst
-            /home/runner/flash/SHA256SUMS
-          name: LineageOS 17.1 JCAC10003 (AC8227L) - ${{ env.RELEASE }}
-          tag_name: ${{ env.RELEASE }}
-          target_commitish: ${{ github.sha }}
-          prerelease: true
-          body: |
-            LineageOS 17.1 (Android 10, userdebug, expérimental) pour Jancar JCAC10003 (Autochips AC8227L), branche ${{ github.ref_name }},
-            commit ${{ github.sha }}. Noyau stock V1.1.21R7, partition vendor stock (pas fournie, celle de l'unité).
+          sparse-checkout: tools/ci
+          path: tree
 
-            NON TESTÉ SUR UNE UNITÉ. Avant : sauvegarde complète (SP Flash Tool, Readback). Flash : `boot.img` sur
-            BOOTIMG et `system.img` (décompressé : `zstd -d system.img.zst`) sur ANDROID, par TWRP (Installer > Image)
-            ou SP Flash Tool (Download, ces deux partitions seulement). Jamais Format All ni Firmware Upgrade.
-            Retour au stock : remettre boot.img et system.img stock. Voir docs/RECOVERY.md.
+      - name: GitHub release and LineageOS updater feed
+        if: steps.build.outcome == 'success' && inputs.publish
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: tree/tools/ci/publish_release.sh 17.1 /home/runner/flash "$GITHUB_SHA"
 
       - name: Result
         if: always()
