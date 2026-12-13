@@ -3,3 +3,7 @@ ro.sf.lcd_density=160
 # LibreHU platform tag (read by LibreHU-service)
 ro.librehu.platform=jancar-jcac10003
 ro.librehu.soc=ac8227l
+# Inverted Jancar LED driver (lcd-backlight 0 = brightest, 255 = dimmest): LightsService converts
+# Android's brightness (tools/lineage-patches/frameworks_base/0001-librehu-backlight-inverted.patch)
+ro.librehu.backlight_inverted=true
+ro.librehu.backlight_min=255

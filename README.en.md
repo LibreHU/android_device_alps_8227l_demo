@@ -39,6 +39,8 @@ Add the tree (`device/alps/8227l_demo`, branch `lineage-15.1`) and the vendor (`
 ```bash
 device/alps/8227l_demo/tools/patch_lineage_sources.sh
 ```
+It also patches the sources with `tools/lineage-patches/` (patches of the AC8257 ROM): inverted brightness of the
+Jancar LED driver (`ro.librehu.backlight_inverted`, 0 = brightest).
 ```bash
 source build/envsetup.sh && lunch lineage_8227l_demo-userdebug && make -j$(nproc) bootimage systemimage
 ```

@@ -12,7 +12,14 @@
 #    compiles the system + vendor policy with secilc, which refuses two different genfscon for the same file system
 #    and path ("Found conflicting genfscon rules"); init then loads no policy and reboots to the bootloader. The
 #    LineageOS line goes: fuseblk keeps the vendor label, as under stock.
+# 2. frameworks/base (lineage-patches/frameworks_base, 0001): the Jancar LED driver of the kernel (stock and LibreHU,
+#    drivers/leds/led-core.c) is inverted: lcd-backlight 0 = brightest, 255 = dimmest (TWRP docs/RECOVERY.md, trap 21;
+#    the stock system makes up for it). LightsService converts Android's brightness (255 - value) when
+#    ro.librehu.backlight_inverted is true (system.prop, with ro.librehu.backlight_min=255). Patch of the AC8257 ROM
+#    (android_device_alps_ac8257_demo), comments for this unit.
+#
 set -e
+MODE=${1:-}
 F=device/lineage/sepolicy/common/private/genfs_contexts
 [ -f "$F" ] || { echo "not found: $F (run from the top of the LineageOS sources)" >&2; exit 2; }
 if grep -q '^genfscon fuseblk ' "$F"; then
@@ -22,3 +29,23 @@ if grep -q '^genfscon fuseblk ' "$F"; then
 else
     echo "ok: $F"
 fi
+
+# Patches of tools/lineage-patches (project, witness file, marker, patch, what)
+P=$(cd "$(dirname "$0")" && pwd)/lineage-patches
+apply_patch() {
+    local proj=$1 witness=$2 mark=$3 p=$4 what=$5
+    [ -f "$proj/$witness" ] || { echo "not found: $proj/$witness" >&2; exit 2; }
+    if grep -q "$mark" "$proj/$witness"; then
+        echo "ok: $proj ($what)"
+    elif [ "$MODE" = --check ]; then
+        echo "to fix: $proj ($what)"; exit 1
+    else
+        patch -p1 -N -s --dry-run -d "$proj" < "$p" >/dev/null \
+            || { echo "$p does not apply to $proj (sources changed?)" >&2; exit 3; }
+        patch -p1 -N -s -d "$proj" < "$p"
+        echo "fixed: $proj ($what)"
+    fi
+}
+apply_patch frameworks/base services/core/java/com/android/server/lights/LightsService.java \
+    ro.librehu.backlight_inverted "$P/frameworks_base/0001-librehu-backlight-inverted.patch" \
+    "inverted backlight of the Jancar LED driver"
