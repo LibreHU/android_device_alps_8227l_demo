@@ -41,6 +41,15 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/ueventd.ac8227l.rc:root/ueventd.ac8227l.rc
 
+# Head unit declared to LibreHU-service (core/platform/PlatformMatcher.kt): it takes the Jancar JCAC10003 profile
+# (MCU profile jancar-jc-8227l, /dev/ttyMT1) without the automatic detection, as the UJC201 ROM does with
+# jancar-ujc201. Read before the service's RRO strings and /vendor/etc/librehu/platform.json; a choice made by hand in
+# the service wins. Only believed while the profile's "all" conditions hold (ro.board.platform=ac8227l). Vault:
+# docs/service-declaration-plateforme.md.
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.librehu.platform=jancar-jcac10003 \
+    ro.librehu.mcu=jancar-jc-8227l
+
 # --- DEBUG of the first builds (owner's request, 13/12/2026: adb and as many logs as possible; to remove once the ROM
 # is stable, with debug/, its line in sepolicy/private/file_contexts and the adb lines of the product makefile) ---
 # - persist.sys.usb.config=adb: adb on from boot (as the stock), so that a LineageOS that boots can be reached over USB
