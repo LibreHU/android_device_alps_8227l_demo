@@ -28,5 +28,8 @@
 /protect_s     emmc  /dev/block/platform/soc/11230000.mmc/by-name/PROTECT_S    flags=display="Protect S";backup=1
 /persistent    emmc  /dev/block/platform/soc/11230000.mmc/by-name/FRP          flags=display="FRP";backup=1
 
-/external_sd   vfat  /dev/block/mmcblk1p1  /dev/block/mmcblk1  flags=display="Carte SD";storage;wipeingui;removable
-/usb-otg       vfat  /dev/block/sda1       /dev/block/sda      flags=display="USB";storage;wipeingui;removable
+# Removable storage as on the UJC201: two USB disks (sda, sdb: both ports, or a hub), file system found by blkid
+# ("auto", TWRP 9.0 partition.cpp Check_FS_Type: vfat, exfat, ntfs, ext4).
+/external_sd   auto  /dev/block/mmcblk1p1  /dev/block/mmcblk1  flags=display="MicroSD";storage;wipeingui;removable
+/usb-otg       auto  /dev/block/sda1       /dev/block/sda      flags=display="USB";storage;wipeingui;removable
+/usb-otg2      auto  /dev/block/sdb1       /dev/block/sdb      flags=display="USB 2";storage;wipeingui;removable
