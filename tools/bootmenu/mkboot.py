@@ -12,7 +12,7 @@ Un LK verrouille qui exige la verification la refuse ; l'image stock se reflashe
 
 Usage : mkboot.py <boot stock.img> <sortie.img> [--init tools/bootmenu/bootmenu] [--size 16777216]
 """
-import argparse, gzip, hashlib, os, struct, sys
+import argparse, gzip, hashlib, io, os, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -77,7 +77,12 @@ def main():
     bm = open(a.init, 'rb').read()
     f = list(init[0]); f[1] = 0o100750; f[2] = f[3] = 0
     ents.append([f, 'init', bm])
-    rd = gzip.compress(cpio_build(ents), 9, mtime=0)
+    # gzip.compress(..., mtime=) needs Python 3.8; the ROM CI runs this script in an Ubuntu 18.04 container
+    # (Python 3.6): GzipFile takes mtime since 3.1. mtime 0: same ramdisk for the same input.
+    buf = io.BytesIO()
+    with gzip.GzipFile(fileobj=buf, mode='wb', compresslevel=9, mtime=0) as gz:
+        gz.write(cpio_build(ents))
+    rd = buf.getvalue()
 
     sha = hashlib.sha1()
     for blob in (kernel, rd, b''):
