@@ -9,10 +9,12 @@ on post-fs
     # MCU (JAC_V1 on /dev/ttyMT1), status line, steering wheel / front keys, MCU clock (tools/jacfix); started
     # before TWRP so that its key device exists when TWRP scans /dev/input; /tmp/twcpu must exist when TWRP starts
     write /tmp/twcpu "CPU: --"
+    # TW_BRIGHTNESS_PATH: must exist when TWRP starts, else TWRP falls back to lcd-backlight (inverted)
+    write /tmp/twbl 180
     start jacfix
 
 on boot
-    write /sys/class/leds/lcd-backlight/brightness 160
+    # brightness: set by jacfix from /tmp/twbl (inverted Jancar LED driver, BoardConfig.mk); no direct write here
     # factory touch calibration of the Goodix panel (gt9xx_props from /jancar/config/pointercal*.xml), as ivi-services
     # does on the stock firmware; without it the touch can be mirrored or off the screen
     start librehu_touchcal

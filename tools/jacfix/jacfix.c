@@ -1,6 +1,9 @@
 /* jacfix - Jancar JCAC10003 / AC8227L (TWRP), port ARM32 du touchfix de l'UJC201 (android_device_alps_ac8257_demo,
- * branche twrp, tools/touchfix) sans ce qui est propre a l'UJC201 (tactile remappe, bandeau de touches, luminosite
- * inversee, tensions ADC) :
+ * branche twrp, tools/touchfix) sans ce qui est propre a l'UJC201 (tactile remappe, bandeau de touches, tensions
+ * ADC) :
+ *  - luminosite : TWRP ecrit 0..255 dans /tmp/twbl (TW_BRIGHTNESS_PATH) ; le pilote LED Jancar est inverse
+ *    (0 = max_brightness, 255 = min_brightness : drivers/leds/led-core.c du noyau, reconstruit du stock), jacfix
+ *    ecrit 255 - valeur dans /sys/class/leds/lcd-backlight/brightness ;
  *  - barre d'etat : /tmp/twcpu (temperature CPU, etat du MCU) ; TWRP patche (marqueur /etc/jacfix_statustext)
  *    affiche la ligne telle quelle, sinon un nombre ;
  *  - MCU Jancar JAC_V1 sur /dev/ttyMT1 (115200 ; /dev/ttyS1 si absent) : ACC, version, horloge (/tmp/mcu_time,
@@ -207,7 +210,9 @@ static void keys_load(void){
 static int hw_default(int code);
 static int kfd=-1,k_held,k_map=-1,k_seq;static s64 k_last,k_hide;static char k_popup[160];
 static void key_emit(int code,int v){if(kfd<0||code<=0)return;emit(kfd,EV_KEY,(u16)code,v);emit(kfd,EV_SYN,SYN_REPORT,0);}
-static void bl_step(int dir){const char*p="/sys/class/leds/lcd-backlight/brightness";int v=rdint(p);if(v<0)v=160;v+=dir*32;if(v<16)v=16;if(v>255)v=255;char t[8];char*o=pnum(t,v);*o++='\n';wrtxt(p,t,o-t);}
+/* touches Luminosite +/- : sur la valeur de TWRP (/tmp/twbl, 255 = le plus clair), convertie par bl_sync() */
+#define BL_DEFAULT 180
+static void bl_step(int dir){const char*p="/tmp/twbl";int v=rdint(p);if(v<0)v=BL_DEFAULT;v+=dir*32;if(v<16)v=16;if(v>255)v=255;char t[8];char*o=pnum(t,v);*o++='\n';wrtxt(p,t,o-t);}
 static void wheel_dev(void){
  for(int i=0;i<30&&kfd<0;i++){kfd=op("/dev/uinput",O_RDWR);if(kfd<0)kfd=op("/dev/input/uinput",O_RDWR);if(kfd<0)msleep(100);}
  if(kfd<0)return;
@@ -434,10 +439,17 @@ static void mcu_loop(void){
   tick++;}
 }
 
-/* barre d'etat : relue toutes les ~0,9 s et a chaque changement de fenetre */
+/* luminosite : /tmp/twbl (0..255, TWRP et touches) -> pilote Jancar inverse (0 = le plus clair) ; 0 de TWRP
+ * (ecran "eteint" avec TW_NO_SCREEN_BLANK) donne 255 = luminosite minimale de l'usine, pas un ecran noir */
+static int bl_last=-1;
+static void bl_sync(void){
+ int v=rdint("/tmp/twbl");if(v<0)return;if(v>255)v=255;if(v==bl_last)return;bl_last=v;
+ char t[8];char*o=pnum(t,255-v);*o++='\n';wrtxt("/sys/class/leds/lcd-backlight/brightness",t,o-t);}
+
+/* barre d'etat : relue toutes les ~0,9 s et a chaque changement de fenetre ; luminosite toutes les 150 ms */
 static void status_loop(void){
  int tick=0;s64 psig=0;
- for(;;){s64 sig=0;{char p[96];int fd=op("/tmp/twpopup",O_RDONLY);if(fd>=0){s64 n=sys(SYS_read,fd,(s64)p,95,0);sys(SYS_close,fd,0,0,0);
+ for(;;){bl_sync();s64 sig=0;{char p[96];int fd=op("/tmp/twpopup",O_RDONLY);if(fd>=0){s64 n=sys(SYS_read,fd,(s64)p,95,0);sys(SYS_close,fd,0,0,0);
      for(int i=0;i<n;i++)sig=sig*31+p[i];sig+=n;}}
   if((tick++%6)==0||sig!=psig){psig=sig;status();}
   msleep(150);}
@@ -445,6 +457,7 @@ static void status_loop(void){
 void start_c(s64*sp){
  (void)sp;
  logs("jacfix: start\n");
+ {char t[8];char*o=pnum(t,BL_DEFAULT);*o++='\n';wrtxt("/tmp/twbl",t,o-t);}	/* avant TWRP, qui la remplace */
  status();
  if(sys(SYS_fork,0,0,0,0)==0){status_loop();}
  mcu_loop();

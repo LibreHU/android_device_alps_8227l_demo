@@ -113,6 +113,14 @@ of the kernel repository) and a running unit. **Nothing has been flashed on a un
     `/tmp/twpopup` line (empty popups) and `2024-05-07` instead of the date and time of `/tmp/mcu_time` (clock never
     set from the MCU). Fix (`apply_twrp_patches_8227l.py`): the whole file is read (`istreambuf_iterator`). Checked
     with a `g++` test on the real contents (old read: `CPU:`, `K`, `sscanf` = 3; new: whole lines, `sscanf` = 7).
+21. **Inverted brightness** (build 10, 2026-12-13, owner's report): the Jancar LED driver of the kernel (stock and
+    LibreHU, `drivers/leds/led-core.c` rebuilt from the stock) maps each value to `bottom + value × (top − bottom) / 255`
+    with `top = 255 − min_brightness × 2.55` and `bottom = 255 − max_brightness × 2.55`: **0 = brightest, 255 =
+    dimmest**. TWRP wrote straight to `lcd-backlight`, so its slider worked backwards (and the screen went to full
+    brightness when TWRP "blanks" it by writing 0). Fix, as the UJC201 `touchfix`: `TW_BRIGHTNESS_PATH :=
+    "/tmp/twbl"` (created by init before TWRP, else TWRP falls back to `lcd-backlight`), `jacfix` writes `255 − value`
+    to `lcd-backlight` (150 ms); Brightness +/- keys act on `/tmp/twbl`; default 180. `qemu-arm` test: 180 → 75,
+    255 → 0, 0 → 255.
 
 ## Taken from the UJC201 / AC8257 TWRP (2026-12-08)
 

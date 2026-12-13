@@ -119,6 +119,14 @@ du dépôt noyau) et d'une unité en marche. **Rien n'a encore été flashé sur
     (horloge jamais réglée sur le MCU). Correctif (`apply_twrp_patches_8227l.py`) : lecture du fichier entier
     (`istreambuf_iterator`). Vérifié par un essai `g++` avec les contenus réels (ancienne lecture : `CPU:`, `K`,
     `sscanf` = 3 ; nouvelle : lignes entières, `sscanf` = 7).
+21. **Luminosité inversée** (build 10, 13/12/2026, retour de l'utilisateur) : le pilote LED Jancar du noyau (stock et
+    LibreHU, `drivers/leds/led-core.c` reconstruit du stock) place chaque valeur dans `bas + valeur × (haut − bas) / 255`
+    avec `haut = 255 − min_brightness × 2,55` et `bas = 255 − max_brightness × 2,55` : **0 = le plus clair, 255 = le plus
+    sombre**. TWRP écrivait directement dans `lcd-backlight`, donc le curseur marchait à l'envers (et l'écran
+    s'éclairait à fond quand TWRP « l'éteint » en écrivant 0). Correctif, comme le `touchfix` de l'UJC201 :
+    `TW_BRIGHTNESS_PATH := "/tmp/twbl"` (créé par l'init avant TWRP, sinon TWRP reprend `lcd-backlight`), `jacfix`
+    écrit `255 − valeur` dans `lcd-backlight` (150 ms) ; touches Luminosité +/- sur `/tmp/twbl` ; défaut 180. Essai
+    `qemu-arm` : 180 → 75, 255 → 0, 0 → 255.
 
 ## Repris du TWRP UJC201 / AC8257 (08/12/2026)
 

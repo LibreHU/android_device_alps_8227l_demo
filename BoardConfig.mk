@@ -71,9 +71,12 @@ TW_USE_TOOLBOX := true
 TW_EXCLUDE_TWRPAPP := true
 TW_EXCLUDE_SUPERSU := true
 TW_NO_SCREEN_BLANK := true
-TW_BRIGHTNESS_PATH := "/sys/class/leds/lcd-backlight/brightness"
+# Brightness: the Jancar LED driver is inverted (0 = brightest, 255 = dimmest: led-core.c of the kernel, rebuilt
+# from the stock). TWRP writes 0..255 to /tmp/twbl, jacfix writes 255 - value to lcd-backlight (as touchfix on the
+# UJC201).
+TW_BRIGHTNESS_PATH := "/tmp/twbl"
 TW_MAX_BRIGHTNESS := 255
-TW_DEFAULT_BRIGHTNESS := 160
+TW_DEFAULT_BRIGHTNESS := 180
 # Status line written by /sbin/jacfix (CPU temperature of thermal_zone0 + MCU state); TWRP shows it as is
 # (tools/twrp/apply_twrp_patches_8227l.py, patch 1). Without jacfix the file holds the temperature only.
 TW_CUSTOM_CPU_TEMP_PATH := "/tmp/twcpu"
