@@ -79,6 +79,16 @@ LOCAL_SRC_FILES := boot/librehu_grants.sh
 LOCAL_INIT_RC := boot/librehu_grants.rc
 include $(BUILD_PREBUILT)
 
+# Rotation of the panel chosen at each boot (rotation/librehu_rotation.rc), 32-bit ARM static binary built from
+# tools/rotation (build.sh arm)
+include $(CLEAR_VARS)
+LOCAL_MODULE := librehu_rotation
+LOCAL_MODULE_CLASS := ETC
+LOCAL_MODULE_PATH := $(TARGET_OUT_EXECUTABLES)
+LOCAL_SRC_FILES := rotation/librehu_rotation
+LOCAL_INIT_RC := rotation/librehu_rotation.rc
+include $(BUILD_PREBUILT)
+
 # Ordinary apps installed in /data/app at the first boot (userapps/: LibreHU Helper, Aurora Store), APKs kept in
 # /system/etc/librehu, by boot/librehu_userapps.sh
 LIBREHU_USERAPPS := $(foreach a,LibreHUHelper AuroraStore,$(if $(wildcard $(LOCAL_PATH)/userapps/$(a).apk),$(a).apk))

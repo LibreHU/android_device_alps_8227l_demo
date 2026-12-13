@@ -20,6 +20,11 @@
 # 3. frameworks/opt/net/wifi (lineage-patches/frameworks_opt_net_wifi, 0001): no internal Wi-Fi scan of Android while
 #    a Wi-Fi Direct group is up (wireless Android Auto / CarPlay): a scan on the shared radio cut the group. Patch of
 #    the AC8257 ROM, as is.
+# 4. frameworks/native (lineage-patches/frameworks_native, 0001): rotation of the panel. SurfaceFlinger takes
+#    persist.librehu.display_rotation, else ro.librehu.display_rotation, set at boot by librehu_rotation from the
+#    MetaZone of the unit (librehu/rotation); the InputReader turns the internal touch by as much. 0 on the
+#    JCAC10003 (1024 x 600 landscape panel): nothing changes there. Patch of the AC8257 ROM
+#    (android_device_alps_ac8257_demo, lineage-16.0), comments for this unit.
 #
 set -e
 MODE=${1:-}
@@ -55,3 +60,5 @@ apply_patch frameworks/base services/core/java/com/android/server/lights/LightsS
 apply_patch frameworks/opt/net/wifi service/java/com/android/server/wifi/WifiConnectivityManager.java \
     librehuP2pGroupScanHold "$P/frameworks_opt_net_wifi/0001-librehu-p2p-group-scan-hold.patch" \
     "no Wi-Fi scan while a Wi-Fi Direct group is up"
+apply_patch frameworks/native services/surfaceflinger/SurfaceFlinger.cpp librehu.display_rotation \
+    "$P/frameworks_native/0001-librehu-display-rotation.patch" "rotation of the panel and of the touch"
