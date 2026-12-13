@@ -13,4 +13,7 @@ dans la partition vendor (`/vendor/lib/modules`) et le noyau a `CONFIG_MODVERSIO
 le noyau du **même firmware** que le vendor. Unité sur un autre firmware : prendre le noyau de son propre
 `boot.img`. Le DT final est le même pour les deux noyaux (ODMDTBO de l'unité appliqué : aucun écart).
 
-Le noyau libre LibreHU (`LibreHU/android_kernel_autochips_AC8227L`) le remplacera quand il aura démarré sur une unité.
+Depuis le 13/12/2026, la CI met à sa place le noyau LibreHU (`LibreHU/android_kernel_autochips_AC8227L`, branche
+`main`, release `latest-main`, `tools/ci/fetch_kernel.py`) : même vermagic `3.18.79+ SMP preempt mod_unload
+modversions ARMv7` et mêmes CRC de symboles que ce noyau, donc les modules du vendor stock se chargent. Ce fichier sert
+encore aux builds faits à la maison et à `boot-bootmenu-stockkernel.img` (retour) de la release.

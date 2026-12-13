@@ -45,7 +45,9 @@ BOARD_KERNEL_PAGESIZE := 2048
 BOARD_KERNEL_OFFSET := 0x00008000
 BOARD_RAMDISK_OFFSET := 0x04000000
 BOARD_KERNEL_TAGS_OFFSET := 0x06900000
-BOARD_KERNEL_CMDLINE := buildvariant=userdebug
+# clk_ignore_unused: as the images of the LibreHU kernel CI and its TWRP image (the display clocks the LK turned on
+# stay on even when no driver claims them); the CI puts the LibreHU kernel in place of prebuilt/kernel
+BOARD_KERNEL_CMDLINE := buildvariant=userdebug clk_ignore_unused
 BOARD_MKBOOTIMG_ARGS := --kernel_offset $(BOARD_KERNEL_OFFSET) --ramdisk_offset $(BOARD_RAMDISK_OFFSET) \
     --tags_offset $(BOARD_KERNEL_TAGS_OFFSET)
 # Same os_version / os_patch_level as the stock headers (12.0.0, 2021-10): the LK hands them to the TEE (keymaster
