@@ -89,3 +89,26 @@ PRODUCT_PACKAGES += \
 # when fetch_apks.sh downloaded them
 PRODUCT_PACKAGES += \
     $(if $(wildcard $(LOCAL_PATH)/librehu/userapps/*.apk),librehu_userapps)
+
+# --- DEBUG of the first builds (owner's request, 13/12/2026: adb and as many logs as possible; to remove once the ROM
+# is stable, with debug/, its line in sepolicy/private/file_contexts and the adb lines of the product makefile) ---
+# - persist.sys.usb.config=adb: adb on from boot (as the stock), so that a LineageOS that boots can be reached over USB
+#   even without its screen (userdebug init also adds adb once the /data properties are loaded);
+# - logpersist: logcatd writes every logcat buffer to /data/misc/logd/logcat* (1 MiB files, 256 at most, kernel
+#   buffer included) across reboots: adb shell logpersist.cat, or /data/misc/logd from TWRP (system/core
+#   logcat/logcatd.rc; logpersist.start is otherwise only in PRODUCT_PACKAGES_DEBUG);
+# - ro.logd.kernel=true: logd copies the kernel log into the logcat "kernel" buffer (default on userdebug only);
+# - ro.logd.size=4M: 4 MiB per logcat buffer instead of 256 KiB;
+# - persist.sys.disable_rescue=true: no Rescue Party (frameworks/base RescueParty.java): a boot loop of the framework
+#   does not reset settings nor ask TWRP to wipe /data, so the logs stay;
+# - librehu_bootlog (debug/): previous-boot kernel log (pstore console-ramoops / pmsg-ramoops, /proc/last_kmsg),
+#   dmesg, properties, logcat, tombstones of each boot in /data/misc/librehu/logs, copied to /sdcard/LibreHU/logs.
+PRODUCT_PROPERTY_OVERRIDES += \
+    persist.sys.usb.config=adb \
+    persist.logd.logpersistd=logcatd \
+    ro.logd.kernel=true \
+    ro.logd.size=4M \
+    persist.sys.disable_rescue=true
+PRODUCT_PACKAGES += \
+    logpersist.start \
+    librehu_bootlog

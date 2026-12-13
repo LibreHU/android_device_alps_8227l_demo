@@ -18,6 +18,17 @@ PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
 PRODUCT_COPY_FILES += \
     device/alps/8227l_demo/configs/audio_effects.conf:system/etc/audio_effects.conf
 
+# DEBUG of the first builds, to remove once stable (with the DEBUG block of device.mk): adb from boot without
+# authorization (owner's request, 13/12/2026: adb in case Android boots):
+# vendor/lineage/config/common.mk then sets ro.adb.secure=0. Read when common.mk loads, after this file. Used by adbd
+# on userdebug only (ALLOW_ADBD_NO_AUTH, system/core/adb). Anyone plugged into the unit's USB gets a shell.
+WITH_ADB_INSECURE := true
+
+# adb root allowed (Developer options > Root access: "ADB only" = 2): without it LineageOS refuses adb root
+# (system/core/adb/services.cpp, persist.sys.root_access & 2). A value chosen in the settings (in /data) wins.
+PRODUCT_PROPERTY_OVERRIDES += \
+    persist.sys.root_access=2
+
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base.mk)
 $(call inherit-product, vendor/lineage/config/common_full_tablet_wifionly.mk)
 $(call inherit-product, device/alps/8227l_demo/device.mk)
