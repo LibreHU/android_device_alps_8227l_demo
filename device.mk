@@ -24,6 +24,12 @@ DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay
 PRODUCT_PACKAGES += \
     mtz_bootok
 
+# Rotation of the panel chosen at each boot (librehu/rotation, tools/rotation): MetaZone dword 0x10033 of the unit,
+# else the shape of the framebuffer, else 0; read by the patched SurfaceFlinger and InputReader
+# (tools/patch_lineage_sources.sh)
+PRODUCT_PACKAGES += \
+    librehu_rotation
+
 # zram swap of the stock ramdisk: the vendor init.ac8227l.rc runs "swapon_all /fstab.enableswap"
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/fstab.enableswap:root/fstab.enableswap

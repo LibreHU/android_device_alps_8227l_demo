@@ -17,6 +17,12 @@
 #    the stock system makes up for it). LightsService converts Android's brightness (255 - value) when
 #    ro.librehu.backlight_inverted is true (system.prop, with ro.librehu.backlight_min=255). Patch of the AC8257 ROM
 #    (android_device_alps_ac8257_demo), comments for this unit.
+# 3. frameworks/native (lineage-patches/frameworks_native, 0001): rotation of the panel. SurfaceFlinger takes
+#    persist.librehu.display_rotation, else ro.librehu.display_rotation, set at boot by librehu_rotation from the
+#    MetaZone of the unit (librehu/rotation); the InputReader turns the internal touch by as much. 0 on the
+#    JCAC10003 (1024 x 600 landscape panel): nothing changes there. LineageOS 15.1 already turns the screen by
+#    ro.sf.hwrotation (SurfaceFlinger mHwOrientation) but not the touch: the patch reads the two LibreHU properties
+#    first and adds the InputReader part of the 16.0 patch.
 #
 set -e
 MODE=${1:-}
@@ -49,3 +55,5 @@ apply_patch() {
 apply_patch frameworks/base services/core/java/com/android/server/lights/LightsService.java \
     ro.librehu.backlight_inverted "$P/frameworks_base/0001-librehu-backlight-inverted.patch" \
     "inverted backlight of the Jancar LED driver"
+apply_patch frameworks/native services/surfaceflinger/SurfaceFlinger.cpp librehu.display_rotation \
+    "$P/frameworks_native/0001-librehu-display-rotation.patch" "rotation of the panel and of the touch"
