@@ -1,7 +1,7 @@
 #!/sbin/sh
 # LibreHU - LineageOS pour la Jancar JCAC10003 (AC8227L) : installateur TWRP fait par tools/make_flashable_zip.py.
-# Ecrit system (ANDROID : image brute en morceaux de 1 Gio, empreinte relue sur toute l'image), boot (BOOTIMG : image
-# avec le menu de demarrage LibreHU, ou sans si « plain » est dans le nom du zip), et la TWRP du zip dans RECOVERY
+# Ecrit system (ANDROID : image brute en morceaux de 1 Gio, empreinte relue sur toute l'image), boot (BOOTIMG : noyau
+# LibreHU et menu de demarrage LibreHU, toujours), et la TWRP du zip dans RECOVERY
 # seulement si elle est plus recente que celle qui tourne (getprop ro.librehu.twrp ; sauf LibreHU/keep-recovery dans
 # la memoire interne). Sauvegarde boot et recovery avant de les ecrire. N'efface pas /data, ne touche ni vendor ni
 # jancar. Mises a jour par l'appli Mises a jour de LineageOS : meme version de LineageOS seulement.
@@ -156,11 +156,9 @@ write_img() { # <image> <partition> <nom>
 	[ "$(head -c $ISZ $2 | sha256sum | cut -d' ' -f1)" = "$E" ] || abort "$(basename $2) read back different: restore ${B:-the TWRP backup}"
 }
 
-# --- boot : menu de demarrage LibreHU (TWRP / Android / Fastboot, Android au bout de 3 s) sauf « plain » dans le nom
-case "$(basename "$ZIPFILE")" in
-	*plain*) IMG=boot.img ;;
-	*) IMG=boot-bootmenu.img ;;
-esac
+# --- boot : noyau LibreHU et menu de demarrage LibreHU (TWRP / Android / Fastboot, Android au bout de 3 s), toujours
+# (decision du proprietaire, 13/12/2026)
+IMG=boot-bootmenu.img
 write_img $TMPD/$IMG $(part BOOTIMG) $IMG
 ui_print "boot: $IMG written and checked"
 

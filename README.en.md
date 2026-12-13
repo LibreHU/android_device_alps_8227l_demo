@@ -8,8 +8,8 @@ LineageOS 15.1 tree (Android 8.1, as stock) for the Jancar **JCAC10003** head un
 
 | Item | Choice |
 |---|---|
-| Built | `boot.img` (stock kernel + LineageOS ramdisk), `system.img`, signed TWRP zip (boot menu, TWRP) |
-| Kernel | **stock** V1.1.21R7 (3.18.79), same firmware as the stock vendor (its Wi-Fi / BT modules need it), `prebuilt/kernel` ([details](prebuilt/README.md)) |
+| Built | `boot.img` (LibreHU kernel + LineageOS ramdisk + boot menu), `system.img`, signed TWRP zip (TWRP included) |
+| Kernel | CI: **LibreHU AC8227L kernel, branch `main`** (release `latest-main`, `tools/ci/fetch_kernel.py`, since 13/12/2026): same `3.18.79+` vermagic and CRCs as the stock one, so the Wi-Fi / BT modules of the stock vendor load. Home build: `prebuilt/kernel` = **stock** V1.1.21R7 kernel ([details](prebuilt/README.md)) |
 | Vendor | the unit's **stock** partition, never rebuilt (Android 8.1, "VNDK-lite" Treble, 27.0 SELinux policy) |
 | Proprietary files | [android_vendor_jancar_8227l_demo](https://github.com/LibreHU/android_vendor_jancar_8227l_demo) (`proprietary-files.txt`, `extract-files.sh`) |
 | Binder | 32-bit (stock kernel) |
@@ -57,7 +57,8 @@ The CI (`lineage-build.yml`, `publish` option ticked) publishes the release `lin
 |---|---|
 | `LibreHU-LineageOS-15.1-8227l_demo-<date>-<sha>.zip` | TWRP zip: `system`, `boot` with boot menu, latest 8227L TWRP |
 | `boot-bootmenu.img` | `boot.img` + LibreHU boot menu ([`tools/bootmenu`](tools/bootmenu)) |
-| `boot.img`, `system.img.zst` | raw images (SP Flash Tool, or TWRP Install › Image) |
+| `boot-bootmenu-stockkernel.img` | same boot with the **stock** V1.1.21R7 kernel: way back if the LibreHU kernel does not boot |
+| `system.img.zst` | raw image (SP Flash Tool, or TWRP Install › Image) |
 | `build.prop`, `SHA256SUMS` | build properties, sha256 sums |
 
 The zip ([`tools/make_flashable_zip.py`](tools/make_flashable_zip.py), installer
@@ -66,7 +67,7 @@ The zip ([`tools/make_flashable_zip.py`](tools/make_flashable_zip.py), installer
    `ro.product.device` = `8227L_demo`;
 2. backs up `BOOTIMG` and `RECOVERY` to `LibreHU/backup` (internal storage) before writing them;
 3. writes `system` in 1 GiB chunks and checks the sha256 of each chunk;
-4. writes `boot-bootmenu.img` to `BOOTIMG`; zip renamed with `plain` in its name: `boot.img` without the menu;
+4. writes `boot-bootmenu.img` to `BOOTIMG` (LibreHU kernel and boot menu, always);
 5. writes its 8227L TWRP to `RECOVERY` **only if it is newer** than the installed one (build number `8227L-b<N>`),
    then reads it back. File `LibreHU/keep-recovery` on internal storage: TWRP never touched;
 6. does not touch `data`.
@@ -90,7 +91,7 @@ signatures change).
 2. Flash the LibreHU 8227L TWRP (release `twrp-8227l-build-<N>`, branch `TWRP`), boot into it.
 3. Install the zip (TWRP › Install). First time from stock: wipe `data` and `cache`.
 
-Without TWRP: `boot.img` (or `boot-bootmenu.img`) to `BOOTIMG`, `system.img` to `ANDROID`, with SP Flash Tool
+Without TWRP: `boot-bootmenu.img` to `BOOTIMG`, `system.img` to `ANDROID`, with SP Flash Tool
 (Download, these two partitions only). **Never Format All or Firmware Upgrade.**
 
 Back to stock: put the backup's `boot.img` and `system.img` back.

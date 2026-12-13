@@ -34,7 +34,7 @@ VER=$(sed -n 's/^ro.lineage.build.version=//p' build.prop)
 [ "$VER" = "$VERSION" ] || { echo "::error::ro.lineage.build.version=$VER, not $VERSION: not published"; exit 1; }
 # One tag per build: the build date (ro.build.date.utc), not the time of publishing
 TAG=lineage-$VERSION-8227l-$(date -u -d "@$DT" +%Y%m%d-%H%M)-${SHA::7}
-FILES=("$Z" boot-bootmenu.img boot.img system.img.zst build.prop SHA256SUMS)
+FILES=("$Z" boot-bootmenu.img boot-bootmenu-stockkernel.img system.img.zst build.prop SHA256SUMS)
 sha256sum -c --quiet SHA256SUMS || { echo "::error::images damaged (SHA256SUMS)"; exit 1; }
 
 KEYS=$(cat keys.txt 2>/dev/null || echo test)
@@ -44,13 +44,14 @@ else
 	SIGNED="Signee avec les test-keys publiques d'AOSP (pas de secret LIBREHU_ROM_KEYS_B64) : pas de mise a jour possible vers une build release-keys par l'appli Mises a jour"
 fi
 TWRP=$(cat twrp.txt 2>/dev/null || echo aucune)
+KERNEL=$(cat kernel.txt 2>/dev/null || echo inconnu)
 
 TITLE="LineageOS $VERSION JCAC10003 (AC8227L), $(date -u -d "@$DT" +%d/%m/%Y) (${SHA::7})"
-NOTES="LineageOS $VERSION EXPERIMENTALE pour la Jancar JCAC10003 (Autochips AC8227L), arbre ${SHA::7} (branche lineage-$VERSION). Noyau stock V1.1.21R7, partition vendor de l'unite.
+NOTES="LineageOS $VERSION EXPERIMENTALE pour la Jancar JCAC10003 (Autochips AC8227L), arbre ${SHA::7} (branche lineage-$VERSION). Noyau LibreHU AC8227L (branche main, $KERNEL), partition vendor de l'unite.
 
-Installation : sauvegarde TWRP (system, boot, data) puis, dans TWRP, Installer le zip $Z. Il ecrit system (ANDROID), boot (BOOTIMG, avec le menu de demarrage LibreHU : TWRP / Android / Fastboot, Android au bout de 3 s ; « plain » dans le nom du zip = sans menu) et la TWRP du zip ($TWRP) dans RECOVERY seulement si elle est plus recente que celle installee (sauf LibreHU/keep-recovery dans la memoire interne). Sauvegardes de boot et recovery dans LibreHU/backup. Premiere installation : Wipe > Format Data. Mises a jour ensuite : appli Mises a jour de LineageOS (flux lineage-$VERSION-8227l-ota).
+Installation : sauvegarde TWRP (system, boot, data) puis, dans TWRP, Installer le zip $Z. Il ecrit system (ANDROID), boot (BOOTIMG, noyau LibreHU et menu de demarrage LibreHU : TWRP / Android / Fastboot, Android au bout de 3 s) et la TWRP du zip ($TWRP) dans RECOVERY seulement si elle est plus recente que celle installee (sauf LibreHU/keep-recovery dans la memoire interne). Sauvegardes de boot et recovery dans LibreHU/backup. Premiere installation : Wipe > Format Data. Mises a jour ensuite : appli Mises a jour de LineageOS (flux lineage-$VERSION-8227l-ota).
 
-$SIGNED. Images a part : boot-bootmenu.img / boot.img (BOOTIMG), system.img.zst (ANDROID, zstd -d). Jamais Format All ni Firmware Upgrade dans SP Flash Tool."
+$SIGNED. Images a part : boot-bootmenu.img (BOOTIMG), system.img.zst (ANDROID, zstd -d). Si le noyau LibreHU ne demarre pas : boot-bootmenu-stockkernel.img (meme boot avec le noyau stock V1.1.21R7) sur BOOTIMG depuis TWRP ; apres plusieurs demarrages rates, le LK lance seul la recovery (compteur MetaZone 0x101A2, remis a zero par mtz_bootok quand Android demarre). Jamais Format All ni Firmware Upgrade dans SP Flash Tool."
 OTA_TITLE="LineageOS $VERSION JCAC10003 (AC8227L) : flux de mises a jour"
 
 # Commit the new tag points to: GitHub refuses the workflow token a new tag on a commit whose .github/workflows differ
