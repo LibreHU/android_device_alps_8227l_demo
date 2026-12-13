@@ -8,7 +8,7 @@ LineageOS 15.1 tree (Android 8.1, as stock) for the Jancar **JCAC10003** head un
 
 | Item | Choice |
 |---|---|
-| Built | `boot.img` (stock kernel + LineageOS ramdisk) and `system.img` |
+| Built | `boot.img` (stock kernel + LineageOS ramdisk), `system.img`, signed TWRP zip (boot menu, TWRP) |
 | Kernel | **stock** V1.1.21R7 (3.18.79), same firmware as the stock vendor (its Wi-Fi / BT modules need it), `prebuilt/kernel` ([details](prebuilt/README.md)) |
 | Vendor | the unit's **stock** partition, never rebuilt (Android 8.1, "VNDK-lite" Treble, 27.0 SELinux policy) |
 | Proprietary files | [android_vendor_jancar_8227l_demo](https://github.com/LibreHU/android_vendor_jancar_8227l_demo) (`proprietary-files.txt`, `extract-files.sh`) |
@@ -50,10 +50,47 @@ fetched by the CI (Git LFS, else GitHub's LFS server) and checked (`unzip -t`).
 Jack (the Oreo Java compiler): the CI re-enables TLSv1 / TLSv1.1 in the `java.security` of the container's
 OpenJDK 8u372 (else "SSL error when connecting to the Jack server") and gives it 4 GB (`ANDROID_JACK_VM_ARGS`).
 
-## Flashing (once an image exists)
+## TWRP zip, boot menu and over-the-air updates
+The CI (`lineage-build.yml`, `publish` option ticked) publishes the release `lineage-15.1-8227l-<date>-<sha>`:
+
+| File | Content |
+|---|---|
+| `LibreHU-LineageOS-15.1-8227l_demo-<date>-<sha>.zip` | TWRP zip: `system`, `boot` with boot menu, latest 8227L TWRP |
+| `boot-bootmenu.img` | `boot.img` + LibreHU boot menu ([`tools/bootmenu`](tools/bootmenu)) |
+| `boot.img`, `system.img.zst` | raw images (SP Flash Tool, or TWRP Install › Image) |
+| `build.prop`, `SHA256SUMS` | build properties, sha256 sums |
+
+The zip ([`tools/make_flashable_zip.py`](tools/make_flashable_zip.py), installer
+[`tools/flashable/update-binary.sh`](tools/flashable/update-binary.sh)):
+1. refuses another unit: it needs the LibreHU 8227L TWRP (`ro.librehu.twrp` = `8227L-…`) or
+   `ro.product.device` = `8227L_demo`;
+2. backs up `BOOTIMG` and `RECOVERY` to `LibreHU/backup` (internal storage) before writing them;
+3. writes `system` in 1 GiB chunks and checks the sha256 of each chunk;
+4. writes `boot-bootmenu.img` to `BOOTIMG`; zip renamed with `plain` in its name: `boot.img` without the menu;
+5. writes its 8227L TWRP to `RECOVERY` **only if it is newer** than the installed one (build number `8227L-b<N>`),
+   then reads it back. File `LibreHU/keep-recovery` on internal storage: TWRP never touched;
+6. does not touch `data`.
+
+Boot menu: a ramdisk program (it becomes `/init`, the LineageOS init becomes `/init.stock`). It works with the stock
+kernel.
+
+Signing: LibreHU release keys if the repository secret `LIBREHU_ROM_KEYS_B64` exists
+([`tools/ci/use_release_keys.sh`](tools/ci/use_release_keys.sh)), AOSP test keys otherwise. The release notes say
+which.
+
+Updates: LineageOS Updater app, `updater.json` feed of the release `lineage-15.1-8227l-ota`
+([`overlay/packages/apps/Updater`](overlay/packages/apps/Updater), [`tools/ci/publish_release.sh`](tools/ci/publish_release.sh)).
+The Updater only offers a newer build of the same LineageOS version. It checks the zip signature with the OTA
+certificates of the installed system (`RecoverySystem.verifyPackage`): a build signed with the test keys does not
+receive a build signed with the release keys. That first switch is done in TWRP, with a `data` wipe (the system app
+signatures change).
+
+## Flashing
 1. Full backup: SP Flash Tool, Readback tab ([`scatter/`](scatter/README.en.md)).
-2. `boot.img` to `BOOTIMG`, `system.img` to `ANDROID`: TWRP (Install › Image) or SP Flash Tool (Download, these two
-   partitions only). **Never Format All or Firmware Upgrade.**
-3. Wipe `data` and `cache` (TWRP) the first time from stock.
+2. Flash the LibreHU 8227L TWRP (release `twrp-8227l-build-<N>`, branch `TWRP`), boot into it.
+3. Install the zip (TWRP › Install). First time from stock: wipe `data` and `cache`.
+
+Without TWRP: `boot.img` (or `boot-bootmenu.img`) to `BOOTIMG`, `system.img` to `ANDROID`, with SP Flash Tool
+(Download, these two partitions only). **Never Format All or Firmware Upgrade.**
 
 Back to stock: put the backup's `boot.img` and `system.img` back.
