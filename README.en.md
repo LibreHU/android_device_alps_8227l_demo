@@ -29,7 +29,11 @@ Known pitfalls and differences from the AC8257: [docs/RECOVERY.en.md](docs/RECOV
 
 ## Build
 CI: `.github/workflows/lineage-build.yml`, started **by hand** (Actions tab, "Run workflow"), Ubuntu 18.04
-container. At home:
+container. This container has **Python 3.6**: the tools the CI runs in it (`tools/bootmenu/mkboot.py`,
+`tools/make_flashable_zip.py`, `tools/ci/*.py`) must use nothing newer. Example: `gzip.compress(..., mtime=0)` is
+Python 3.8, `mkboot.py` goes through `gzip.GzipFile(mtime=0)` (builds of 13/12/2026 at 12:17 failed right after
+`system.img`). GitHub actions in their Node 24 versions since 14/12/2026 (`checkout@v5`, `cache@v5`,
+`upload-artifact@v6`). At home:
 
 ```bash
 repo init -u https://github.com/LineageOS/android.git -b lineage-15.1
@@ -85,9 +89,27 @@ The zip ([`tools/make_flashable_zip.py`](tools/make_flashable_zip.py), installer
 Boot menu: a ramdisk program (it becomes `/init`, the LineageOS init becomes `/init.stock`). It works with the stock
 kernel.
 
-Signing: LibreHU release keys if the repository secret `LIBREHU_ROM_KEYS_B64` exists
-([`tools/ci/use_release_keys.sh`](tools/ci/use_release_keys.sh)), AOSP test keys otherwise. The release notes say
-which.
+Signing: LibreHU release keys if the repository secret `LIBREHU_ROM_KEYS_B64` exists (set on 13/12/2026;
+[`tools/ci/use_release_keys.sh`](tools/ci/use_release_keys.sh)), AOSP test keys otherwise. The release notes say
+which. They are the same keys as the UJC201 (AC8257) ROMs. With the release keys:
+- system apps signed with LibreHU's keys (`platform`, `shared`, `media`…); the CI checks that `framework-res.apk`
+  carries LibreHU's `platform` certificate;
+- `otacerts.zip` (certificates the Updates app accepts) = LibreHU's `releasekey` only, checked by the CI;
+- zip whole-file signed (`signapk -w`) with `releasekey`.
+
+Check a downloaded zip (Linux, WSL or macOS). A whole-file signature is not in `META-INF/CERT.RSA` (there is none):
+it sits at the end of the zip comment, followed by a 6-byte footer (signature start, `0xffff`, comment size), where
+`RecoverySystem.verifyPackage` reads it.
+
+```bash
+Z=LibreHU-LineageOS-<version>-8227l_demo-<date>-<sha>.zip
+read -r SS FF CS <<<"$(tail -c 6 "$Z" | od -An -tu2 -v)"
+tail -c "$SS" "$Z" | head -c $((SS-6)) | openssl pkcs7 -inform DER -print_certs | openssl x509 -noout -subject -fingerprint -sha256
+```
+
+`FF` must be 65535. Expected with the release keys: `CN = LibreHU ROM releasekey`, SHA-256 fingerprint
+`00:E0:EE:94:59:2E:E9:1E:F7:40:04:EF:5B:5D:AE:48:C2:E7:EF:C1:EC:30:37:22:7F:7C:48:F9:1D:01:82:1C`; AOSP test keys:
+`A4:0D:A8:0A:59:D1:70:CA:A9:50:CF:15:C1:8C:45:4D:47:A3:9B:26:98:9D:8B:64:0E:CD:74:5B:A7:1B:F5:DC`.
 
 Updates: LineageOS Updater app, `updater.json` feed of the release `lineage-15.1-8227l-ota`
 ([`overlay/packages/apps/Updater`](overlay/packages/apps/Updater), [`tools/ci/publish_release.sh`](tools/ci/publish_release.sh)).
