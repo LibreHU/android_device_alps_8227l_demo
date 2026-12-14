@@ -47,7 +47,11 @@ Pièges connus et différences avec l'AC8257 : [docs/RECOVERY.md](docs/RECOVERY.
 
 ## Construire
 CI : `.github/workflows/lineage-build.yml`, lancée **à la main** (onglet Actions, « Run workflow »), conteneur
-Ubuntu 18.04. À la maison :
+Ubuntu 18.04. Ce conteneur a **Python 3.6** : les outils que la CI y lance (`tools/bootmenu/mkboot.py`,
+`tools/make_flashable_zip.py`, `tools/ci/*.py`) ne doivent rien utiliser de plus récent. Exemple : `gzip.compress(...,
+mtime=0)` est de Python 3.8, `mkboot.py` passe par `gzip.GzipFile(mtime=0)` (builds du 13/12/2026 à 12 h 17 en échec
+juste après `system.img`). Actions GitHub en versions Node 24 depuis le 14/12/2026 (`checkout@v5`, `cache@v5`,
+`upload-artifact@v6`). À la maison :
 
 ```bash
 repo init -u https://github.com/LineageOS/android.git -b lineage-16.0
@@ -99,9 +103,27 @@ Le zip ([`tools/make_flashable_zip.py`](tools/make_flashable_zip.py), installeur
 Menu de démarrage : programme du ramdisk (il devient `/init`, l'init de LineageOS devient `/init.stock`). Il marche
 avec le noyau stock.
 
-Signature : clés release de LibreHU si le secret `LIBREHU_ROM_KEYS_B64` du dépôt existe
-([`tools/ci/use_release_keys.sh`](tools/ci/use_release_keys.sh)), sinon clés de test AOSP. Les notes de la release
-disent lesquelles.
+Signature : clés release de LibreHU si le secret `LIBREHU_ROM_KEYS_B64` du dépôt existe (posé le 13/12/2026 ;
+[`tools/ci/use_release_keys.sh`](tools/ci/use_release_keys.sh)), sinon clés de test AOSP. Les notes de la release
+disent lesquelles. Ce sont les mêmes clés que les ROM de l'UJC201 (AC8257). Avec les clés release :
+- applis du système signées avec les clés de LibreHU (`platform`, `shared`, `media`…) ; la CI vérifie que
+  `framework-res.apk` porte le certificat `platform` de LibreHU ;
+- `otacerts.zip` (certificats que l'appli Mises à jour accepte) = la seule `releasekey` de LibreHU, vérifié par la CI ;
+- zip signé en entier (`signapk -w`) avec `releasekey`.
+
+Vérifier un zip téléchargé (Linux, WSL ou macOS). Une signature de zip entier n'est pas dans `META-INF/CERT.RSA` (il
+n'y en a pas) : elle est à la fin du commentaire du zip, suivie d'un pied de 6 octets (début de la signature,
+`0xffff`, taille du commentaire), là où `RecoverySystem.verifyPackage` la lit.
+
+```bash
+Z=LibreHU-LineageOS-<version>-8227l_demo-<date>-<sha>.zip
+read -r SS FF CS <<<"$(tail -c 6 "$Z" | od -An -tu2 -v)"
+tail -c "$SS" "$Z" | head -c $((SS-6)) | openssl pkcs7 -inform DER -print_certs | openssl x509 -noout -subject -fingerprint -sha256
+```
+
+`FF` doit valoir 65535. Attendu avec les clés release : `CN = LibreHU ROM releasekey`, empreinte SHA-256
+`00:E0:EE:94:59:2E:E9:1E:F7:40:04:EF:5B:5D:AE:48:C2:E7:EF:C1:EC:30:37:22:7F:7C:48:F9:1D:01:82:1C` ; clés de test AOSP :
+`A4:0D:A8:0A:59:D1:70:CA:A9:50:CF:15:C1:8C:45:4D:47:A3:9B:26:98:9D:8B:64:0E:CD:74:5B:A7:1B:F5:DC`.
 
 Mises à jour : appli Updater de LineageOS, flux `updater.json` de la release `lineage-16.0-8227l-ota`
 ([`overlay/packages/apps/Updater`](overlay/packages/apps/Updater), [`tools/ci/publish_release.sh`](tools/ci/publish_release.sh)).
