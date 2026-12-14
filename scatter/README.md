@@ -9,18 +9,30 @@
 
 ## Sauvegarde (Readback)
 
-1. Fermer SP Flash Tool.
-2. Copier `readback_ui_bak.xml` dans le dossier de SP Flash Tool (à côté de `flash_tool.exe`), en remplaçant
-   l'ancien.
-3. Relancer SP Flash Tool, charger le scatter `AC8227L_JCAC10003_64GB_Android_scatter.txt` (onglet Download). Le
-   fichier `preloader.bin` de **votre** unité (ou du firmware stock de votre modèle) doit être dans le même dossier :
-   SP Flash Tool y lit les réglages de la mémoire vive. Il n'est pas fourni ici. Ne jamais l'écrire (case `preloader`
-   décochée dans Download).
-4. Onglet **Readback** : les 28 lignes apparaissent. Elles ne donnent qu'un nom de fichier, sans dossier : choisir le
-   dossier de sauvegarde en double-cliquant chaque ligne, puis cliquer **Read Back** et brancher l'autoradio éteint
-   (USB).
+1. Charger le scatter `AC8227L_JCAC10003_64GB_Android_scatter.txt` dans SP Flash Tool (onglet Download). Le fichier
+   `preloader.bin` de **votre** unité (ou du firmware stock de votre modèle) doit être dans le même dossier : SP Flash
+   Tool y lit les réglages de la mémoire vive. Il n'est pas fourni ici. Ne jamais l'écrire (case `preloader` décochée
+   dans Download).
+2. Onglet **Readback** : **Add** trois lignes, puis double-cliquer chacune pour régler fichier, région, début et
+   longueur. C'est toute l'eMMC sauf `userdata` (vos données personnelles, 55 Gio), 2,9 Gio en tout :
 
-Les fichiers font 2 916 Mio en tout. Les zones suivent la table GPT de l'unité, sans trou ni recouvrement :
+   | Fichier | Région | Début | Longueur | Contenu |
+   |---|---|---|---|---|
+   | `preloader_backup.bin` | `EMMC_BOOT_1` | `0x0` | `0x40000` | preloader |
+   | `emmc_user_no_userdata.bin` | `EMMC_USER` | `0x0` | `0xB6300000` | GPT primaire jusqu'à `cache` (toutes les partitions sauf `userdata`) |
+   | `sgpt.bin` | `EMMC_USER` | `0xE8FF80000` | `0x80000` | GPT secondaire (fin du disque) |
+
+3. Cliquer **Read Back**, puis brancher l'autoradio éteint (USB).
+
+SP Flash Tool V5.2404 ignore la liste `readback_ui_bak.xml` pour MT8127 (onglet Readback vide, vu le 08/12/2026) :
+les trois lignes ci-dessus, ajoutées à la main, sont ce qui a marché. Le XML reste ici pour d'autres versions : le
+copier à côté de `flash_tool.exe`, SP Flash Tool fermé ; ses 28 lignes (un fichier par partition) demandent alors
+chacune un dossier.
+
+Autre taille d'eMMC (16 ou 32 Go) : seule la ligne `sgpt` change : début = nombre de secteurs × 512 − `0x80000`
+(`cat /sys/block/mmcblk0/size`, ou la table GPT de l'unité).
+
+Les 28 zones du XML (2 916 Mio en tout) suivent la table GPT de l'unité, sans trou ni recouvrement :
 
 | Fichier | Partition | Début | Longueur |
 |---|---|---|---|
@@ -50,12 +62,10 @@ Les fichiers font 2 916 Mio en tout. Les zones suivent la table GPT de l'unité,
 | `userdata_NOT_BACKED_UP.img` (décochée) | userdata | 0xb6300000 | 0xdd9c80000 |
 | `sgpt.bin` | GPT secondaire | 0xe8ff80000 | 0x80000 |
 
-**Gardez la sauvegarde pour vous** : `proinfo.bin`, `nvram.bin`, `protect_f.bin`, `protect_s.bin` contiennent le
-numéro de série, les adresses MAC et la calibration de **votre** unité. Ne les publiez pas et ne les écrivez pas sur
+**Gardez la sauvegarde pour vous** : les zones `PRO_INFO`, `NVRAM`, `PROTECT_F`, `PROTECT_S` (dans
+`emmc_user_no_userdata.bin`, ou leurs fichiers du XML) contiennent le numéro de série, les adresses MAC et la
+calibration de **votre** unité. Ne les publiez pas et ne les écrivez pas sur
 une autre unité.
-
-Autre taille d'eMMC (16 ou 32 Go) : seules les lignes `userdata` et `sgpt` changent ; les reprendre de la table GPT
-de l'unité (`/proc/partitions` ou `sgdisk -p`).
 
 ## Écriture (Download)
 
