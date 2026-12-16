@@ -7,11 +7,14 @@
 | `AC8227L_JCAC10003_64GB_Android_scatter.txt` | stock V1.1.80R6 scatter where only the `userdata` size changes: that of a 64 GB eMMC (0xE90000000 bytes), from the GPT read on a 2 GB / 64 GB unit (2026-12-08). Since 2026-12-16: `preloader` and `pgpt` can no longer be written (`is_download: false`), `pgpt` and `sgpt` stay in the scatter but cannot be ticked and the `skip_pmt_operate` line is removed: the structure of the JCAC10S08 stock scatter (made with WwR MTK, like those of 4PDA). Tests with SP Flash Tool v5.2404: `skip_pmt_operate: true` requires `pgpt` ticked ("Please pgpt partition MUST be selected..."); without `pgpt` / `sgpt` entries it answers "PMT changed for the ROM" (nothing written). Never follow its "Format All + Download" advice. If that message comes back: Write Memory, `EMMC_USER`, start address of the partition (LK: `0x1CA0000`). |
 | `readback_ui_bak.xml` | SP Flash Tool v5 **Readback** tab list: the 28 eMMC areas (preloader, primary GPT, 25 partitions, secondary GPT), one file each. `userdata` (55.4 GiB, personal data) is unticked. |
 
-> **Tested units**: this scatter, the LibreHU 8227L kernel, its boot menu and TWRP 8227L are only tried on the
-> **JCAC10003 with board JAC_829C1** (firmware V1.1.21R7, 1024 × 600 screen). Nothing is tried on any other board
-> (for example JAC_8229C2, 720 × 1280 screen, firmware V1.1.80R6): such a unit boot-looped on 2026-12-16 after the
-> kernel with boot menu and TWRP were flashed, and only came back with its full backup. **Always make the backup
-> below before writing anything.**
+> **Tested units**: this scatter, the LibreHU 8227L kernel, its boot menu and TWRP 8227L are tried on the
+> **JCAC10003 with board JAC_829C1** (firmware V1.1.21R7, 1024 × 600 screen). On the **JAC_8229C2** board (MIPI
+> 720 × 1280 screen, firmware V1.1.80R6) only the LibreHU kernel r78 or later is tried, with the boot menu, in a boot
+> image made with **the unit's own** V1.1.80R6 boot files: it boots, screen OK (2026-12-16). The ready-made boot image
+> of the kernel releases carries the V1.1.21R7 ramdisk: not for a V1.1.80R6 unit. TWRP 8227L is not tried there yet.
+> A JAC_8229C2 boot-looped on 2026-12-16 after older images (kernel with boot menu and TWRP) were flashed, and only
+> came back with its full backup. Other boards: nothing tried. **Always make the backup below before writing
+> anything.**
 
 ## Backup (Readback)
 
