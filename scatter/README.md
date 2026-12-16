@@ -7,11 +7,14 @@
 | `AC8227L_JCAC10003_64GB_Android_scatter.txt` | scatter stock V1.1.80R6 dont seule la taille de `userdata` change : celle d'une eMMC de 64 Go (0xE90000000 octets), d'après la table GPT lue sur une unité 2 Go / 64 Go (08/12/2026). `sgpt` garde l'adresse `0xffff0000` du stock (SP Flash Tool la place lui-même à la fin de l'eMMC). Depuis le 16/12/2026, `preloader` et `pgpt` ne sont plus inscriptibles (`is_download: false`, `pgpt` en `INVISIBLE` comme dans le scatter stock de la JCAC10S08) : le scatter stock est un scatter d'usine, qui écrit aussi le chargeur de démarrage et la table des partitions ; SP Flash Tool cochait le preloader tout seul dès qu'un `preloader.bin` était dans le dossier. |
 | `readback_ui_bak.xml` | liste de l'onglet **Readback** de SP Flash Tool v5 : les 28 zones de l'eMMC (preloader, GPT primaire, 25 partitions, GPT secondaire), une par fichier. `userdata` (55,4 Gio, données personnelles) est décochée. |
 
-> **Unités essayées** : ce scatter, le noyau LibreHU 8227L, son menu de démarrage et TWRP 8227L ne sont essayés que sur
-> la **JCAC10003 carte JAC_829C1** (firmware V1.1.21R7, écran 1024 × 600). Sur une autre carte (par exemple
-> JAC_8229C2, écran 720 × 1280, firmware V1.1.80R6), rien n'est essayé : une telle unité a redémarré en boucle le
-> 16/12/2026 après le flash du noyau avec menu et de TWRP, et n'est revenue qu'avec sa sauvegarde complète. **Faites
-> toujours la sauvegarde ci-dessous avant d'écrire quoi que ce soit.**
+> **Unités essayées** : ce scatter, le noyau LibreHU 8227L, son menu de démarrage et TWRP 8227L sont essayés sur la
+> **JCAC10003 carte JAC_829C1** (firmware V1.1.21R7, écran 1024 × 600). Sur la carte **JAC_8229C2** (écran MIPI
+> 720 × 1280, firmware V1.1.80R6), seul le noyau LibreHU r78 ou plus récent est essayé, avec le menu de démarrage, dans
+> une image boot faite avec les fichiers de démarrage V1.1.80R6 **de l'unité** : démarre, écran OK (16/12/2026).
+> L'image boot toute faite des releases du noyau porte le ramdisk V1.1.21R7 : pas pour une unité V1.1.80R6. TWRP 8227L
+> n'y est pas encore essayée. Une JAC_8229C2 a redémarré en boucle le 16/12/2026 après le flash d'anciennes images
+> (noyau avec menu et TWRP), et n'est revenue qu'avec sa sauvegarde complète. Autres cartes : rien d'essayé.
+> **Faites toujours la sauvegarde ci-dessous avant d'écrire quoi que ce soit.**
 
 ## Sauvegarde (Readback)
 
