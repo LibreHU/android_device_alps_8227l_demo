@@ -11,7 +11,7 @@
       storage: EMMC
       boot_channel: MSDC_0
       block_size: 0x20000
-      skip_pmt_operate: true
+      skip_pmt_operate: false
 ############################################################################################################
 #
 #  Layout Setting
