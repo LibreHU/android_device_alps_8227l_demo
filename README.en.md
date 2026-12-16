@@ -23,3 +23,9 @@ Kernel being rebuilt: [android_kernel_autochips_AC8227L](https://github.com/Libr
 
 [`scatter/`](scatter/README.en.md): scatter for a 2 GB / 64 GB unit and a ready-to-load Readback list to back up the
 whole eMMC before trying anything. **Never Format All or Firmware Upgrade.**
+
+## Patched LK (experimental)
+
+[`tools/lkpatch/`](tools/lkpatch/README.en.md): makes, from your backup, an LK without recovery loop, with fastboot
+through `adb reboot bootloader` and unlock without key or erase. Also in the browser:
+[librehu.github.io/lk-patch.html](https://librehu.github.io/lk-patch.html).

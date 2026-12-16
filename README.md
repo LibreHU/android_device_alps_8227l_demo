@@ -23,3 +23,9 @@ avec l'AC8257 (pas de pied AVB), dépôts existants.
 
 [`scatter/`](scatter/README.md) : scatter pour une unité 2 Go / 64 Go et liste Readback prête à charger pour
 sauvegarder toute l'eMMC avant d'essayer quoi que ce soit. **Jamais Format All ni Firmware Upgrade.**
+
+## LK patché (expérimental)
+
+[`tools/lkpatch/`](tools/lkpatch/README.md) : fabrique, depuis votre sauvegarde, un LK sans boucle de recovery, avec
+fastboot par `adb reboot bootloader` et déverrouillage sans touche ni effacement. Aussi dans le navigateur :
+[librehu.github.io/lk-patch.html](https://librehu.github.io/lk-patch.html).
