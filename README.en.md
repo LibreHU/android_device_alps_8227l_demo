@@ -6,6 +6,10 @@ LineageOS 16.0 tree (Android 9, on the stock Android 8.1 vendor) for the Jancar 
 **AC8227L** SoC of the MediaTek MT8127 family, 4 × Cortex-A7, Mali-450, 1024 × 600 LVDS panel). Stock name:
 `8227L_demo`. Part of [LibreHU](https://github.com/LibreHU). **Not tested on a unit.**
 
+Other board: **JAC_8229C2** (720 × 1280 MIPI DSI panel mounted landscape, firmware V1.1.80R6): only the LibreHU
+kernel r78 or later is tried there (boots, screen OK, 2026-12-16, with the unit's stock ramdisk); this ROM is not
+tried there.
+
 | Item | Choice |
 |---|---|
 | Built | `boot.img` (LibreHU kernel + LineageOS ramdisk + boot menu), `system.img`, signed TWRP zip (TWRP included) |
