@@ -11,7 +11,6 @@
       storage: EMMC
       boot_channel: MSDC_0
       block_size: 0x20000
-      skip_pmt_operate: false
 ############################################################################################################
 #
 #  Layout Setting
@@ -34,6 +33,22 @@
   reserve: 0x0
 
 - partition_index: SYS1
+  partition_name: pgpt
+  file_name: NONE
+  is_download: false
+  is_upgradable: false
+  type: NORMAL_ROM
+  linear_start_addr: 0x0
+  physical_start_addr: 0x0
+  partition_size: 0x80000
+  region: EMMC_USER
+  storage: HW_STORAGE_EMMC
+  boundary_check: true
+  is_reserved: false
+  operation_type: INVISIBLE
+  reserve: 0x0
+
+- partition_index: SYS2
   partition_name: PRO_INFO
   file_name: NONE
   is_download: false
@@ -49,7 +64,7 @@
   operation_type: PROTECTED
   reserve: 0x0
 
-- partition_index: SYS2
+- partition_index: SYS3
   partition_name: NVRAM
   file_name: NONE
   is_download: false
@@ -65,7 +80,7 @@
   operation_type: BINREGION
   reserve: 0x0
 
-- partition_index: SYS3
+- partition_index: SYS4
   partition_name: PROTECT_F
   file_name: NONE
   is_download: false
@@ -81,7 +96,7 @@
   operation_type: PROTECTED
   reserve: 0x0
 
-- partition_index: SYS4
+- partition_index: SYS5
   partition_name: PROTECT_S
   file_name: NONE
   is_download: false
@@ -97,7 +112,7 @@
   operation_type: PROTECTED
   reserve: 0x0
 
-- partition_index: SYS5
+- partition_index: SYS6
   partition_name: SECCFG
   file_name: NONE
   is_download: false
@@ -113,7 +128,7 @@
   operation_type: INVISIBLE
   reserve: 0x0
 
-- partition_index: SYS6
+- partition_index: SYS7
   partition_name: LK
   file_name: lk.img
   is_download: true
@@ -129,7 +144,7 @@
   operation_type: UPDATE
   reserve: 0x0
 
-- partition_index: SYS7
+- partition_index: SYS8
   partition_name: TEE1
   file_name: tee.img
   is_download: true
@@ -145,7 +160,7 @@
   operation_type: UPDATE
   reserve: 0x0
 
-- partition_index: SYS8
+- partition_index: SYS9
   partition_name: TEE2
   file_name: tee.img
   is_download: true
@@ -161,7 +176,7 @@
   operation_type: UPDATE
   reserve: 0x0
 
-- partition_index: SYS9
+- partition_index: SYS10
   partition_name: ARM2
   file_name: arm2.bin
   is_download: true
@@ -177,7 +192,7 @@
   operation_type: UPDATE
   reserve: 0x0
 
-- partition_index: SYS10
+- partition_index: SYS11
   partition_name: BOOTIMG
   file_name: boot.img
   is_download: true
@@ -193,7 +208,7 @@
   operation_type: UPDATE
   reserve: 0x0
 
-- partition_index: SYS11
+- partition_index: SYS12
   partition_name: RECOVERY
   file_name: recovery.img
   is_download: true
@@ -209,7 +224,7 @@
   operation_type: UPDATE
   reserve: 0x0
 
-- partition_index: SYS12
+- partition_index: SYS13
   partition_name: SEC_RO
   file_name: secro.img
   is_download: true
@@ -225,7 +240,7 @@
   operation_type: UPDATE
   reserve: 0x0
 
-- partition_index: SYS13
+- partition_index: SYS14
   partition_name: MISC
   file_name: NONE
   is_download: false
@@ -241,7 +256,7 @@
   operation_type: INVISIBLE
   reserve: 0x0
 
-- partition_index: SYS14
+- partition_index: SYS15
   partition_name: LOGO
   file_name: logo.bin
   is_download: true
@@ -257,7 +272,7 @@
   operation_type: UPDATE
   reserve: 0x0
 
-- partition_index: SYS15
+- partition_index: SYS16
   partition_name: METAZONE
   file_name: metazone.bin
   is_download: true
@@ -273,7 +288,7 @@
   operation_type: UPDATE
   reserve: 0x0
 
-- partition_index: SYS16
+- partition_index: SYS17
   partition_name: ODMDTBO
   file_name: odmdtbo.img
   is_download: true
@@ -289,7 +304,7 @@
   operation_type: UPDATE
   reserve: 0x0
 
-- partition_index: SYS17
+- partition_index: SYS18
   partition_name: VENDOR
   file_name: vendor.img
   is_download: true
@@ -305,7 +320,7 @@
   operation_type: UPDATE
   reserve: 0x0
 
-- partition_index: SYS18
+- partition_index: SYS19
   partition_name: EXPDB
   file_name: NONE
   is_download: false
@@ -321,7 +336,7 @@
   operation_type: INVISIBLE
   reserve: 0x0
 
-- partition_index: SYS19
+- partition_index: SYS20
   partition_name: KB
   file_name: NONE
   is_download: false
@@ -337,7 +352,7 @@
   operation_type: INVISIBLE
   reserve: 0x0
 
-- partition_index: SYS20
+- partition_index: SYS21
   partition_name: DKB
   file_name: NONE
   is_download: false
@@ -353,7 +368,7 @@
   operation_type: INVISIBLE
   reserve: 0x0
 
-- partition_index: SYS21
+- partition_index: SYS22
   partition_name: FRP
   file_name: NONE
   is_download: false
@@ -369,7 +384,7 @@
   operation_type: INVISIBLE
   reserve: 0x0
 
-- partition_index: SYS22
+- partition_index: SYS23
   partition_name: jancar
   file_name: jancar.img
   is_download: true
@@ -385,7 +400,7 @@
   operation_type: UPDATE
   reserve: 0x0
 
-- partition_index: SYS23
+- partition_index: SYS24
   partition_name: ANDROID
   file_name: system.img
   is_download: true
@@ -401,7 +416,7 @@
   operation_type: UPDATE
   reserve: 0x0
 
-- partition_index: SYS24
+- partition_index: SYS25
   partition_name: CACHE
   file_name: cache.img
   is_download: true
@@ -417,7 +432,7 @@
   operation_type: UPDATE
   reserve: 0x0
 
-- partition_index: SYS25
+- partition_index: SYS26
   partition_name: userdata
   file_name: userdata.img
   is_download: true
@@ -431,5 +446,21 @@
   boundary_check: true
   is_reserved: false
   operation_type: UPDATE
+  reserve: 0x0
+
+- partition_index: SYS27
+  partition_name: sgpt
+  file_name: NONE
+  is_download: false
+  is_upgradable: false
+  type: NORMAL_ROM
+  linear_start_addr: 0xffff0000
+  physical_start_addr: 0xffff0000
+  partition_size: 0x80000
+  region: EMMC_USER
+  storage: HW_STORAGE_EMMC
+  boundary_check: false
+  is_reserved: true
+  operation_type: RESERVED
   reserve: 0x0
 
