@@ -4,6 +4,11 @@ on init
     write /sys/devices/platform/mt_usb/cmode 1
     # build of this image, to check a flash on the unit (getprop ro.librehu.twrp); the CI replaces the value
     setprop ro.librehu.twrp @TWRP_TAG@
+    # panel rotation, read by TWRP when the display starts: librehu_rotation (tools/rotation) takes the MetaZone of
+    # the unit (0x10033, as rotationd of the stock), else the shape of the framebuffer (portrait 720 x 1280 or
+    # 800 x 1280 MIPI panel mounted sideways = 90, 1024 x 600 LVDS = 0), else 0. One TWRP for all panels.
+    setprop persist.twrp.rotation 0
+    exec_start librehu_rotation
 
 on post-fs
     # MCU (JAC_V1 on /dev/ttyMT1), status line, steering wheel / front keys, MCU clock (tools/jacfix); started
@@ -12,6 +17,8 @@ on post-fs
     # TW_BRIGHTNESS_PATH: must exist when TWRP starts, else TWRP falls back to lcd-backlight (inverted)
     write /tmp/twbl 180
     start jacfix
+    # rotated panel only: touch turned like the picture, on a uinput device (tools/touchrot); exits on 1024 x 600
+    start touchrot
 
 on boot
     # brightness: set by jacfix from /tmp/twbl (inverted Jancar LED driver, BoardConfig.mk); no direct write here
@@ -24,6 +31,20 @@ service librehu_touchcal /sbin/sh /sbin/librehu_touchcal.sh
     setenv TOUCHCAL_SCREEN 1024x600
     user root
     group root
+    oneshot
+    disabled
+    seclabel u:r:recovery:s0
+
+service librehu_rotation /sbin/librehu_rotation -p persist.twrp.rotation -d 0
+    user root
+    group root
+    oneshot
+    disabled
+    seclabel u:r:recovery:s0
+
+service touchrot /sbin/touchrot
+    user root
+    group root input
     oneshot
     disabled
     seclabel u:r:recovery:s0

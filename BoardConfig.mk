@@ -57,6 +57,9 @@ RECOVERY_GRAPHICS_USE_LINELENGTH := true
 TARGET_USE_CUSTOM_LUN_FILE_PATH := /sys/class/android_usb/android0/f_mass_storage/lun%d/file
 
 # TWRP
+# Landscape theme (1024 x 600). Portrait MIPI panels (720 x 1280, 800 x 1280) mounted sideways: persist.twrp.rotation
+# = 90, set at boot by librehu_rotation (init.recovery.ac8227l.rc); TWRP turns the picture and scales the theme,
+# touchrot turns the touch.
 TW_THEME := landscape_mdpi
 TW_DEVICE_VERSION := 8227L
 # Size: the stock kernel only unpacks gzip ramdisks and RECOVERY is 16 MiB (build 2 made 20.3 MB). French stays

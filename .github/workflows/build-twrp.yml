@@ -12,6 +12,9 @@ on:
       - 'recovery/**'
       - 'recovery.fstab'
       - 'tools/jacfix/**'
+      - 'tools/rotation/**'
+      - 'tools/touchrot/**'
+      - 'tools/bootmenu/**'
       - 'tools/twrp/**'
   workflow_dispatch:
     inputs:
@@ -62,6 +65,12 @@ jobs:
           sudo apt-get install -y -qq clang lld >/dev/null
           sh /mnt/twrp/device-tree/tools/jacfix/build.sh
           file /mnt/twrp/device-tree/recovery/root/sbin/jacfix || true
+
+      - name: librehu_rotation and touchrot (ARM32, rotated portrait panels)
+        run: |
+          sh /mnt/twrp/device-tree/tools/rotation/build.sh arm
+          sh /mnt/twrp/device-tree/tools/touchrot/build.sh
+          file /mnt/twrp/device-tree/recovery/root/sbin/librehu_rotation /mnt/twrp/device-tree/recovery/root/sbin/touchrot || true
 
       - name: Version string
         run: |

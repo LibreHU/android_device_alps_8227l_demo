@@ -138,8 +138,17 @@ du dépôt noyau) et d'une unité en marche. **Rien n'a encore été flashé sur
   Sans elle, le tactile peut être inversé ou hors de l'écran.
 - **Version de l'image** : `adb shell getprop ro.librehu.twrp` = `8227L-b<run>-<commit>` (aussi affichée par TWRP).
 - **Menu de démarrage** : `/sbin/bootmenu --test` l'affiche dans TWRP ([`tools/bootmenu`](../tools/bootmenu/README.md)).
-- **Pas repris**, propre à l'UJC201 : tactile tourné et zone de touches sur la dalle (720 × 1280), rétroéclairage
-  inversé, tensions ADC, thème tourné, BCB sur `para`, images brutes d'une autre taille (boot 10 / 32 Mio), zips
+- **Dalle MIPI portrait montée en paysage** (720 × 1280 ou 800 × 1280, carte JAC_8229C2, comme l'UJC201), ajouté
+  le 16/12/2026, **pas encore essayé** : `librehu_rotation` ([`tools/rotation`](../tools/rotation), même source que les
+  branches ROM, compilé en ARM32) pose `persist.twrp.rotation` au démarrage (mot MetaZone `0x10033` de l'unité comme
+  `rotationd` du stock, sinon forme du framebuffer : portrait = 90, sinon 0) ; TWRP 9.0 tourne l'image et met le
+  thème à l'échelle. Le tactile n'est pas tourné par TWRP 9.0 : `/sbin/touchrot` ([`tools/touchrot`](../tools/touchrot/touchrot.c))
+  capture `mtk-tpd` et renvoie les points tournés sur un périphérique uinput `jac-touch-rot` (calibration d'usine
+  `pointercal-<grand>x<petit>.xml` si `librehu_touchcal` l'a écrite, sinon coordonnées brutes 1024 × 600 X inversé
+  comme l'UJC201) ; il s'arrête tout de suite sur une dalle 1024 × 600. Journal : `/tmp/touchrot.log`. Le noyau
+  LibreHU doit avoir le pilote MIPI `nt35532_fhd_dsi_vdo_truly` (noyau `3da995cfb` et suivants).
+- **Pas repris**, propre à l'UJC201 : zone de touches sur la dalle, rétroéclairage
+  inversé, tensions ADC, thème hdpi, BCB sur `para`, images brutes d'une autre taille (boot 10 / 32 Mio), zips
   LibreHU dans l'image (la partition RECOVERY fait 16 Mio).
 
 ## Ajouts du 12/12/2026 (repris du TWRP UJC201, adaptés à la JCAC10003)

@@ -67,6 +67,9 @@ static u32 lb[UI_W*UI_H];                 /* ecran 0x00RRGGBB */
 static u8*fbm;static u32 fbsz;static int fbfd=-1;
 static u32 var[40];                        /* struct fb_var_screeninfo (160 octets) */
 static u32 stride,xres,yres,bpp,page,npages;
+/* dalle MIPI portrait (720x1280, 800x1280 : JAC_8229C2, comme l UJC201) montee en paysage : fb tourne de 90 degres
+   sens horaire (logo stock) ; l interface 1024x600 est centree dans l ecran paysage (offx, offy) */
+static u32 rot,offx,offy;
 #define V_XRES 0
 #define V_YRES 1
 #define V_YRES_VIRT 3
@@ -88,7 +91,18 @@ static u32 px_r,px_g,px_b,px_a;
 static void px_setup(void){px_r=var[V_ROFF];px_g=var[V_GOFF];px_b=var[V_BOFF];
  if(var[V_TLEN])px_a=var[V_TOFF];else{u32 used=(1u<<px_r)|(1u<<px_g)|(1u<<px_b);px_a=32;
   for(u32 o=0;o<32;o+=8)if(!(used&(1u<<o))){px_a=o;break;}}}
+static u32 cvt32(u32 c){u32 v=((c>>16)&0xff)<<px_r|((c>>8)&0xff)<<px_g|(c&0xff)<<px_b;if(px_a<32)v|=0xffu<<px_a;return v;}
+static u16 cvt16(u32 c){return (u16)(((c>>19)&0x1f)<<11|((c>>10)&0x3f)<<5|((c>>3)&0x1f));}
+static void present_rot(u8*base){u32 bg=lb[0];      /* fb(x,y) affiche l ecran paysage (X=y, Y=xres-1-x) */
+ for(u32 yy=0;yy<yres;yy++){int ux=(int)yy-(int)offx;int in=ux>=0&&ux<UI_W;
+  if(bpp==32){u32*d=(u32*)(base+yy*stride);u32 b=cvt32(bg);
+   for(u32 xx=0;xx<xres;xx++){int uy=(int)(xres-1-xx)-(int)offy;
+    d[xx]=(in&&uy>=0&&uy<UI_H)?cvt32(lb[uy*UI_W+ux]):b;}}
+  else{u16*d=(u16*)(base+yy*stride);u16 b=cvt16(bg);
+   for(u32 xx=0;xx<xres;xx++){int uy=(int)(xres-1-xx)-(int)offy;
+    d[xx]=(in&&uy>=0&&uy<UI_H)?cvt16(lb[uy*UI_W+ux]):b;}}}}
 static void present_to(u8*base){
+ if(rot){present_rot(base);return;}
  for(u32 y=0;y<UI_H&&y<yres;y++){const u32*s=lb+y*UI_W;
   if(bpp==32){u32*d=(u32*)(base+y*stride);
    for(u32 x=0;x<UI_W&&x<xres;x++){u32 c=s[x],v=((c>>16)&0xff)<<px_r|((c>>8)&0xff)<<px_g|(c&0xff)<<px_b;
@@ -115,7 +129,9 @@ static int fb_open(void){
  stride=*(u32*)(fix+44);xres=var[V_XRES];yres=var[V_YRES];bpp=var[V_BPP]; /* fb_fix_screeninfo.line_length (ARM32) */
  npages=yres?var[V_YRES_VIRT]/yres:1;if(npages<1)npages=1;if(npages>3)npages=3;
  page=yres?var[V_YOFF]/yres:0;if(page>=npages)page=0;
- if((bpp!=32&&bpp!=16)||!stride||xres<UI_W||yres<UI_H){klogn("format fb non gere, xres=",(int)xres);return -1;}
+ if((bpp==32||bpp==16)&&stride&&xres<UI_W&&yres>=UI_W&&xres>=UI_H){rot=1;offx=(yres-UI_W)/2;offy=(xres-UI_H)/2;
+  klogn("fb portrait, menu tourne, xres=",(int)xres);}
+ else if((bpp!=32&&bpp!=16)||!stride||xres<UI_W||yres<UI_H){klogn("format fb non gere, xres=",(int)xres);return -1;}
  fbsz=stride*yres*npages;
  sl m=sys6(SYS_mmap2,0,fbsz,3/*RW*/,1/*SHARED*/,fbfd,0);
  if(m<0&&m>-4096){klog("mmap fb echec",0);return -1;}
@@ -219,8 +235,8 @@ static void run(void){
  tp=tp_open(25,0);
  t0=tlast=now_ms();
  s64 tpscan=t0;
- int RY=600;
- struct ev e[64];s32 ry=0;int contact=0,down=0,hit=-1;
+ const int RX=1024,RY=600;   /* tactile ~1024x600 ; dalle portrait : X inverse, ecran paysage yres x xres */
+ struct ev e[64];s32 rx=0,ry=0;int contact=0,down=0,hit=-1;
  for(;;){
   s64 now=now_ms();
   if(tp<0&&now-tpscan>=250){tpscan=now;tp=tp_open(1,1);}
@@ -233,12 +249,15 @@ static void run(void){
   if(sys6(SYS_ppoll,(sl)&pf,1,(sl)ts,0,0,0)<=0)continue;
   sl n=sys(SYS_read,tp,e,sizeof e,0);if(n<=0)continue;
   for(int i=0;i<(int)(n/sizeof(struct ev));i++){struct ev*p=&e[i];
-   if(p->type==3&&(p->code==0x35||p->code==0)){contact=1;continue;}
+   if(p->type==3&&(p->code==0x35||p->code==0)){rx=p->value;contact=1;continue;}
    if(p->type==3&&(p->code==0x36||p->code==1)){ry=p->value;contact=1;continue;}
    if(p->type==1&&p->code==0x14a/*BTN_TOUCH*/&&p->value==0){contact=0;continue;}
    if(!(p->type==0&&p->code==0))continue;           /* SYN_REPORT */
    tlast=now_ms();
-   if(contact){int ly=(ry<0?0:ry>RY?RY:ry)*UI_H/RY;int c=card_at(ly);
+   if(contact){int ly=(ry<0?0:ry>RY?RY:ry)*UI_H/RY;
+    if(rot){int lx=(RX-(rx<0?0:rx>RX?RX:rx))*(int)yres/RX-(int)offx;ly=(ry<0?0:ry>RY?RY:ry)*(int)xres/RY-(int)offy;
+     if(lx<0||lx>=UI_W)ly=-1;}
+    int c=card_at(ly);
     if(!down){down=1;hit=c;paused=1;}
     pressed=(hit>=0&&c==hit)?hit:-1;}
    else{

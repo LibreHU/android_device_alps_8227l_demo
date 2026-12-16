@@ -132,8 +132,17 @@ of the kernel repository) and a running unit. **Nothing has been flashed on a un
   Without it the touch can be mirrored or off the screen.
 - **Image version**: `adb shell getprop ro.librehu.twrp` = `8227L-b<run>-<commit>` (also shown by TWRP).
 - **Boot menu**: `/sbin/bootmenu --test` shows it inside TWRP ([`tools/bootmenu`](../tools/bootmenu/README.md)).
-- **Not taken**, UJC201-specific: rotated touch and touch key zone (720 × 1280 panel), inverted backlight, ADC
-  voltages ("Power info"), rotated hdpi theme, BCB on `para`, raw images of another size (boot 10 / 32 MiB), LibreHU
+- **Portrait MIPI panel mounted in landscape** (720 × 1280 or 800 × 1280, JAC_8229C2 board, as the UJC201), added
+  on 2026-12-16, **not tried yet**: `librehu_rotation` ([`tools/rotation`](../tools/rotation), same source as the ROM
+  branches, built for ARM32) sets `persist.twrp.rotation` at boot (MetaZone dword `0x10033` of the unit, as the stock
+  `rotationd`, else the framebuffer shape: portrait = 90, else 0); TWRP 9.0 turns the picture and scales the theme.
+  TWRP 9.0 does not turn the touch: `/sbin/touchrot` ([`tools/touchrot`](../tools/touchrot/touchrot.c)) grabs
+  `mtk-tpd` and sends the turned points on a uinput device `jac-touch-rot` (factory calibration
+  `pointercal-<long>x<short>.xml` when `librehu_touchcal` wrote it, else raw 1024 × 600 coordinates with X inverted,
+  as on the UJC201); it exits at once on a 1024 × 600 panel. Log: `/tmp/touchrot.log`. The LibreHU kernel needs the
+  `nt35532_fhd_dsi_vdo_truly` MIPI driver (kernel `3da995cfb` and later).
+- **Not taken**, UJC201-specific: touch key zone on the panel, inverted backlight, ADC
+  voltages ("Power info"), hdpi theme, BCB on `para`, raw images of another size (boot 10 / 32 MiB), LibreHU
   zips inside the image (RECOVERY is 16 MiB).
 
 ## Added on 2026-12-12 (taken from the UJC201 TWRP, adapted to the JCAC10003)
