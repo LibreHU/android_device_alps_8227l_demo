@@ -20,7 +20,7 @@
 - partition_index: SYS0
   partition_name: preloader
   file_name: preloader.bin
-  is_download: true
+  is_download: false
   is_upgradable: false
   type: SV5_BL_BIN
   linear_start_addr: 0x0
@@ -35,8 +35,8 @@
 
 - partition_index: SYS1
   partition_name: pgpt
-  file_name: MBR
-  is_download: true
+  file_name: NONE
+  is_download: false
   is_upgradable: false
   type: NORMAL_ROM
   linear_start_addr: 0x0
@@ -46,7 +46,7 @@
   storage: HW_STORAGE_EMMC
   boundary_check: true
   is_reserved: false
-  operation_type: UPDATE
+  operation_type: INVISIBLE
   reserve: 0x0
 
 - partition_index: SYS2
