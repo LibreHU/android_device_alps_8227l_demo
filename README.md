@@ -5,6 +5,11 @@
 Arbres pour l'autoradio Jancar **JCAC10003** (Autochips **AC8227L**, famille MT8127 : 4 × Cortex-A7, Mali-450,
 écran LVDS 1024×600, Android 8.1 stock, noyau 3.18). Projet [LibreHU](https://github.com/LibreHU).
 
+Deux cartes connues sous ce nom : **JAC_829C1** (écran LVDS 1024 × 600, firmware V1.1.21R7 : la carte de référence)
+et **JAC_8229C2** (écran MIPI DSI 720 × 1280 monté en paysage, firmware V1.1.80R6). Sur la JAC_8229C2, seul le noyau
+LibreHU r78 ou plus récent est essayé, avec les fichiers de démarrage V1.1.80R6 de l'unité : démarre, écran OK
+(16/12/2026). Détail et précautions : [scatter/README.md](scatter/README.md).
+
 | Branche | Contenu |
 |---|---|
 | `main` | ce fichier et les outils SP Flash Tool ([`scatter/`](scatter/README.md)) |

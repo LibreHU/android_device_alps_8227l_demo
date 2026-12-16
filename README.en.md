@@ -5,6 +5,11 @@
 Trees for the Jancar **JCAC10003** head unit (Autochips **AC8227L**, MT8127 family: 4 × Cortex-A7, Mali-450,
 1024×600 LVDS panel, stock Android 8.1, kernel 3.18). Part of [LibreHU](https://github.com/LibreHU).
 
+Two boards are known under this name: **JAC_829C1** (1024 × 600 LVDS panel, firmware V1.1.21R7: the reference board)
+and **JAC_8229C2** (720 × 1280 MIPI DSI panel mounted landscape, firmware V1.1.80R6). On the JAC_8229C2 only the
+LibreHU kernel r78 or later is tried, with the unit's own V1.1.80R6 boot files: it boots, screen OK (2026-12-16).
+Details and precautions: [scatter/README.en.md](scatter/README.en.md).
+
 | Branch | Content |
 |---|---|
 | `main` | this file and the SP Flash Tool files ([`scatter/`](scatter/README.en.md)) |
