@@ -6,6 +6,10 @@ Arbre LineageOS 15.1 (Android 8.1, comme le stock) pour l'autoradio Jancar **JCA
 Autochips **AC8227L** de la famille MediaTek MT8127, 4 × Cortex-A7, Mali-450, écran LVDS 1024 × 600). Nom stock :
 `8227L_demo`. Projet [LibreHU](https://github.com/LibreHU). **Non testé sur une unité.**
 
+Autre carte : **JAC_8229C2** (écran MIPI DSI 720 × 1280 monté en paysage, firmware V1.1.80R6) : seul le noyau LibreHU
+r78 ou plus récent y est essayé (démarre, écran OK, 16/12/2026, avec le ramdisk stock de l'unité) ; cette ROM n'y est
+pas essayée.
+
 | Élément | Choix |
 |---|---|
 | Construit | `boot.img` (noyau LibreHU + ramdisk LineageOS + menu de démarrage), `system.img`, zip TWRP signé (TWRP comprise) |
