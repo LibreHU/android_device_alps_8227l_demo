@@ -4,6 +4,10 @@ TWRP recovery tree for the Jancar **JCAC10003** head unit (JAC_829C1 board, Auto
 MediaTek MT8127 family, 4 × Cortex-A7, Mali-450 GPU, 1024 × 600 LVDS panel). Stock name: `8227L_demo`.
 [Français](README.md)
 
+Other board: **JAC_8229C2** (720 × 1280 MIPI DSI panel mounted landscape, firmware V1.1.80R6). Since build 16
+(`1db2a89`), TWRP rotates the display (`librehu_rotation`) and the touch input (`touchrot`) on a portrait panel
+mounted landscape: **not tried yet** on that board ([docs/RECOVERY.en.md](docs/RECOVERY.en.md)).
+
 | Item | Value |
 |---|---|
 | Manifest | `minimal-manifest-twrp/platform_manifest_twrp_omni`, branch `twrp-9.0` |

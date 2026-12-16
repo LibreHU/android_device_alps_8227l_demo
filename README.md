@@ -4,6 +4,10 @@ Arbre de recovery TWRP pour l'autoradio Jancar **JCAC10003** (carte JAC_829C1, S
 famille MediaTek MT8127, 4 × Cortex-A7, GPU Mali-450, écran LVDS 1024 × 600). Nom stock : `8227L_demo`.
 [English](README.en.md)
 
+Autre carte : **JAC_8229C2** (écran MIPI DSI 720 × 1280 monté en paysage, firmware V1.1.80R6). Depuis la build 16
+(`1db2a89`), TWRP tourne l'affichage (`librehu_rotation`) et le tactile (`touchrot`) sur un écran portrait monté en
+paysage : **pas encore essayé** sur cette carte ([docs/RECOVERY.md](docs/RECOVERY.md)).
+
 | Élément | Valeur |
 |---|---|
 | Manifeste | `minimal-manifest-twrp/platform_manifest_twrp_omni`, branche `twrp-9.0` |
