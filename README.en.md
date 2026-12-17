@@ -83,12 +83,23 @@ The CI (`lineage-build.yml`, `publish` option ticked) publishes the release `lin
 | `system.img.zst` | raw image (SP Flash Tool, or TWRP Install › Image) |
 | `build.prop`, `SHA256SUMS` | build properties, sha256 sums |
 
+**TWRP b16 compatibility.** If an older ZIP reports `system ( bytes) larger than the partition`,
+the image size is missing. Do not format Data or repartition in response to that message.
+The fix from 15.1 (`2873afd`) extracts files by exact name, checks sizes and selects a `dd`
+that supports `conv=notrunc`. Previously signed ZIPs remain unchanged.
+Run `python3 tools/flashable/test_install.py` to test with synthetic files, including ViPER
+driver installation and the `LibreHU/no-viper` opt-out.
+
+The boot menu has native layouts for 1024 × 600, 1280 × 720 and 1280 × 800. It uses
+[`build.sh --single`](https://github.com/LibreHU/android_kernel_autochips_AC8227L/tree/4aa66db66/tools/ac8227l/bootmenu)
+for the LineageOS ramdisk. Boot still needs verification on each board.
+
 The zip ([`tools/make_flashable_zip.py`](tools/make_flashable_zip.py), installer
 [`tools/flashable/update-binary.sh`](tools/flashable/update-binary.sh)):
 1. refuses another unit: it needs the LibreHU 8227L TWRP (`ro.librehu.twrp` = `8227L-…`) or
    `ro.product.device` = `8227L_demo`;
 2. backs up `BOOTIMG` and `RECOVERY` to `LibreHU/backup` (internal storage) before writing them;
-3. writes `system` in 1 GiB chunks and checks the sha256 of each chunk;
+3. writes `system` in 1 GiB chunks and checks the SHA-256 of the entire image read back from the partition;
 4. writes `boot-bootmenu.img` to `BOOTIMG` (LibreHU kernel and boot menu, always);
 5. writes its 8227L TWRP to `RECOVERY` **only if it is newer** than the installed one (build number `8227L-b<N>`),
    then reads it back. File `LibreHU/keep-recovery` on internal storage: TWRP never touched;
