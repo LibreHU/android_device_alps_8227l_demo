@@ -34,6 +34,15 @@ cleanup() {
 	rm -rf $TMPD
 }
 
+# TWRP b16 ships a standalone dd with conv disabled and a working Toybox applet.
+# Probe without touching the target. Never drop notrunc on chunked writes.
+DD=dd
+if toybox dd if=/dev/null of=/dev/null count=0 conv=notrunc 2>/dev/null; then
+	DD="toybox dd"
+elif ! dd if=/dev/null of=/dev/null count=0 conv=notrunc 2>/dev/null; then
+	abort "dd with conv=notrunc required"
+fi
+
 # Mise a jour par l'appli Mises a jour de LineageOS (RecoverySystem.installPackage) : le zip est dans /data, TWRP passe
 # « @/cache/recovery/block.map », ecrit par uncrypt : 1re ligne le peripherique bloc de /data, 2e la taille du zip et
 # celle d'un bloc, 3e le nombre de plages, puis une plage « debut fin » par ligne, en blocs, fin exclue
@@ -52,7 +61,7 @@ blockmap_zip() {
 		while [ $I -lt "$NRANGES" ]; do
 			read -r START END || return 1
 			[ "$END" -gt "$START" ] || return 1
-			dd if="$DEV" of="$2" bs="$BSIZE" skip="$START" seek="$POS" count=$((END - START)) conv=notrunc 2>/dev/null || return 1
+			$DD if="$DEV" of="$2" bs="$BSIZE" skip="$START" seek="$POS" count=$((END - START)) conv=notrunc 2>/dev/null || return 1
 			POS=$((POS + END - START))
 			I=$((I + 1))
 		done
@@ -112,9 +121,38 @@ if [ "$OTA" = 1 ]; then
 	ui_print "update channel: LineageOS $CUR -> $ZVER: OK"
 fi
 
-rm -rf $TMPD; mkdir -p $TMPD
-unzip -o -q "$ZIPFILE" 'info/*' 'boot*.img' -d $TMPD || abort "cannot extract the zip"
-unzip -o -q "$ZIPFILE" 'recovery/*' -d $TMPD 2>/dev/null
+# TWRP b16 unzip accepts literal names only. A glob may return success with no files.
+rm -rf "$TMPD" || abort "cannot clear temporary directory"
+mkdir -p "$TMPD/info" "$TMPD/recovery" || abort "cannot create temporary directory"
+extract() {
+	unzip -o -q -d "$TMPD" "$ZIPFILE" "$@" || return 1
+	for entry in "$@"; do
+		[ -s "$TMPD/$entry" ] || return 1
+	done
+}
+extract info/system.size info/system.chunk_mib info/system.chunks info/system.sha256 info/SHA256SUMS boot-bootmenu.img \
+	|| abort "missing or unreadable system metadata or boot image"
+if grep -q '  recovery/twrp.img$' "$TMPD/info/SHA256SUMS"; then
+	extract recovery/twrp.img info/twrp_version info/twrp_build || abort "missing TWRP files"
+fi
+
+# Check before writing anything. TWRP's awk fails on 'exit !(...)'.
+SYS=$(part ANDROID)
+SIZE=$(cat "$TMPD/info/system.size")
+CHUNK_MIB=$(cat "$TMPD/info/system.chunk_mib")
+PSZ=$(psize "$SYS")
+positive_decimal() {
+	case "$1" in ''|0*|*[!0-9]*) return 1;; esac
+}
+positive_decimal "$SIZE" || abort "invalid info/system.size"
+positive_decimal "$CHUNK_MIB" || abort "invalid info/system.chunk_mib"
+positive_decimal "$PSZ" || abort "cannot determine ANDROID partition size"
+if awk -v s="$SIZE" -v p="$PSZ" 'BEGIN { if (s + 0 > p + 0) exit 1; exit 0 }'; then
+	ui_print "system: $SIZE bytes, partition: $PSZ bytes"
+else
+	[ "$?" = 1 ] || abort "cannot compare system and partition sizes"
+	abort "system ($SIZE bytes) larger than the partition ($PSZ)"
+fi
 
 # --- protection d'ecriture logicielle de l'eMMC (pilote msdc stock, docs/RECOVERY.md piege 17) : 0 sous TWRP, mais
 # on la coupe si un autre recovery l'a mise
@@ -130,18 +168,11 @@ fi
 [ -n "$BK" ] || ui_print "No internal storage: no backup of boot or recovery (a TWRP backup is advised)"
 
 # --- system : morceaux bruts ecrits a leur place, puis empreinte de toute l'image relue sur la partition
-SYS=$(part ANDROID)
-SIZE=$(cat $TMPD/info/system.size)
-CHUNK_MIB=$(cat $TMPD/info/system.chunk_mib)
-PSZ=$(psize $SYS)
-# awk : tailles au-dela de 2 Gio (arithmetique 32 bits du shell de TWRP)
-[ -n "$PSZ" ] && awk -v s="$SIZE" -v p="$PSZ" 'BEGIN { exit !(s + 0 > 0 && s + 0 <= p + 0) }' \
-	|| abort "system ($SIZE bytes) larger than the partition ($PSZ)"
 [ -z "$L8_TEST" ] && { umount /system_root 2>/dev/null; umount /system 2>/dev/null; blockdev --setrw $SYS 2>/dev/null; }
 N=0
 for c in $(cat $TMPD/info/system.chunks); do
 	ui_print "system: chunk $((N + 1)) / $(wc -w < $TMPD/info/system.chunks)"
-	unzip -p "$ZIPFILE" $c | dd of=$SYS bs=1048576 seek=$((N * CHUNK_MIB)) conv=notrunc 2>/dev/null || abort "cannot write system ($c)"
+	unzip -p "$ZIPFILE" $c | $DD of=$SYS bs=1048576 seek=$((N * CHUNK_MIB)) conv=notrunc 2>/dev/null || abort "cannot write system ($c)"
 	N=$((N + 1))
 done
 sync
@@ -162,7 +193,7 @@ write_img() { # <image> <partition> <nom>
 		dd if=$2 of=$B bs=1048576 2>/dev/null && ui_print "$(basename $2) backed up: $B"
 	fi
 	[ -z "$L8_TEST" ] && blockdev --setrw $2 2>/dev/null
-	dd if=$1 of=$2 bs=1048576 conv=notrunc 2>/dev/null || abort "cannot write $(basename $2)"
+	$DD if=$1 of=$2 bs=1048576 conv=notrunc 2>/dev/null || abort "cannot write $(basename $2)"
 	sync
 	[ "$(head -c $ISZ $2 | sha256sum | cut -d' ' -f1)" = "$E" ] || abort "$(basename $2) read back different: restore ${B:-the TWRP backup}"
 }
@@ -298,7 +329,7 @@ vendor_cleanup() {
 		[ "$(sha256sum "$CB/$P/$REL" 2>/dev/null | cut -d' ' -f1)" = "$SUM" ] || { BAD=$((BAD + 1)); ui_print "cleanup: backup of $P/$REL differs"; }
 	done < $CB/files.txt
 	[ $BAD = 0 ] || { ui_print "cleanup: $BAD file(s) not backed up correctly, nothing removed"; return 1; }
-	unzip -o -q "$ZIPFILE" 'vendor-cleanup/*' -d $TMPD && cp $TMPD/vendor-cleanup/README.md $TMPD/vendor-cleanup/restore.sh $CB/ \
+	extract vendor-cleanup/README.md vendor-cleanup/restore.sh && cp $TMPD/vendor-cleanup/README.md $TMPD/vendor-cleanup/restore.sh $CB/ \
 		|| ui_print "cleanup: README.md / restore.sh not found in the zip (see files.txt)"
 	cp $LIST $CB/removed.txt
 	N=0
@@ -312,7 +343,10 @@ vendor_cleanup() {
 }
 
 VIPER=0
-unzip -o -q "$ZIPFILE" 'viper/*' -d $TMPD 2>/dev/null && [ -f $TMPD/viper/version ] && VIPER=1
+if [ -n "$(unzip -p "$ZIPFILE" viper/version 2>/dev/null)" ]; then
+	extract viper/version viper/SHA256SUMS viper/libv4a_re_armeabi-v7a.so viper/LICENSE viper/SOURCE \
+		&& VIPER=1 || ui_print "ViPER: incomplete files, driver skipped"
+fi
 if ! vendor_mount; then
 	ui_print "vendor: cannot mount read-write: ViPER driver and cleanup skipped"
 else
