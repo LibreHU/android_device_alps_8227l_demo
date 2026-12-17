@@ -8,20 +8,20 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: "Run ID of a successful AC8227L LineageOS build (images kept for 14 days)"
+        description: "Run ID of an active or successful AC8227L LineageOS build (images kept for 14 days)"
         required: true
         type: string
 
-concurrency: publish-8227l-${{ inputs.run_id }}
-
 jobs:
-  publish:
+  identify:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 5
     permissions:
       actions: read
-      contents: write
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+      sha: ${{ steps.build.outputs.sha }}
     steps:
       - name: Identify the build and check its source
         id: build
@@ -35,20 +35,47 @@ jobs:
           run=$(gh api "$repo/actions/runs/$RUN")
           jq -e --arg repo "$GITHUB_REPOSITORY" '
             .head_repository.full_name == $repo and .event == "workflow_dispatch" and
-            .path == ".github/workflows/lineage-build.yml" and .conclusion == "success"
+            .path == ".github/workflows/lineage-build.yml" and
+            (.status == "in_progress" or .conclusion == "success")
           ' <<<"$run"
           branch=$(jq -r .head_branch <<<"$run")
           case "$branch" in lineage-15.1|lineage-16.0|lineage-17.1) ;; *) exit 1 ;; esac
           sha=$(jq -r .head_sha <<<"$run")
-          test "$sha" = "$(gh api "$repo/branches/$branch" --jq .commit.sha)" || {
+          echo "version=${branch#lineage-}" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: identify
+    # Match the build's concurrency group. Wait for it without occupying a runner.
+    concurrency:
+      group: lineage-${{ needs.identify.outputs.version }}-8227l
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: write
+    env:
+      V: ${{ needs.identify.outputs.version }}
+      SHA: ${{ needs.identify.outputs.sha }}
+    steps:
+      - name: Require a successful build at the branch tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          branch=lineage-$V
+          gh api "$repo/actions/runs/$RUN" | jq -e --arg sha "$SHA" '
+            .head_sha == $sha and .conclusion == "success"'
+          test "$SHA" = "$(gh api "$repo/branches/$branch" --jq .commit.sha)" || {
             echo "::error::Build is no longer at the tip of $branch"
             exit 1
           }
-          echo "version=${branch#lineage-}" >> "$GITHUB_OUTPUT"
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v5
         with:
-          ref: ${{ steps.build.outputs.sha }}
+          ref: ${{ env.SHA }}
           sparse-checkout: |
             tools/ci
             tools/flashable
@@ -56,14 +83,11 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           run-id: ${{ inputs.run_id }}
-          name: lineage-${{ steps.build.outputs.version }}-8227l-images
+          name: lineage-${{ env.V }}-8227l-images
           path: flash
           github-token: ${{ github.token }}
       - name: Verify the signed build, installer and checksums
         working-directory: flash
-        env:
-          V: ${{ steps.build.outputs.version }}
-          SHA: ${{ steps.build.outputs.sha }}
         run: |
           set -euo pipefail
           test "$(cat keys.txt)" = release
@@ -76,6 +100,14 @@ jobs:
       - name: GitHub prerelease and LineageOS updater feed
         env:
           GH_TOKEN: ${{ github.token }}
-          V: ${{ steps.build.outputs.version }}
-          SHA: ${{ steps.build.outputs.sha }}
         run: tools/ci/publish_release.sh "$V" "$PWD/flash" "$SHA"
+
+      - name: Check the published ZIP and the public updater URL
+        working-directory: flash
+        run: |
+          set -euo pipefail
+          feed="https://github.com/$GITHUB_REPOSITORY/releases/download/lineage-$V-8227l-ota/updater.json"
+          curl -fsSL --retry 5 "$feed" | cmp - updater.json
+          url=$(jq -er '.response[0].url' updater.json)
+          curl -fsSL --retry 3 "$url" | sha256sum | grep -F "$(jq -er '.response[0].id' updater.json)"
+          echo "[LineageOS $V (${SHA::7})]($url) · [OTA]($feed)" >> "$GITHUB_STEP_SUMMARY"
