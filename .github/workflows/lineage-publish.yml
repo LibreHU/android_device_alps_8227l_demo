@@ -1,0 +1,81 @@
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: LineageOS AC8227L - publish an existing build
+run-name: Publish AC8227L build ${{ inputs.run_id }}
+
+# Use the same release script as the build. No rebuild or access to signing keys.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run ID of a successful AC8227L LineageOS build (images kept for 14 days)"
+        required: true
+        type: string
+
+concurrency: publish-8227l-${{ inputs.run_id }}
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Identify the build and check its source
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          repo="repos/$GITHUB_REPOSITORY"
+          run=$(gh api "$repo/actions/runs/$RUN")
+          jq -e --arg repo "$GITHUB_REPOSITORY" '
+            .head_repository.full_name == $repo and .event == "workflow_dispatch" and
+            .path == ".github/workflows/lineage-build.yml" and .conclusion == "success"
+          ' <<<"$run"
+          branch=$(jq -r .head_branch <<<"$run")
+          case "$branch" in lineage-15.1|lineage-16.0|lineage-17.1) ;; *) exit 1 ;; esac
+          sha=$(jq -r .head_sha <<<"$run")
+          test "$sha" = "$(gh api "$repo/branches/$branch" --jq .commit.sha)" || {
+            echo "::error::Build is no longer at the tip of $branch"
+            exit 1
+          }
+          echo "version=${branch#lineage-}" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ steps.build.outputs.sha }}
+          sparse-checkout: |
+            tools/ci
+            tools/flashable
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ inputs.run_id }}
+          name: lineage-${{ steps.build.outputs.version }}-8227l-images
+          path: flash
+          github-token: ${{ github.token }}
+      - name: Verify the signed build, installer and checksums
+        working-directory: flash
+        env:
+          V: ${{ steps.build.outputs.version }}
+          SHA: ${{ steps.build.outputs.sha }}
+        run: |
+          set -euo pipefail
+          test "$(cat keys.txt)" = release
+          sha256sum -c SHA256SUMS
+          zip=(LibreHU-LineageOS-"$V"-8227l_demo-*-"${SHA::7}".zip)
+          test "${#zip[@]}" -eq 1
+          unzip -p "$zip" META-INF/com/google/android/update-binary | cmp - ../tools/flashable/update-binary.sh
+          unzip -p "$zip" info/build | grep -F "tree ${SHA::7}, kernel"
+          cat twrp.txt
+      - name: GitHub prerelease and LineageOS updater feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.build.outputs.version }}
+          SHA: ${{ steps.build.outputs.sha }}
+        run: tools/ci/publish_release.sh "$V" "$PWD/flash" "$SHA"
