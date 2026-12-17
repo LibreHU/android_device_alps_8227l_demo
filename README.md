@@ -72,12 +72,30 @@ La CI (`lineage-build.yml`, option `publish` cochée) publie la release `lineage
 | `system.img.zst` | image brute (SP Flash Tool, ou TWRP Installer › Image) |
 | `build.prop`, `SHA256SUMS` | propriétés du build, sommes sha256 |
 
+**Incident du 17/12/2026, ZIP `a47c3fd` sous TWRP b16.** Le message
+`system ( bytes) larger than the partition (1610612736)` signale une taille manquante.
+L’image et la partition font chacune 1 610 612 736 octets. L’échec intervient avant l’écriture
+du système. Un formatage de Data effectué avant le sideload reste effectif. Conserver la sauvegarde.
+Aucun repartitionnement ne corrige cette erreur.
+
+L’installateur corrigé extrait les fichiers par nom exact (les jokers peuvent échouer silencieusement),
+valide les métadonnées et compare les tailles avec une expression acceptée par le `awk` de TWRP.
+Il vérifie la prise en charge de `conv=notrunc` avant toute écriture et utilise `toybox dd` sur b16.
+Test local sur fichiers factices avec `python3 tools/flashable/test_install.py`.
+Le ZIP déjà signé ne change pas lorsque le script du dépôt est corrigé.
+
+Le menu de démarrage utilise les rendus natifs 1024 × 600, 1280 × 720 et 1280 × 800.
+Le binaire `tools/bootmenu/bootmenu` vient du [noyau AC8227L à la révision 4aa66db66](https://github.com/LibreHU/android_kernel_autochips_AC8227L/tree/4aa66db66/tools/ac8227l/bootmenu).
+Depuis ce répertoire du noyau, utiliser `sh build.sh --single /chemin/absolu/vers/bootmenu`.
+Le ramdisk LineageOS possède son propre `init`. La compatibilité de l’affichage du menu ne valide
+pas la ROM sur les cartes MIPI.
+
 Le zip ([`tools/make_flashable_zip.py`](tools/make_flashable_zip.py), installeur
 [`tools/flashable/update-binary.sh`](tools/flashable/update-binary.sh)) :
 1. refuse une autre unité : il faut la TWRP 8227L de LibreHU (`ro.librehu.twrp` = `8227L-…`) ou
    `ro.product.device` = `8227L_demo` ;
 2. sauvegarde `BOOTIMG` et `RECOVERY` dans `LibreHU/backup` (mémoire interne) avant d'y écrire ;
-3. écrit `system` par morceaux de 1 Gio et vérifie le sha256 de chaque morceau ;
+3. écrit `system` par morceaux de 1 Gio et vérifie le SHA-256 de l’image entière relue ;
 4. écrit `boot-bootmenu.img` sur `BOOTIMG` (noyau LibreHU et menu de démarrage, toujours) ;
 5. écrit sa TWRP 8227L sur `RECOVERY` **seulement si elle est plus récente** que celle installée (numéro de build
    `8227L-b<N>`), puis la relit. Fichier `LibreHU/keep-recovery` sur la mémoire interne : TWRP jamais touchée ;
