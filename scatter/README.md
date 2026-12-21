@@ -11,7 +11,8 @@
 > **JCAC10003 carte JAC_829C1** (firmware V1.1.21R7, écran 1024 × 600). Sur la carte **JAC_8229C2** (écran MIPI
 > 720 × 1280, firmware V1.1.80R6), seul le noyau LibreHU r78 ou plus récent est essayé, avec le menu de démarrage, dans
 > une image boot faite avec les fichiers de démarrage V1.1.80R6 **de l'unité** : démarre, écran OK (16/12/2026).
-> L'image boot toute faite des releases du noyau porte le ramdisk V1.1.21R7 : pas pour une unité V1.1.80R6. TWRP 8227L
+> Depuis r80 (17/12/2026), l'image boot des releases du noyau choisit seule les fichiers V1.1.21R7 ou V1.1.80R6 :
+> pas encore essayée sur une carte. TWRP 8227L
 > n'y est pas encore essayée. Une JAC_8229C2 a redémarré en boucle le 16/12/2026 après le flash d'anciennes images
 > (noyau avec menu et TWRP), et n'est revenue qu'avec sa sauvegarde complète. Autres cartes : rien d'essayé.
 > **Faites toujours la sauvegarde ci-dessous avant d'écrire quoi que ce soit.**

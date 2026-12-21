@@ -10,8 +10,8 @@
 > **Tested units**: this scatter, the LibreHU 8227L kernel, its boot menu and TWRP 8227L are tried on the
 > **JCAC10003 with board JAC_829C1** (firmware V1.1.21R7, 1024 × 600 screen). On the **JAC_8229C2** board (MIPI
 > 720 × 1280 screen, firmware V1.1.80R6) only the LibreHU kernel r78 or later is tried, with the boot menu, in a boot
-> image made with **the unit's own** V1.1.80R6 boot files: it boots, screen OK (2026-12-16). The ready-made boot image
-> of the kernel releases carries the V1.1.21R7 ramdisk: not for a V1.1.80R6 unit. TWRP 8227L is not tried there yet.
+> image made with **the unit's own** V1.1.80R6 boot files: it boots, screen OK (2026-12-16). Since r80 (2026-12-17), the
+> boot image of the kernel releases picks the V1.1.21R7 or V1.1.80R6 files by itself: not tried on a board yet. TWRP 8227L is not tried there yet.
 > A JAC_8229C2 boot-looped on 2026-12-16 after older images (kernel with boot menu and TWRP) were flashed, and only
 > came back with its full backup. Other boards: nothing tried. **Always make the backup below before writing
 > anything.**
