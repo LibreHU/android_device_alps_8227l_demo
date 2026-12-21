@@ -1,4 +1,4 @@
-# lkpatch — LK patché pour la JCAC10003 (AC8227L)
+# lkpatch — LK patché pour les AC8227L Jancar (JCAC10003, JCAC10S08)
 
 *English: [README.en.md](README.en.md)*
 
@@ -7,9 +7,9 @@ dans le navigateur, sans rien installer : [librehu.github.io/lk-patch.html](http
 (le fichier reste sur votre ordinateur ; mêmes options, mêmes refus, même fichier à l'octet près, et ses « Détails »
 affichent les lignes de `lkpatch.py`).
 
-> **Expérimental.** Le LK produit n'a pas encore démarré sur une unité. Vérifié sur deux LK stock (V1.1.21R7 et
-> V1.1.80R6) : mêmes endroits que le LK patché à la main qui marche sur une JCAC10003 (JAC_829C1), et nouveau code
-> exécuté dans un émulateur (unicorn) avec les vraies fonctions du LK. Le preloader n'est jamais touché : SP Flash
+> **Expérimental.** Le LK produit n'a pas encore démarré sur une unité. Vérifié sur trois LK stock (V1.1.21R7 et
+> V1.1.80R6 de la JCAC10003, LK de 2020 de la JCAC10S08) : mêmes endroits que le LK patché à la main qui marche sur
+> une JCAC10003 (JAC_829C1), et nouveau code exécuté dans un émulateur (unicorn) avec les vraies fonctions du LK. Le preloader n'est jamais touché : SP Flash
 > Tool remet toujours le LK d'origine.
 
 ## Ce que ça change
@@ -18,7 +18,7 @@ affichent les lignes de `lkpatch.py`).
 |---|---|
 | `reboot recovery` pose un drapeau RTC que le LK n'efface jamais : recovery à chaque démarrage, même après un reflash | le drapeau sert une fois |
 | commande `boot-recovery` restée dans `MISC` : même boucle | la commande sert une fois (les arguments du recovery restent) |
-| compteur MetaZone `0x101A2` : recovery forcé après 5 démarrages non confirmés par l'Android de Jancar | compteur coupé |
+| compteur MetaZone `0x101A2` : recovery forcé après 5 démarrages non confirmés par l'Android de Jancar | compteur coupé (les LK plus anciens, comme celui de la JCAC10S08, n'en ont pas) |
 | `reboot bootloader` (drapeau RTC fastboot) ignoré | ouvre fastboot, une fois ; `bootonce-bootloader` dans `MISC` aussi |
 | `fastboot flashing unlock` / `lock` : touche Volume (absente) puis effacement de `userdata` | sans touche, données gardées |
 | déverrouillé : écran « Orange State » de 5 s | sauté (`--keep-orange` le garde) |
@@ -59,3 +59,4 @@ aucune dépendance.
 |---|---|---|
 | `24db8e07b8963986…` | V1.1.21R7 | 10 modifications trouvées ; mêmes endroits que le LK patché à la main essayé |
 | `6cdeba6360693cfa…` (`lk.img`), `aa19c9e66a743605…` (partition) | V1.1.80R6 | 10 modifications trouvées |
+| `e1b4300bf101b1e6…` (partition) | JCAC10S08 « CMLPLAY 9010A », LK de 2020 | 9 modifications trouvées : pas de compteur MetaZone dans ce LK ; code ajouté exécuté dans l'émulateur avec ses fonctions |

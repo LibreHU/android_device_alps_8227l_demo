@@ -2,12 +2,13 @@
 #
 # Copyright (C) 2026 LibreHU
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""LibreHU LK patcher for Autochips AC8227L head units (Jancar JCAC10003 and similar).
+"""LibreHU LK patcher for Autochips AC8227L head units (Jancar JCAC10003, JCAC10S08 and similar).
 
 Patches the stock MediaTek LK bootloader so that:
   - "adb reboot bootloader" opens fastboot (one-shot),
   - "adb reboot recovery" and the "boot-recovery" command in MISC are one-shot (no recovery loop),
-  - the MetaZone boot counter no longer forces recovery after 5 boots,
+  - the MetaZone boot counter no longer forces recovery after 5 boots (older LKs, such as the
+    JCAC10S08 one of 2020, have no counter: nothing to turn off there),
   - "fastboot flashing unlock" / "fastboot flashing lock" work without the volume keys and
     without erasing userdata,
   - the 5 s "Orange State" screen is skipped (--keep-orange keeps it).
@@ -318,11 +319,20 @@ def boot_mode_select(lk):
     if len(refs) != 1:
         raise PatchError(f'boot mode selection: expected 1 reference, found {len(refs)}')
     add = refs[0][1]
-    p = lk.find_one('?? ?? ?? ?? ?? ?? ?? ?? ?? b1 ?? 4b 02 22 7b 44 1b 68 1a 60 08 bd 08 bd '
-                    '?? ?? ?? ?? 00 28 ?? d1 bd e8 08 40 ?? ?? ?? ??', 'boot mode selection tail',
-                    add, add + 0x60)
-    rtc, counter, tail = p + 4, p + 0x18, p + 0x24
-    if not (lk.is_bl(p) and lk.is_bl(rtc) and lk.is_bl(counter) and lk.is_bw(tail)):
+    head = '?? ?? ?? ?? ?? ?? ?? ?? ?? b1 ?? 4b 02 22 7b 44 1b 68 1a 60 08 bd 08 bd '
+    # V1.1.21R7 / V1.1.80R6: the MetaZone boot counter (INTO_RECOVERY_COUNT) can still send to recovery.
+    # Older LKs (JCAC10S08 "CMLPLAY 9010A", 2020) have no counter: the RTC check is followed by the tail.
+    with_counter = lk.find_all(head + '?? ?? ?? ?? 00 28 ?? d1 bd e8 08 40 ?? ?? ?? ??', add, add + 0x60)
+    without = lk.find_all(head + 'bd e8 08 40 ?? ?? ?? ??', add, add + 0x60)
+    if len(with_counter) + len(without) != 1:
+        raise PatchError(f'boot mode selection tail: expected 1 match, found {len(with_counter) + len(without)}')
+    if with_counter:
+        p = with_counter[0]
+        rtc, counter, tail = p + 4, p + 0x18, p + 0x24
+    else:
+        p = without[0]
+        rtc, counter, tail = p + 4, None, p + 0x1C
+    if not (lk.is_bl(p) and lk.is_bl(rtc) and (counter is None or lk.is_bl(counter)) and lk.is_bw(tail)):
         raise PatchError('boot mode selection: unexpected instructions')
     got = lk.pc_value(p + 10, p + 14)
     return {'rtc_call': rtc, 'reccheck': lk.bl_target(rtc), 'counter_call': counter,
@@ -456,7 +466,8 @@ def patch(lk, keep_orange=False):
             'MISC: "bootonce-bootloader" opens fastboot, command cleared once read')
     lk.edit(bms['rtc_call'], lk.enc_t32(bms['rtc_call'], cave + CAVE_RTC, True),
             '"reboot recovery" flag cleared once read')
-    lk.edit(bms['counter_call'], bytes.fromhex('0020 00bf'), 'MetaZone boot counter off')
+    if bms['counter_call'] is not None:
+        lk.edit(bms['counter_call'], bytes.fromhex('0020 00bf'), 'MetaZone boot counter off')
     lk.edit(bms['tail'], lk.enc_t32(bms['tail'], cave + CAVE_FAST, False),
             '"reboot bootloader" opens fastboot (once)')
     return info
