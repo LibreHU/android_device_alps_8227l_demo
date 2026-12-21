@@ -400,7 +400,7 @@ def cave_place(lk):
     o = raw.find(b'preloader\0')
     while o != -1:
         n = 0
-        while n < 128 and raw[o + n * 0x50] != 0:
+        while n < 128 and o + n * 0x50 < len(raw) and raw[o + n * 0x50] != 0:
             n += 1
         end = o + 128 * 0x50
         if 20 <= n < CAVE_ENTRY_INDEX - 8 and end <= len(raw) and not any(raw[o + n * 0x50:end]):
@@ -471,7 +471,11 @@ def read_input(path):
             return f.read(), 'LK image'
         if head[0x200:0x208] != b'EFI PART':
             raise PatchError('neither an LK image nor an eMMC backup starting at 0x0 (no GPT found)')
+        if len(head) < 0x258:
+            raise PatchError('backup file is shorter than its GPT header')
         ent_lba, n_ent, ent_size = struct.unpack_from('<QII', head, 0x248)
+        if n_ent * ent_size > 0x100000 or ent_size < 0x80:
+            raise PatchError('GPT partition table size is not plausible')
         f.seek(ent_lba * 512)
         table = f.read(n_ent * ent_size)
         for i in range(n_ent):
@@ -523,6 +527,9 @@ def main():
         return 1
     if kind != 'LK image':
         stock = os.path.join(os.path.dirname(os.path.abspath(out)), 'lk-stock.bin')
+        if os.path.abspath(out) == stock:
+            print('ERROR: output would overwrite the stock copy lk-stock.bin (the way back): choose another name')
+            return 1
         if not os.path.exists(stock):
             with open(stock, 'wb') as f:
                 f.write(data)

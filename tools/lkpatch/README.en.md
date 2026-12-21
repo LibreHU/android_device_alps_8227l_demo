@@ -3,7 +3,8 @@
 *Français : [README.md](README.md)*
 
 Makes a patched copy of **your unit's** LK (bootloader) from your backup. Same tool in the browser, nothing to
-install: [librehu.github.io/lk-patch.html](https://librehu.github.io/lk-patch.html) (the file stays on your computer).
+install: [librehu.github.io/lk-patch.html](https://librehu.github.io/lk-patch.html) (the file stays on your computer;
+same options, same refusals, the same file byte for byte, and its "Details" show the lines of `lkpatch.py`).
 
 > **Experimental.** The produced LK has not started on a unit yet. Checked on two stock LKs (V1.1.21R7 and
 > V1.1.80R6): same places as the hand-patched LK that works on a JCAC10003 (JAC_829C1), and the new code run in an
@@ -29,7 +30,9 @@ python3 lkpatch.py emmc_user.bin
 
 Input: the full eMMC backup (starts at `0x0`, with the GPT: `emmc_user.bin` of tutorial 5), or an LK image
 (`lk.bin`, `lk.img`). Output: `lk-librehu.bin`, and `lk-stock.bin` (copy of your stock LK) when the input is a
-backup. `--check`: checks without writing. Python 3, no dependency.
+backup. Options: `--keep-orange` keeps the "Orange State" screen, `--check` checks without writing, `-o name.bin`
+changes the name of the produced file (refused if it would replace the input or `lk-stock.bin`). Python 3, no
+dependency.
 
 Write: SP Flash Tool, **Download** tab, scatter from [`scatter/`](../../scatter/README.en.md), untick everything but
 **LK**, *Location* = `lk-librehu.bin`, Download, plug the switched-off unit. Way back: the same with `lk-stock.bin`.

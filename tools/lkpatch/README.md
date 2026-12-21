@@ -4,7 +4,8 @@
 
 Fabrique une copie patchée du LK (chargeur de démarrage) **de votre unité**, à partir de votre sauvegarde. Même outil
 dans le navigateur, sans rien installer : [librehu.github.io/lk-patch.html](https://librehu.github.io/lk-patch.html)
-(le fichier reste sur votre ordinateur).
+(le fichier reste sur votre ordinateur ; mêmes options, mêmes refus, même fichier à l'octet près, et ses « Détails »
+affichent les lignes de `lkpatch.py`).
 
 > **Expérimental.** Le LK produit n'a pas encore démarré sur une unité. Vérifié sur deux LK stock (V1.1.21R7 et
 > V1.1.80R6) : mêmes endroits que le LK patché à la main qui marche sur une JCAC10003 (JAC_829C1), et nouveau code
@@ -30,7 +31,9 @@ python3 lkpatch.py emmc_user.bin
 
 Entrée : la sauvegarde complète de l'eMMC (commence à `0x0`, avec la table GPT : `emmc_user.bin` du tuto 5), ou une
 image LK (`lk.bin`, `lk.img`). Sortie : `lk-librehu.bin`, et `lk-stock.bin` (copie de votre LK d'origine) quand
-l'entrée est une sauvegarde. `--check` : vérifie sans rien écrire. Python 3, aucune dépendance.
+l'entrée est une sauvegarde. Options : `--keep-orange` garde l'écran « Orange State », `--check` vérifie sans rien
+écrire, `-o nom.bin` change le nom du fichier produit (refusé s'il remplacerait l'entrée ou `lk-stock.bin`). Python 3,
+aucune dépendance.
 
 Écrire : SP Flash Tool, onglet **Download**, scatter de [`scatter/`](../../scatter/README.md), tout décocher sauf
 **LK**, *Location* = `lk-librehu.bin`, Download, brancher l'unité éteinte. Retour : la même chose avec `lk-stock.bin`.
