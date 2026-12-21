@@ -541,7 +541,16 @@ def main():
         if os.path.abspath(out) == stock:
             print('ERROR: output would overwrite the stock copy lk-stock.bin (the way back): choose another name')
             return 1
-        if not os.path.exists(stock):
+        if os.path.exists(stock):
+            # an lk-stock.bin left by another backup (another unit) must never pass for this one's way back
+            with open(stock, 'rb') as f:
+                same = f.read() == data
+            if not same:
+                print(f'ERROR: {stock} is already there and is not the stock LK of this backup (another unit or '
+                      f'another backup?). Nothing written. Move that file away, or write to another folder with -o.')
+                return 1
+            print(f'stock   {stock}  (already there, same as the stock LK of this backup: kept)')
+        else:
             with open(stock, 'wb') as f:
                 f.write(data)
             print(f'stock   {stock}  (copy of your stock LK, the way back)')

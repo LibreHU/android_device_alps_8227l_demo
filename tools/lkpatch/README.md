@@ -32,7 +32,7 @@ python3 lkpatch.py emmc_user.bin
 Entrée : la sauvegarde complète de l'eMMC (commence à `0x0`, avec la table GPT : `emmc_user.bin` du tuto 5), ou une
 image LK (`lk.bin`, `lk.img`). Sortie : `lk-librehu.bin`, et `lk-stock.bin` (copie de votre LK d'origine) quand
 l'entrée est une sauvegarde. Options : `--keep-orange` garde l'écran « Orange State », `--check` vérifie sans rien
-écrire, `-o nom.bin` change le nom du fichier produit (refusé s'il remplacerait l'entrée ou `lk-stock.bin`). Python 3,
+écrire, `-o nom.bin` change le nom du fichier produit (refusé s'il remplacerait l'entrée ou `lk-stock.bin`). Un `lk-stock.bin` déjà dans le dossier est gardé s'il est identique au LK de la sauvegarde ; sinon (autre unité, autre sauvegarde) rien n'est écrit. Python 3,
 aucune dépendance.
 
 Écrire : SP Flash Tool, onglet **Download**, scatter de [`scatter/`](../../scatter/README.md), tout décocher sauf
