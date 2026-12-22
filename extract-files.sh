@@ -36,4 +36,5 @@ if [ -z "$SRC" ]; then SRC=adb; fi
 
 setup_vendor "$DEVICE" "$VENDOR" "$LINEAGE_ROOT" false "$CLEAN_VENDOR"
 extract "$MY_DIR"/proprietary-files.txt "$SRC"
+extract "$MY_DIR"/proprietary-files-vndk27.txt "$SRC"
 "$MY_DIR"/setup-makefiles.sh

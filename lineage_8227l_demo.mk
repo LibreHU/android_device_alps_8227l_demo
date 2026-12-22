@@ -26,8 +26,7 @@ WITH_ADB_INSECURE := true
 
 # adb root allowed (Developer options > Root access: "ADB only" = 2): without it LineageOS refuses adb root
 # (system/core/adb/services.cpp, persist.sys.root_access & 2). A value chosen in the settings (in /data) wins.
-PRODUCT_PROPERTY_OVERRIDES += \
-    persist.sys.root_access=2
+# Set in system.prop (DEBUG block): PRODUCT_PROPERTY_OVERRIDES would go to /vendor/build.prop, never flashed here.
 
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base.mk)
 $(call inherit-product, vendor/lineage/config/common_full_tablet_wifionly.mk)

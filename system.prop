@@ -3,6 +3,8 @@ ro.sf.lcd_density=160
 # LibreHU platform tag (read by LibreHU-service)
 ro.librehu.platform=jancar-jcac10003
 ro.librehu.soc=ac8227l
+# MCU profile of LibreHU-service (/dev/ttyMT1)
+ro.librehu.mcu=jancar-jc-8227l
 # The stock vendor is an Android 8.1 VNDK-lite vendor. Pie writes ro.vndk.lite=true into /vendor/default.prop, which
 # is not rebuilt here: without it the linker does not pick /system/etc/ld.config.vndk_lite.txt (bionic linker.cpp,
 # get_ld_config_file_vndk_path). Set from the system side instead.
@@ -11,3 +13,11 @@ ro.vndk.lite=true
 # Android's brightness (tools/lineage-patches/frameworks_base/0001-librehu-backlight-inverted.patch)
 ro.librehu.backlight_inverted=true
 ro.librehu.backlight_min=255
+
+# --- DEBUG of the first builds, to remove once the ROM is stable (explained in device.mk and lineage_8227l_demo.mk) ---
+persist.sys.usb.config=adb
+persist.sys.root_access=2
+persist.logd.logpersistd=logcatd
+ro.logd.kernel=true
+ro.logd.size=4M
+persist.sys.disable_rescue=true

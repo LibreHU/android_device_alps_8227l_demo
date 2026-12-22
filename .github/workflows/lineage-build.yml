@@ -6,7 +6,7 @@ name: LineageOS 16.0 build (lineage_8227l_demo)
 # Kernel: LibreHU AC8227L kernel, branch main (tools/ci/fetch_kernel.py). Outputs: TWRP zip (tools/make_flashable_zip.py:
 # system, boot always with the LibreHU boot menu (tools/bootmenu/mkboot.py),
 # latest TWRP of this unit written only when newer), signed with the release-keys of LibreHU (secret
-# LIBREHU_ROM_KEYS_B64, keys/rom of the private vault, same keys as the UJC201 ROMs; test-keys without it); published:
+# LIBREHU_ROM_KEYS_B64, same keys as the UJC201 ROMs; test-keys without it); published:
 # release + updater feed lineage-16.0-8227l-ota of the LineageOS Updater app (tools/ci/publish_release.sh).
 # Disk: sources in /mnt, output and ccache in /.
 on:
@@ -194,6 +194,9 @@ jobs:
             echo "::error::plat_sepolicy.cil labels fuseblk: conflict with the Jancar vendor policy, the unit would not boot"
             exit 1
           fi
+          # Libraries that the stock vendor loads from /system (the unit would stay on the boot logo without them)
+          bash /mnt/lineage/device/alps/8227l_demo/tools/ci/check_vendor_libs.sh "$P/system"
+          grep -q 'vndk-sp-27' "$P/system/etc/ld.config.vndk_lite.txt" || { echo "::error::ld.config.vndk_lite.txt without vndk-27"; exit 1; }
           # Release-keys: framework-res.apk signed with the LibreHU platform key, otacerts.zip = releasekey only
           K=/mnt/lineage/vendor/lineage-priv/keys
           fp() { openssl x509 -noout -fingerprint -sha256 | cut -d= -f2; }

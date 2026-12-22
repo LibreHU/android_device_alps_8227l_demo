@@ -12,6 +12,9 @@ PRODUCT_SHIPPING_API_LEVEL := 27
 # System-side blobs the stock vendor links against (proprietary-files.txt)
 $(call inherit-product-if-exists, vendor/jancar/8227l_demo/8227l_demo-vendor.mk)
 
+# Android 8.1 libraries the stock vendor was linked with
+include $(LOCAL_PATH)/vndk/vndk-27.mk
+
 PRODUCT_CHARACTERISTICS := tablet
 PRODUCT_AAPT_CONFIG := normal mdpi
 PRODUCT_AAPT_PREF_CONFIG := mdpi
@@ -47,7 +50,8 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/ueventd.ac8227l.rc:root/ueventd.ac8227l.rc
 
-# Software Keymaster 3.0 (keymaster/): the stock vendor keymaster implementation needs libkeymaster_staging, an
+# Software Keymaster 3.0 (keymaster/), spare: the stock vendor keymaster (TEE) loads with the libraries of
+# vndk/vndk-27.mk and is used first, as on the stock system. Before them, it needed libkeymaster_staging, an
 # Android 8.1 library absent from Android 9, and keystore would wait for the HAL declared by the vendor manifest
 # forever. The stock vendor service falls back to this /system/lib/hw implementation.
 PRODUCT_PACKAGES += \
@@ -99,14 +103,13 @@ PRODUCT_PACKAGES += \
 # Head unit declared to LibreHU-service (core/platform/PlatformMatcher.kt): it takes the Jancar JCAC10003 profile
 # (MCU profile jancar-jc-8227l, /dev/ttyMT1) without the automatic detection, as the UJC201 ROM does with
 # jancar-ujc201. Read before the service's RRO strings and /vendor/etc/librehu/platform.json; a choice made by hand in
-# the service wins. Only believed while the profile's "all" conditions hold (ro.board.platform=ac8227l). Vault:
-# docs/service-declaration-plateforme.md.
-PRODUCT_PROPERTY_OVERRIDES += \
-    ro.librehu.platform=jancar-jcac10003 \
-    ro.librehu.mcu=jancar-jc-8227l
+# the service wins. Only believed while the profile's "all" conditions hold (ro.board.platform=ac8227l).
+# ro.librehu.platform and ro.librehu.mcu are in system.prop: with a separate vendor partition, this build system writes
+# PRODUCT_PROPERTY_OVERRIDES into /vendor/build.prop, which is never flashed on this unit.
 
 # --- DEBUG of the first builds (owner's request, 13/12/2026: adb and as many logs as possible; to remove once the ROM
-# is stable, with debug/, its line in sepolicy/private/file_contexts and the adb lines of the product makefile) ---
+# is stable, with debug/, its line in sepolicy/private/file_contexts, the DEBUG block of system.prop and the adb
+# lines of the product makefile). The properties are in system.prop (see above) ---
 # - persist.sys.usb.config=adb: adb on from boot (as the stock), so that a LineageOS that boots can be reached over USB
 #   even without its screen (userdebug init also adds adb once the /data properties are loaded);
 # - logpersist: logcatd writes every logcat buffer to /data/misc/logd/logcat* (1 MiB files, 256 at most, kernel
@@ -118,12 +121,6 @@ PRODUCT_PROPERTY_OVERRIDES += \
 #   does not reset settings nor ask TWRP to wipe /data, so the logs stay;
 # - librehu_bootlog (debug/): previous-boot kernel log (pstore console-ramoops / pmsg-ramoops, /proc/last_kmsg),
 #   dmesg, properties, logcat, tombstones of each boot in /data/misc/librehu/logs, copied to /sdcard/LibreHU/logs.
-PRODUCT_PROPERTY_OVERRIDES += \
-    persist.sys.usb.config=adb \
-    persist.logd.logpersistd=logcatd \
-    ro.logd.kernel=true \
-    ro.logd.size=4M \
-    persist.sys.disable_rescue=true
 PRODUCT_PACKAGES += \
     logpersist.start \
     librehu_bootlog

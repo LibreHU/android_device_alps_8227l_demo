@@ -19,7 +19,12 @@ pas essayée.
 | Binder | 32 bits (noyau stock) |
 | Variante | `userdebug` (le LK ajoute `androidboot.selinux=permissive`) |
 
+**Images publiées avant le 22/12/2026 : ne pas les installer.** Les pilotes du vendor (écran, son, Wi-Fi, caméra) n'y
+trouvent pas les bibliothèques d'Android 8.1 qu'il leur faut : Android ne peut rien afficher. Corrigé dans l'arbre, pas
+encore dans une image. Constat fait par simulation du chargeur de bibliothèques, pas sur une unité.
+
 ## Ce que l'arbre reprend du stock
+- barre de navigation d'Android : le vendor stock la coupe (`qemu.hw.mainkeys=1`), la ROM la remet au démarrage ;
 - adresses et en-tête du `boot.img` stock, `os_version` 12.0.0 / correctif 2021-10 (TEE) ;
 - `fstab.enableswap` du ramdisk stock (zram 1 Gio, appelé par le `init.ac8227l.rc` du vendor) ;
 - droits et propriétés du `/init.jancar.rc` stock V1.1.21R7 (UART du MCU, `gpios_ioctl`, puce anti-copie, rétroéclairage, `i2c-1` / `i2c-2`, réglages sysfs, `/jancar/config`, logo, CarPlay Bluetooth, SpeedPlay) en groupe `system`, sans ses démons ni ses modes 0666 / 0777 ;
@@ -33,21 +38,26 @@ Pièges connus et différences avec l'AC8257 : [docs/RECOVERY.md](docs/RECOVERY.
 
 ## Propre à la 16.0 (Android 9 sur un vendor 8.1)
 - `ro.vndk.lite=true` posé côté system (`system.prop`) : Pie l'écrit d'habitude dans le vendor.
-- Les bibliothèques du vendor stock ont été compilées contre le `/system` d'Android 8.1. Celles qui utilisent
-  `libgui` / `libui` / `libstagefright` (OMX, caméra, recul) peuvent manquer de symboles sous Android 9 : il faudra
-  peut-être des bibliothèques de compatibilité (« shims »). **Commencer par la 15.1**, même version que le vendor.
-- **Keymaster** : l'implémentation keymaster 3.0 du vendor stock demande `libkeymaster_staging`, retirée d'Android 9,
-  et `keystore` attendrait sans fin le HAL déclaré par le manifest du vendor. `keymaster/` fournit un keymaster
-  logiciel (`SoftKeymasterDevice` d'Android 9 + wrapper 3.0 de `keystore`, AOSP `android-9.0.0_r1`) dans
-  `/system/lib/hw` : le service vendor le prend quand le sien ne se charge pas. Le keymaster TEE de Jancar
-  (`keystore.ac8227l.so`) n'est pas utilisé.
+- **Bibliothèques d'Android 8.1 pour le vendor stock** ([`vndk/vndk-27.mk`](vndk/vndk-27.mk)) : ses programmes ont été
+  compilés avec le `/system` d'Android 8.1 et presque aucun ne se charge avec celui d'Android 9. Ils ont leurs propres
+  copies dans `/system/lib/vndk-27` et `/system/lib/vndk-sp-27`, à part de celles du système : copie d'AOSP
+  (`prebuilts/vndk/v27`, déjà dans les sources de LineageOS), et version du stock là où MediaTek l'a modifiée
+  ([`proprietary-files-vndk27.txt`](proprietary-files-vndk27.txt)). Le chargeur les prend grâce à
+  [`tools/lineage-patches/system_core`](tools/lineage-patches/system_core) (`ld.config.vndk_lite.txt`). La CI refuse une
+  image où il en manque une ([`tools/ci/check_vendor_libs.sh`](tools/ci/check_vendor_libs.sh)). **Commencer quand même par
+  la 15.1**, même version que le vendor.
+- **Keymaster** : le keymaster 3.0 du vendor stock (TEE, `keystore.ac8227l.so`) se charge avec les bibliothèques
+  ci-dessus et sert en premier, comme sous le système d'origine. `keymaster/` reste en secours : un keymaster logiciel
+  (`SoftKeymasterDevice` + wrapper 3.0 de `keystore`, AOSP `android-9.0.0_r1`) dans `/system/lib/hw`, que le service
+  vendor prend si le sien ne se charge pas.
 - **Applis LibreHU** dans `/system/priv-app` (`librehu/`, APK téléchargés par `librehu/fetch_apks.sh`, lancé par la CI) :
   service, launcher, OTA, ViPER4Android, téléphone, FM, widgets, touches au volant, sources, Android Auto, CarPlay, avec la liste
   blanche de leurs permissions privilégiées (`ro.control_privapp_permissions=log` comme le stock) et
   `librehu_grants` ; ViPER4Android remplace AudioFX, son pilote est posé dans `/vendor` par le zip. LibreHU Helper
   et Aurora Store : applis ordinaires installées une fois au premier démarrage (`librehu_userapps`). Pas LibreHU
   Disc (pas de lecteur) ni KernelSU (pas dans le noyau AC8227L).
-  Le service n'a pas encore de profil MCU pour la JCAC10003. Applis pour Android 9 : rien en 15.1.
+  Le service a un profil MCU pour la JCAC10003 (`jancar-jc-8227l`, en bêta, pas essayé sur une unité). Applis pour
+  Android 9 : rien en 15.1.
 
 ## Construire
 CI : `.github/workflows/lineage-build.yml`, lancée **à la main** (onglet Actions, « Run workflow »), conteneur

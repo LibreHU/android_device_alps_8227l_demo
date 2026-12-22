@@ -19,7 +19,12 @@ tried there.
 | Binder | 32-bit (stock kernel) |
 | Variant | `userdebug` (the LK adds `androidboot.selinux=permissive`) |
 
+**Images published before 22/12/2026: do not install them.** The vendor drivers (display, sound, Wi-Fi, camera) do not
+find the Android 8.1 libraries they need there: Android cannot show anything. Fixed in the tree, not in an image yet.
+Found by simulating the library loader, not on a unit.
+
 ## What the tree takes from stock
+- Android navigation bar: the stock vendor turns it off (`qemu.hw.mainkeys=1`), the ROM turns it back on at boot;
 - stock `boot.img` addresses and header, `os_version` 12.0.0 / patch 2021-10 (TEE);
 - `fstab.enableswap` of the stock ramdisk (1 GiB zram, used by the vendor's `init.ac8227l.rc`);
 - permissions and properties of the stock V1.1.21R7 `/init.jancar.rc` (MCU UART, `gpios_ioctl`, anti-copy chip, backlight, `i2c-1` / `i2c-2`, sysfs knobs, `/jancar/config`, logo, Bluetooth CarPlay, SpeedPlay) with group `system`, without its daemons or 0666 / 0777 modes;
@@ -33,21 +38,26 @@ Known pitfalls and differences from the AC8257: [docs/RECOVERY.en.md](docs/RECOV
 
 ## Specific to 16.0 (Android 9 on an 8.1 vendor)
 - `ro.vndk.lite=true` set from the system side (`system.prop`): Pie normally writes it into the vendor.
-- The stock vendor libraries were built against the Android 8.1 `/system`. Those using `libgui` / `libui` /
-  `libstagefright` (OMX, camera, reverse camera) may miss symbols under Android 9: compatibility libraries ("shims")
-  may be needed. **Start with 15.1**, same version as the vendor.
-- **Keymaster**: the stock vendor keymaster 3.0 implementation needs `libkeymaster_staging`, removed in Android 9,
-  and `keystore` would wait forever for the HAL declared by the vendor manifest. `keymaster/` provides a software
-  keymaster (Android 9 `SoftKeymasterDevice` + the 3.0 wrapper of `keystore`, AOSP `android-9.0.0_r1`) in
-  `/system/lib/hw`: the vendor service takes it when its own fails to load. The Jancar TEE keymaster
-  (`keystore.ac8227l.so`) is not used.
+- **Android 8.1 libraries for the stock vendor** ([`vndk/vndk-27.mk`](vndk/vndk-27.mk)): its programs were built with the
+  Android 8.1 `/system` and almost none of them loads with the one of Android 9. They get their own copies in
+  `/system/lib/vndk-27` and `/system/lib/vndk-sp-27`, apart from those of the system: the AOSP copy
+  (`prebuilts/vndk/v27`, already in the LineageOS sources), and the stock version where MediaTek changed it
+  ([`proprietary-files-vndk27.txt`](proprietary-files-vndk27.txt)). The loader takes them thanks to
+  [`tools/lineage-patches/system_core`](tools/lineage-patches/system_core) (`ld.config.vndk_lite.txt`). The CI refuses an
+  image that lacks one ([`tools/ci/check_vendor_libs.sh`](tools/ci/check_vendor_libs.sh)). **Still start with 15.1**, same
+  version as the vendor.
+- **Keymaster**: the keymaster 3.0 of the stock vendor (TEE, `keystore.ac8227l.so`) loads with the libraries above and
+  is used first, as on the stock system. `keymaster/` stays as a spare: a software keymaster (`SoftKeymasterDevice` +
+  the 3.0 wrapper of `keystore`, AOSP `android-9.0.0_r1`) in `/system/lib/hw`, taken by the vendor service when its own
+  fails to load.
 - **LibreHU apps** in `/system/priv-app` (`librehu/`, APKs downloaded by `librehu/fetch_apks.sh`, run by the CI):
   service, launcher, OTA, ViPER4Android, phone, FM, widgets, steering wheel keys, sources, Android Auto, CarPlay, with the
   whitelist of their privileged permissions (`ro.control_privapp_permissions=log` like the stock) and
   `librehu_grants`; ViPER4Android replaces AudioFX, its driver is put in `/vendor` by the zip. LibreHU Helper
   and Aurora Store: ordinary apps installed once at the first boot (`librehu_userapps`). No LibreHU Disc (no
   drive) or KernelSU (not in the AC8227L kernel). The
-  service has no MCU profile for the JCAC10003 yet. Apps target Android 9: nothing in 15.1.
+  service has an MCU profile for the JCAC10003 (`jancar-jc-8227l`, beta, not tried on a unit). Apps target Android 9:
+  nothing in 15.1.
 
 ## Build
 CI: `.github/workflows/lineage-build.yml`, started **by hand** (Actions tab, "Run workflow"), Ubuntu 18.04
