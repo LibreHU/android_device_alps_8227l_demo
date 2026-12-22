@@ -100,7 +100,7 @@ La cause exacte n'est pas prouvée : cette option corrige le cas « ARM2 en reta
   puis reporter `cave.bin` (hexadécimal) et les adresses de `arm-none-eabi-nm -n cave.elf` dans `lkpatch.py` et dans
   `assets/lkpatch.js` du site (les deux doivent donner le même fichier).
 - Le code de `--logo-wait` ([`logo.S`](logo.S)) est placé après celui de `cave.S` et se reconstruit de la même façon
-  (`-e logo_entry`), à reporter dans `LOGO`. Les deux sources redonnent les octets du script (`cave.bin` finit par 2 octets nuls d'alignement, non repris).
+  (`-e logo_entry`), à reporter dans `LOGO`. Les deux sources redonnent les octets du script (`cave.bin` finit par un `nop` d'alignement, non repris).
 - AC8257 : adresse de chargement `0x48000000` au lieu de `0x81E00000` ; le processeur est reconnu par une chaîne du LK.
 - Contexte (modes de démarrage, drapeaux RTC, compteur, verrou) : `docs/LK.md` du
   [dépôt noyau AC8227L](https://github.com/LibreHU/android_kernel_autochips_ac8227l/blob/main/docs/LK.md).

@@ -98,7 +98,7 @@ The exact cause is not proven: this option fixes the "ARM2 is late" case and mea
 - Rebuilding `CAVE` after a change of `cave.S`: see the French README (same commands); `lkpatch.py` and the site's
   `assets/lkpatch.js` must give the same file.
 - The code of `--logo-wait` ([`logo.S`](logo.S)) goes after that of `cave.S` and is rebuilt the same way
-  (`-e logo_entry`), to be copied into `LOGO`. Both sources give the bytes of the script (`cave.bin` ends with 2 null alignment bytes, not copied).
+  (`-e logo_entry`), to be copied into `LOGO`. Both sources give the bytes of the script (`cave.bin` ends with an alignment `nop`, not copied).
 - AC8257: load address `0x48000000` instead of `0x81E00000`; the processor is recognised by a string of the LK.
 - Background (boot modes, RTC flags, counter, lock): `docs/LK.md` of the
   [AC8227L kernel repository](https://github.com/LibreHU/android_kernel_autochips_ac8227l/blob/main/docs/LK.md).
