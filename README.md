@@ -2,12 +2,12 @@
 
 *English: [README.en.md](README.en.md)*
 
-Arbre LineageOS 16.0 (Android 9, sur le vendor Android 8.1 du stock) pour l'autoradio Jancar **JCAC10003** (carte JAC_829C1, SoC
+Arbre LineageOS 17.1 (Android 10, sur le vendor Android 8.1 du stock) pour l'autoradio Jancar **JCAC10003** (carte JAC_829C1, SoC
 Autochips **AC8227L** de la famille MediaTek MT8127, 4 × Cortex-A7, Mali-450, écran LVDS 1024 × 600). Nom stock :
 `8227L_demo`. Projet [LibreHU](https://github.com/LibreHU). **Non testé sur une unité.**
 
-> **Branche `lineage-17.1` (Android 10, expérimentale)**, tirée de `lineage-16.0` le 12/12/2026. Le texte ci-dessous
-> décrit la 16.0 ; différences de la 17.1 :
+> **Branche `lineage-17.1` (Android 10, expérimentale)**, tirée de `lineage-16.0` le 12/12/2026.
+> Différences avec la 16.0 :
 > - `TARGET_FLATTEN_APEX := true` (noyau 3.18 sans dm-verity par APEX) ;
 > - fuseblk : `TARGET_USES_PREBUILT_VENDOR_SEPOLICY` + `TARGET_HAS_FUSEBLK_SEPOLICY_ON_VENDOR` (mécanisme de
 >   LineageOS 17.1, comme l'arbre AC8257), en plus de `tools/patch_lineage_sources.sh` ;
@@ -28,7 +28,12 @@ Autochips **AC8227L** de la famille MediaTek MT8127, 4 × Cortex-A7, Mali-450, �
 | Binder | 32 bits (noyau stock) |
 | Variante | `userdebug` (le LK ajoute `androidboot.selinux=permissive`) |
 
+**Images publiées avant le 22/12/2026 : ne pas les installer.** Les pilotes du vendor (écran, son, Wi-Fi, caméra) n'y
+trouvent pas les bibliothèques d'Android 8.1 qu'il leur faut : Android ne peut rien afficher. Corrigé dans l'arbre, pas
+encore dans une image. Constat fait par simulation du chargeur de bibliothèques, pas sur une unité.
+
 ## Ce que l'arbre reprend du stock
+- barre de navigation d'Android : le vendor stock la coupe (`qemu.hw.mainkeys=1`), la ROM la remet (`PRODUCT_PRODUCT_PROPERTIES`, lu en dernier) ;
 - adresses et en-tête du `boot.img` stock, `os_version` 12.0.0 / correctif 2021-10 (TEE) ;
 - `fstab.enableswap` du ramdisk stock (zram 1 Gio, appelé par le `init.ac8227l.rc` du vendor) ;
 - droits et propriétés du `/init.jancar.rc` stock V1.1.21R7 (UART du MCU, `gpios_ioctl`, puce anti-copie, rétroéclairage, `i2c-1` / `i2c-2`, réglages sysfs, `/jancar/config`, logo, CarPlay Bluetooth, SpeedPlay) en groupe `system`, sans ses démons ni ses modes 0666 / 0777 ;
@@ -40,23 +45,28 @@ Autochips **AC8227L** de la famille MediaTek MT8127, 4 × Cortex-A7, Mali-450, �
 
 Pièges connus et différences avec l'AC8257 : [docs/RECOVERY.md](docs/RECOVERY.md).
 
-## Propre à la 16.0 (Android 9 sur un vendor 8.1)
+## Android 10 sur un vendor 8.1
 - `ro.vndk.lite=true` posé côté system (`system.prop`) : Pie l'écrit d'habitude dans le vendor.
-- Les bibliothèques du vendor stock ont été compilées contre le `/system` d'Android 8.1. Celles qui utilisent
-  `libgui` / `libui` / `libstagefright` (OMX, caméra, recul) peuvent manquer de symboles sous Android 9 : il faudra
-  peut-être des bibliothèques de compatibilité (« shims »). **Commencer par la 15.1**, même version que le vendor.
-- **Keymaster** : l'implémentation keymaster 3.0 du vendor stock demande `libkeymaster_staging`, retirée d'Android 9,
-  et `keystore` attendrait sans fin le HAL déclaré par le manifest du vendor. `keymaster/` fournit un keymaster
-  logiciel (`SoftKeymasterDevice` d'Android 9 + wrapper 3.0 de `keystore`, AOSP `android-9.0.0_r1`) dans
-  `/system/lib/hw` : le service vendor le prend quand le sien ne se charge pas. Le keymaster TEE de Jancar
-  (`keystore.ac8227l.so`) n'est pas utilisé.
+- **Bibliothèques d'Android 8.1 pour le vendor stock** ([`vndk/vndk-27.mk`](vndk/vndk-27.mk)) : ses programmes ont été
+  compilés avec le `/system` d'Android 8.1 et presque aucun ne se charge avec celui d'Android 10. Ils ont leurs propres
+  copies dans `/system/lib/vndk-27` et `/system/lib/vndk-sp-27`, à part de celles du système : copie d'AOSP
+  (`prebuilts/vndk/v27`, déjà dans les sources de LineageOS), et version du stock là où MediaTek l'a modifiée
+  ([`proprietary-files-vndk27.txt`](proprietary-files-vndk27.txt)). Le chargeur les prend grâce à
+  [`tools/lineage-patches/system_core`](tools/lineage-patches/system_core) (`ld.config.vndk_lite.txt`). La CI refuse une
+  image où il en manque une ([`tools/ci/check_vendor_libs.sh`](tools/ci/check_vendor_libs.sh)). **Commencer quand même par
+  la 15.1**, même version que le vendor.
+- **Keymaster** : le keymaster 3.0 du vendor stock (TEE, `keystore.ac8227l.so`) se charge avec les bibliothèques
+  ci-dessus et sert en premier, comme sous le système d'origine. `keymaster/` reste en secours : un keymaster logiciel
+  (`SoftKeymasterDevice` + wrapper 3.0 de `keystore`, AOSP `android-9.0.0_r1`) dans `/system/lib/hw`, que le service
+  vendor prend si le sien ne se charge pas.
 - **Applis LibreHU** dans `/system/priv-app` (`librehu/`, APK téléchargés par `librehu/fetch_apks.sh`, lancé par la CI) :
   service, launcher, OTA, ViPER4Android, téléphone, FM, widgets, touches au volant, sources, Android Auto, CarPlay, avec la liste
   blanche de leurs permissions privilégiées (`ro.control_privapp_permissions=log` comme le stock) et
   `librehu_grants` ; ViPER4Android remplace AudioFX, son pilote est posé dans `/vendor` par le zip. LibreHU Helper
   et Aurora Store : applis ordinaires installées une fois au premier démarrage (`librehu_userapps`). Pas LibreHU
   Disc (pas de lecteur) ni KernelSU (pas dans le noyau AC8227L).
-  Le service n'a pas encore de profil MCU pour la JCAC10003. Applis pour Android 9 : rien en 15.1.
+  Le service a un profil MCU pour la JCAC10003 (`jancar-jc-8227l`, en bêta, pas essayé sur une unité). Applis pour
+  Android 9 : rien en 15.1.
 
 ## Construire
 CI : `.github/workflows/lineage-build.yml`, lancée **à la main** (onglet Actions, « Run workflow »), conteneur
@@ -67,9 +77,9 @@ juste après `system.img`). Actions GitHub en versions Node 24 depuis le 14/12/2
 `upload-artifact@v6`). À la maison :
 
 ```bash
-repo init -u https://github.com/LineageOS/android.git -b lineage-16.0
+repo init -u https://github.com/LineageOS/android.git -b lineage-17.1
 ```
-Ajouter l'arbre (`device/alps/8227l_demo`, branche `lineage-16.0`) et le vendor (`vendor/jancar/8227l_demo`,
+Ajouter l'arbre (`device/alps/8227l_demo`, branche `lineage-17.1`) et le vendor (`vendor/jancar/8227l_demo`,
 branche `main`) dans `.repo/local_manifests`, `repo sync`, puis :
 
 ```bash
@@ -158,8 +168,9 @@ reçoit donc pas un build signé avec les clés release. Ce premier passage se f
 
 ## Débogage (premières builds, à retirer quand la ROM sera stable)
 Demande du propriétaire (13/12/2026) : adb et un maximum de journaux tant que la ROM n'est pas stable.
-- **adb dès le démarrage, sans autorisation, `adb root` permis** (`persist.sys.usb.config=adb`, `ro.adb.secure=0`,
-  `persist.sys.root_access=2`) : quiconque branche l'USB de l'unité a un shell root.
+- **adb dès le démarrage, sans autorisation** (`persist.sys.usb.config=adb`, `ro.adb.secure=0`) : quiconque branche
+  l'USB de l'unité a un shell. `adb root` : à permettre dans les Options pour les développeurs (LineageOS 17.1 n'a plus
+  de propriété pour ça).
 - **logpersist** : tous les tampons de logcat (noyau compris, `ro.logd.kernel=true`, 4 Mio par tampon) gardés d'un
   démarrage à l'autre dans `/data/misc/logd/` (`adb shell logpersist.cat`, ou depuis TWRP).
 - **`librehu_bootlog`** ([`debug/`](debug/librehu_bootlog.sh)) : à chaque démarrage, journal noyau du démarrage

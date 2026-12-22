@@ -5,8 +5,8 @@
 #
 # Release-keys of LibreHU for the ROM build of the JCAC10003 (AC8227L), the same keys as the UJC201 (AC8257) ROMs
 # (decision of the owner, 13/12/2026). Run from the root of the sources after repo sync, with LIBREHU_ROM_KEYS_B64 =
-# base64 of a tar.gz of <name>.pk8 / <name>.x509.pem (keys/rom of the private LibreHU vault,
-# `tar -C keys/rom -czf - --sort=name . | base64 -w0`; repository secret of the same name).
+# base64 of a tar.gz of <name>.pk8 / <name>.x509.pem (`tar -C <folder of the keys> -czf - --sort=name . | base64 -w0`;
+# repository secret of the same name).
 #
 # The keys go to vendor/lineage-priv/keys, with keys.mk: PRODUCT_DEFAULT_DEV_CERTIFICATE := .../releasekey.
 # vendor/lineage/config/common.mk of LineageOS 15.1, 16.0 and 17.1 reads it (`-include vendor/lineage-priv/keys/keys.mk`).

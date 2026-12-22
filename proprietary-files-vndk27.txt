@@ -1,0 +1,38 @@
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Stock copies of AOSP libraries of Android 8.1 for the stock JCAC10003 vendor partition, put in /system/lib/vndk-27 by
+# vndk/vndk-27.mk. They replace the ones of the AOSP snapshot prebuilts/vndk/v27 where MediaTek changed them, or fill
+# in what the snapshot does not have. extract-files.sh takes them with proprietary-files.txt.
+
+# Changed by MediaTek: binder, display, audio parameters, video codecs, network events
+lib/libbinder.so:lib/vndk-27/libbinder.so
+lib/libgui.so:lib/vndk-27/libgui.so
+lib/libmedia_helper.so:lib/vndk-27/libmedia_helper.so
+lib/libnetutils.so:lib/vndk-27/libnetutils.so
+lib/libstagefright_foundation.so:lib/vndk-27/libstagefright_foundation.so
+lib/libstagefright_omx.so:lib/vndk-27/libstagefright_omx.so
+lib/libstagefright_omx_utils.so:lib/vndk-27/libstagefright_omx_utils.so
+lib/libsysutils.so:lib/vndk-27/libsysutils.so
+lib/libui.so:lib/vndk-27/libui.so
+
+# Audio HAL: effects configuration, wake locks
+lib/libeffectsconfig.so:lib/vndk-27/libeffectsconfig.so
+lib/libpowermanager.so:lib/vndk-27/libpowermanager.so
+
+# Camera: libskia (time stamp drawn on the video, libcam.watermark.so) and what it needs
+lib/libaudioclient.so:lib/vndk-27/libaudioclient.so
+lib/libaudiomanager.so:lib/vndk-27/libaudiomanager.so
+lib/libaudiowhitelist.so:lib/vndk-27/libaudiowhitelist.so
+lib/libcamera_client.so:lib/vndk-27/libcamera_client.so
+lib/libdng_sdk.so:lib/vndk-27/libdng_sdk.so
+lib/libheif.so:lib/vndk-27/libheif.so
+lib/libicui18n.so:lib/vndk-27/libicui18n.so
+lib/libicuuc.so:lib/vndk-27/libicuuc.so
+lib/libmedia.so:lib/vndk-27/libmedia.so
+lib/libmediadrm.so:lib/vndk-27/libmediadrm.so
+lib/libmediametrics.so:lib/vndk-27/libmediametrics.so
+lib/libmediautils.so:lib/vndk-27/libmediautils.so
+lib/libmemunreachable.so:lib/vndk-27/libmemunreachable.so
+lib/libskia.so:lib/vndk-27/libskia.so
+lib/libsonivox.so:lib/vndk-27/libsonivox.so

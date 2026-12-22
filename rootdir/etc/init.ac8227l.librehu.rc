@@ -5,6 +5,14 @@
 # group system instead of the world-writable modes, and without the Jancar daemons (preinstall, jaccopyfile, timash,
 # adb-carnet, daemon_service, sd_link), adb over TCP, "setenforce 0" at boot_completed, /data/update 0777 and the
 # 0666 /dev/input/event1 and event2.
+
+# MediaTek crash daemon of the stock vendor: linked with liblog functions that Android 10 no longer has, it would
+# fail and be started again every 5 seconds. The first definition of a service wins, /system is read before /vendor.
+service aee_aedv /system/bin/true
+    oneshot
+    disabled
+    seclabel u:r:shell:s0
+
 on boot
     # MCU / CAN box UARTs
     chown system system /dev/ttyMT0

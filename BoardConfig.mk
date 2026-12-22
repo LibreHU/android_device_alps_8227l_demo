@@ -3,7 +3,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # LineageOS 17.1 (Android 10, branch lineage-17.1, experimental) for the Jancar JCAC10003 (Autochips AC8227L = MT8127
-# family, 4 x Cortex-A7, Mali-450, 1024 x 600 LVDS). Built: boot image (stock kernel + LineageOS first-stage ramdisk)
+# family, 4 x Cortex-A7, Mali-450, 1024 x 600 LVDS). Built: boot image (prebuilt/kernel, replaced by the
+# LibreHU kernel in the CI, + LineageOS first-stage ramdisk)
 # and system image. The vendor partition stays the stock one (Android 8.1, split SELinux policy, 27.0 mapping: the
 # Android 10 system keeps the 27.0 mapping file, system/sepolicy PLATFORM_SEPOLICY_COMPAT_VERSIONS).
 # Not system-as-root: the first-stage init of Android 10 mounts system from the DT fstab (ODMDTBO of the LK) and

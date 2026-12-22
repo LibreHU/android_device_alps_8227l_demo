@@ -28,6 +28,9 @@
 #    MetaZone of the unit (librehu/rotation); the InputReader turns the internal touch by as much. 0 on the
 #    JCAC10003 (1024 x 600 landscape panel): nothing changes there. Patch of the AC8257 ROM
 #    (android_device_alps_ac8257_demo, lineage-17.1), comments for this unit.
+# 7. system/core (lineage-patches/system_core, 0001): the stock vendor programs load the Android 8.1 libraries of
+#    /system/lib/vndk-27 and vndk-sp-27 (vndk/vndk-27.mk), not those of this LineageOS version, and find the ones
+#    of /vendor/lib/hw, as with the ld.config.txt of the stock system.
 #
 set -e
 MODE=${1:-}
@@ -80,3 +83,5 @@ apply_patch frameworks/base packages/SystemUI/src/com/android/systemui/assist/Ph
     "SystemUI crash on a task without a top activity"
 apply_patch frameworks/native services/surfaceflinger/SurfaceFlinger.cpp librehu.display_rotation \
     "$P/frameworks_native/0001-librehu-display-rotation.patch" "rotation of the panel and of the touch"
+apply_patch system/core rootdir/etc/ld.config.vndk_lite.txt vndk-sp-27 \
+    "$P/system_core/0001-librehu-vndk-27.patch" "Android 8.1 libraries for the stock vendor"

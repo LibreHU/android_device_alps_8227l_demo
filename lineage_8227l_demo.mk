@@ -24,10 +24,7 @@ PRODUCT_COPY_FILES += \
 # on userdebug only (ALLOW_ADBD_NO_AUTH, system/core/adb). Anyone plugged into the unit's USB gets a shell.
 WITH_ADB_INSECURE := true
 
-# adb root allowed (Developer options > Root access: "ADB only" = 2): without it LineageOS refuses adb root
-# (system/core/adb/services.cpp, persist.sys.root_access & 2). A value chosen in the settings (in /data) wins.
-PRODUCT_PROPERTY_OVERRIDES += \
-    persist.sys.root_access=2
+# adb root: to allow in the Developer options (LineageOS 17.1 no longer reads persist.sys.root_access).
 
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base.mk)
 $(call inherit-product, vendor/lineage/config/common_full_tablet_wifionly.mk)
