@@ -2,22 +2,32 @@
 #
 # Copyright (C) 2026 LibreHU
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""LibreHU LK patcher for Autochips AC8227L head units (Jancar JCAC10003, JCAC10S08 and similar).
+"""LibreHU LK patcher for Autochips head units: AC8227L (Jancar JCAC10003, JCAC10S08 and similar) and
+AC8257 (Jancar UJC201, experimental). The SoC is read from the LK itself.
 
-Patches the stock MediaTek LK bootloader so that:
+AC8227L: patches the stock MediaTek LK bootloader so that:
   - "adb reboot bootloader" opens fastboot (one-shot),
   - "adb reboot recovery" and the "boot-recovery" command in MISC are one-shot (no recovery loop),
   - the MetaZone boot counter no longer forces recovery after 5 boots (older LKs, such as the
-    JCAC10S08 one of 2020, have no counter: nothing to turn off there),
+    JCAC10S08 one of 2020, have no counter: nothing to turn off there; --keep-counter keeps it),
   - "fastboot flashing unlock" / "fastboot flashing lock" work without the volume keys and
     without erasing userdata,
-  - the 5 s "Orange State" screen is skipped (--keep-orange keeps it).
+  - the 5 s "Orange State" screen is skipped (--keep-orange keeps it),
+  - with --logo-wait (experimental): the LK waits for the display processor to show the boot logo, 2 s at
+    most, and reports what it saw in the kernel command line ("librehu.logo=" in /proc/cmdline).
+
+AC8257: "reboot bootloader" / "reboot recovery" are already one-shot in the stock LK and there is no orange
+screen. Changed in place, no added code:
+  - the MetaZone boot counter no longer makes the LK look for a jac.upd update on SD / USB after 5 boots that
+    Jancar's Android did not confirm (--keep-counter keeps it),
+  - "fastboot flashing unlock" / "lock": no volume key, userdata kept.
 
 Every patch site is found by its code shape (strings, byte patterns, function structure), not by a
 fixed offset, and all addresses are recomputed for the given file. If one site is missing or found
 twice, nothing is written. The input file is never modified.
 
-Usage: python3 lkpatch.py <lk.bin | emmc_user_no_userdata.bin> [-o lk-librehu.bin] [--keep-orange] [--check]
+Usage: python3 lkpatch.py <lk.bin | emmc_user_no_userdata.bin> [-o lk-librehu.bin] [--keep-orange] [--keep-counter]
+                          [--logo-wait] [--check]
 """
 import argparse
 import hashlib
@@ -25,7 +35,8 @@ import os
 import struct
 import sys
 
-BASE = 0x81E00000          # LK load address (checked through the partition name table pointer)
+# SoC -> LK load address. The SoC is found by the name of its platform source file, present in every LK.
+SOCS = {'ac8227l': 0x81E00000, 'ac8257': 0x48000000}
 HDR = 0x200                # MediaTek image header size
 MAGIC = 0x58881688
 MARKER = b'LibreHU-LK-patch-'
@@ -42,7 +53,21 @@ CAVE_BCB, CAVE_RTC, CAVE_FAST = 0x00, 0x5C, 0x70
 LITERALS = ['strcmp', 'miscstr', 'lookup', 'write', 'bootmode', 'bcbret',
             'reccheck', 'recset', 'next', 'rtcread', 'fastset']
 LIT_BASE = 0xBC
+# Code of --logo-wait (logo.S), placed after CAVE.
+LOGO = bytes.fromhex(
+    'f0b585b00446284b98474ff01045d5f8045905f58065002607ee3e5fbff34f8faf6840f29a239f4207d0b6f5'
+    'fa6f04d20a201e4b98470a36eee71d481d4b9847b0f5407f1fd80021002240f29a239f4205d147f20003c1f2'
+    '0043d96a1a6c0291039245f22053c1f200031b88c3f3c023019300963b4605a2c82120460e4fb8472046094b'
+    '984705b0f0bd00bf6c6962726568752e6c6f676f3d25782c25642c25642c25782c2578000000000000000000'
+    '000000000000000000000000')
+LOGO_LITERALS = ['append', 'mdelay', 'cmdline', 'strlen', 'snprintf']
+LOGO_LIT_BASE = 0xA8
 CAVE_ENTRY_INDEX = 90      # cave goes at this entry of the 128-entry partition name table
+
+
+NOTE_8257 = ('note    AC8257: experimental, no patched LK of this SoC has started on a unit yet. The LK partition also holds '
+             'a certificate with the hash of the stock LK: a unit with secure boot on would refuse this file. Write LK '
+             'only, leave LK2 as it is, and keep SP Flash Tool and your stock LK ready.')
 
 
 class PatchError(Exception):
@@ -66,14 +91,20 @@ class LK:
         self.data = bytearray(data)
         self.size = size
         self.img = memoryview(self.data)[HDR:HDR + size]
-        self.end = BASE + size
+        raw = bytes(self.img)
+        socs = [s for s in SOCS if s.encode() + b'/platform.c' in raw]
+        if len(socs) != 1:
+            raise PatchError('not the LK of an AC8227L or an AC8257')
+        self.soc = socs[0]
+        self.base = SOCS[self.soc]
+        self.end = self.base + size
         self.edits = []            # (va, old, new, description)
 
     # --- raw access -------------------------------------------------------------------------
     def off(self, va):
-        if not BASE <= va < self.end:
+        if not self.base <= va < self.end:
             raise PatchError(f'address {va:#x} outside the image')
-        return va - BASE
+        return va - self.base
 
     def u16(self, va):
         return struct.unpack_from('<H', self.img, self.off(va))[0]
@@ -95,12 +126,12 @@ class LK:
         first_i, first_b = fixed[0]
         img = self.img
         out = []
-        o = bytes(img).find(bytes([first_b]), lo + first_i)
         raw = bytes(img)
+        o = raw.find(bytes([first_b]), lo + first_i)
         while o != -1 and o - first_i <= hi:
             s = o - first_i
             if s >= lo and all(raw[s + i] == b for i, b in fixed):
-                out.append(BASE + s)
+                out.append(self.base + s)
             o = raw.find(bytes([first_b]), o + 1)
         return out
 
@@ -193,7 +224,7 @@ class LK:
         o = raw.find(needle)
         while o != -1:
             if o == 0 or raw[o - 1] == 0:
-                out.append(BASE + o)
+                out.append(self.base + o)
             o = raw.find(needle, o + 1)
         if len(out) != 1:
             raise PatchError(f'string {s!r}: expected 1, found {len(out)}')
@@ -208,10 +239,10 @@ class LK:
             if (h & 0xFF78) != 0x4478:           # add rdn, pc (rdn r0-r7)
                 continue
             rd = h & 7
-            add = BASE + o
+            add = self.base + o
             for k in range(1, 13):
                 a = add - 2 * k
-                if a < BASE:
+                if a < self.base:
                     break
                 g = self.u16(a)
                 if (g & 0xF800) == 0x4800 and (g >> 8) & 7 == rd:
@@ -243,7 +274,7 @@ class LK:
         return out
 
     def cstr_is(self, va, s):
-        return BASE <= va and va + len(s) + 1 <= self.end and self.bytes_at(va, len(s) + 1) == s + b'\0'
+        return self.base <= va and va + len(s) + 1 <= self.end and self.bytes_at(va, len(s) + 1) == s + b'\0'
 
     def pc_value(self, ldr, add):
         """value built by the pair 'ldr rX, [pc, #imm]' / 'add rX, pc'"""
@@ -402,7 +433,66 @@ def rtc_funcs(lk, reccheck):
     return {'recset': recset, 'fastset': fastset, 'rtcread': rd1}
 
 
-def cave_place(lk):
+def logo_wait(lk):
+    """--logo-wait: the call of boot_linux that adds "bootprof.lk_t=NNN" to the kernel command line, and the
+    functions the added code needs. The stock LK already knows how to wait for the display processor (before a
+    USB / SD update): mdelay(50) then the state check."""
+    ready = lk.find_one('4f f4 80 60 08 b5 0c 21 c9 f2 00 00 ?? ?? ?? ?? ?? 4b 40 f2 9a 21', 'boot logo state check')
+    waits = [a for a in lk.find_all('32 20 ?? ?? ?? ?? ?? ?? ?? ??')
+             if lk.is_bl(a + 2) and lk.is_bl(a + 6) and lk.bl_target(a + 6) == ready]
+    if len(waits) != 1:
+        raise PatchError(f'boot logo wait: expected 1, found {len(waits)}')
+    text = lk.string_va(b'bootprof.lk_t=')
+    sites = []
+    for add in lk.find_all('7b 44'):                                           # add r3, pc
+        if add & 1:
+            continue
+        for ldr in range(add - 4, max(add - 0x18, lk.base), -2):               # ldr.w r3, [pc, #imm12]
+            if lk.u16(ldr) == 0xF8DF and lk.u16(ldr + 2) >> 12 == 3:
+                lit = ((ldr + 4) & ~3) + (lk.u16(ldr + 2) & 0xFFF)
+                if lit + 4 <= lk.end and (lk.u32(lit) + add + 4) & 0xFFFFFFFF == text:
+                    sites.append(add)
+                break
+    if len(sites) != 1:
+        raise PatchError(f'kernel command line "bootprof.lk_t=": expected 1, found {len(sites)}')
+    # movs r1, #0xc8 (size of the buffer) ; bl snprintf ; mov r0, <buffer> ; bl append
+    seq = lk.find_all('c8 21 ?? ?? ?? ?? ?? 46 ?? ?? ?? ??', sites[0] + 2, sites[0] + 0x12)
+    if len(seq) != 1 or not (lk.is_bl(seq[0] + 2) and lk.is_bl(seq[0] + 8)) or lk.u16(seq[0] + 6) & 0xFF87 != 0x4600:
+        raise PatchError('kernel command line "bootprof.lk_t=": unexpected code')
+    call = seq[0] + 8
+    append = lk.bl_target(call)
+    pairs = [v for _l, _a, v in lk.pc_pairs(append, append + 0x12) if lk.base <= v < lk.end - 8]
+    calls = [a for a in range(append, append + 0x14, 2) if lk.is_bl(a)]
+    if len(pairs) != 1 or lk.bytes_at(pairs[0], 8) != b'console=' or not calls \
+            or not lk.find_all('c0 f5 80 65', append, append + 0x20):          # rsb r5, r0, #0x400
+        raise PatchError('kernel command line append: unexpected code')
+    return {'logo_call': call, 'append': append, 'mdelay': lk.bl_target(waits[0] + 2), 'cmdline': pairs[0],
+            'strlen': lk.bl_target(calls[0]), 'snprintf': lk.bl_target(seq[0] + 2)}
+
+
+def boot_counter(lk):
+    """AC8257: 'if (counter > 4) look for an update; else counter + 1' becomes a jump to what follows. The update
+    asked by Android itself (another MetaZone entry, read just after) still works."""
+    _ldr, add = lk.ref_one(b'INTO_RECOVERY_COUNT_INDEX = %d\n', 'boot counter')
+    p = add + 6
+    if not lk.is_bl(add + 2) or (lk.u16(p) & 0xFF00) != 0x9B00 or lk.u16(p + 2) != 0x2B04:   # ldr r3, [sp] ; cmp r3, #4
+        raise PatchError('boot counter: unexpected code')
+    b, h = p + 4, lk.u16(p + 4)
+    if (h & 0xFF00) == 0xDC00:                                                 # bgt
+        inc = b + 2
+    elif (h & 0xFBC0) == 0xF300 and (lk.u16(b + 2) & 0xD000) == 0x8000:        # bgt.w
+        inc = b + 4
+    else:
+        raise PatchError('boot counter: test not found')
+    # adds r3, #1 ; write entry 0x101a2 ; flush
+    lk.find_one('01 33 4f f4 d1 70 19 46 c0 f2 01 00 ?? 93 ?? ?? ?? ?? 01 20 ?? ?? ?? ??', 'boot counter', inc, inc + 24)
+    if not (lk.is_bl(inc + 14) and lk.is_bl(inc + 20)):
+        raise PatchError('boot counter: unexpected code')
+    new = lk.enc_b16(b, 0xE000, inc + 24) if inc == b + 2 else lk.enc_t32(b, inc + 24, False)
+    lk.edit(b, new, 'MetaZone boot counter off (no jac.upd search after 5 boots)')
+
+
+def cave_place(lk, need):
     """unused tail of the fastboot partition name table (128 entries of 0x50 bytes, names end at
     the first empty entry); the table address is checked through its pointer in the GOT"""
     raw = bytes(lk.img)
@@ -414,26 +504,28 @@ def cave_place(lk):
             n += 1
         end = o + 128 * 0x50
         if 20 <= n < CAVE_ENTRY_INDEX - 8 and end <= len(raw) and not any(raw[o + n * 0x50:end]):
-            if struct.pack('<I', BASE + o) in raw:
+            if struct.pack('<I', lk.base + o) in raw:
                 found.append((o, n))
         o = raw.find(b'preloader\0', o + 1)
     if len(found) != 1:
         raise PatchError(f'partition name table: expected 1, found {len(found)}')
     o, n = found[0]
-    lo, hi = BASE + o + n * 0x50, BASE + o + 128 * 0x50
+    lo, hi = lk.base + o + n * 0x50, lk.base + o + 128 * 0x50
     for k in range(0, len(raw) - 3, 2):
         if lo <= struct.unpack_from('<I', raw, k)[0] < hi:
             raise PatchError('partition name table: its free tail is referenced')
-    cave = BASE + o + CAVE_ENTRY_INDEX * 0x50
+    cave = lk.base + o + CAVE_ENTRY_INDEX * 0x50
     cave = (cave + 15) & ~15
-    if cave + len(CAVE) > hi:
+    if cave + need > hi:
         raise PatchError('partition name table: no room for the added code')
     return cave, n
 
 
-def patch(lk, keep_orange=False):
+def patch(lk, keep_orange=False, keep_counter=False, logo=False):
     if MARKER in bytes(lk.img):
         raise PatchError('this LK is already patched by lkpatch.py (use the stock LK from your backup)')
+    if logo and lk.soc != 'ac8227l':
+        raise PatchError('--logo-wait is for the AC8227L only (the AC8257 LK draws the boot logo itself)')
     info = {}
     unlock = key_loop(lk, b'Start unlock flow\n', 'unlock')
     lock = key_loop(lk, b'Start lock flow\n', 'lock')
@@ -441,6 +533,10 @@ def patch(lk, keep_orange=False):
     e2 = no_erase(lk, lock, 'lock')
     if e1 != e2:
         raise PatchError('unlock and lock erase different functions')
+    if lk.soc == 'ac8257':
+        if not keep_counter:
+            boot_counter(lk)
+        return {'cave': None}
     if not keep_orange:
         orange(lk)
     bms = boot_mode_select(lk)
@@ -449,7 +545,9 @@ def patch(lk, keep_orange=False):
         raise PatchError('two different boot mode variables')
     io = misc_io(lk)
     rtc = rtc_funcs(lk, bms['reccheck'])
-    cave, used = cave_place(lk)
+    wait = logo_wait(lk) if logo else None
+    logo_off = (len(CAVE) + 15) & ~15
+    cave, used = cave_place(lk, logo_off + len(LOGO) if logo else len(CAVE))
     info.update(bms, **bcb, **io, **rtc, cave=cave, table_entries=used)
 
     # added code
@@ -466,20 +564,31 @@ def patch(lk, keep_orange=False):
             'MISC: "bootonce-bootloader" opens fastboot, command cleared once read')
     lk.edit(bms['rtc_call'], lk.enc_t32(bms['rtc_call'], cave + CAVE_RTC, True),
             '"reboot recovery" flag cleared once read')
-    if bms['counter_call'] is not None:
+    if bms['counter_call'] is not None and not keep_counter:
         lk.edit(bms['counter_call'], bytes.fromhex('0020 00bf'), 'MetaZone boot counter off')
     lk.edit(bms['tail'], lk.enc_t32(bms['tail'], cave + CAVE_FAST, False),
             '"reboot bootloader" opens fastboot (once)')
+    if logo:
+        code = bytearray(LOGO)
+        lits = {'append': wait['append'] | 1, 'mdelay': wait['mdelay'] | 1, 'cmdline': wait['cmdline'],
+                'strlen': wait['strlen'] | 1, 'snprintf': wait['snprintf'] | 1}
+        for i, k in enumerate(LOGO_LITERALS):
+            struct.pack_into('<I', code, LOGO_LIT_BASE + 4 * i, lits[k])
+        lk.edit(cave + logo_off, code, 'added code (wait for the boot logo)')
+        lk.edit(wait['logo_call'], lk.enc_t32(wait['logo_call'], cave + logo_off, True),
+                'boot logo: wait for the display processor (2 s at most), report in /proc/cmdline')
+        info.update(wait)
     return info
 
 
 def read_input(path):
-    """LK partition / lk.img, or a full eMMC backup starting at 0x0 (GPT): returns (lk bytes, note)"""
+    """LK partition / lk.img, or a full eMMC backup starting at 0x0 (GPT): returns (lk bytes, note, lk2), with
+    lk2 = True / False (AC8257 backup: the LK2 partition is the same as LK or not) or None (no LK2)"""
     with open(path, 'rb') as f:
         head = f.read(0x4400)
         if len(head) >= 8 and struct.unpack_from('<I', head, 0)[0] == MAGIC:
             f.seek(0)
-            return f.read(), 'LK image'
+            return f.read(), 'LK image', None
         if head[0x200:0x208] != b'EFI PART':
             raise PatchError('neither an LK image nor an eMMC backup starting at 0x0 (no GPT found)')
         if len(head) < 0x258:
@@ -489,73 +598,109 @@ def read_input(path):
             raise PatchError('GPT partition table size is not plausible')
         f.seek(ent_lba * 512)
         table = f.read(n_ent * ent_size)
+        parts = {}
         for i in range(n_ent):
             e = table[i * ent_size:(i + 1) * ent_size]
-            name = e[0x38:0x80].decode('utf-16-le', 'replace').split('\0')[0]
-            if name.upper() == 'LK':
+            name = e[0x38:0x80].decode('utf-16-le', 'replace').split('\0')[0].upper()
+            if name in ('LK', 'LK2') and name not in parts:
                 first, last = struct.unpack_from('<QQ', e, 0x20)
                 size = (last - first + 1) * 512
-                if not 0x1000 <= size <= 0x800000:
+                sane = 0x1000 <= size <= 0x800000
+                if not sane and name == 'LK':
                     raise PatchError(f'LK partition size {size:#x} is not plausible')
                 f.seek(first * 512)
-                data = f.read(size)
-                if len(data) != size:
+                data = f.read(size) if sane else b''
+                if len(data) != size and name == 'LK':
                     raise PatchError('backup file is shorter than the LK partition')
-                return data, f'LK partition of the eMMC backup (offset {first * 512:#x}, size {size:#x})'
+                parts[name] = (data, first * 512)
+        if 'LK' in parts:
+            data, offset = parts['LK']
+            lk2 = parts['LK2'][0] == data if 'LK2' in parts else None
+            return data, f'LK partition of the eMMC backup (offset {offset:#x}, size {len(data):#x})', lk2
         raise PatchError('no LK partition in the GPT of this backup')
 
 
+def same_file(a, b):
+    """same file on disk, also through a link or, on Windows, another letter case (LK.BIN / lk.bin)"""
+    if os.path.exists(a) and os.path.exists(b):
+        return os.path.samefile(a, b)
+    return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
+
+
+def write_file(path, data):
+    """whole file or nothing: a full disk must not leave a cut LK under the final name"""
+    tmp = path + '.part'
+    try:
+        with open(tmp, 'wb') as f:
+            f.write(data)
+        os.replace(tmp, path)
+    except OSError:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise
+
+
 def main():
-    ap = argparse.ArgumentParser(description='Patch a stock AC8227L LK (see the header of this file).')
+    ap = argparse.ArgumentParser(description='Patch a stock AC8227L or AC8257 LK (see the header of this file).')
     ap.add_argument('input', help='LK partition backup (lk.bin), lk.img, or the full eMMC backup '
                                   '(emmc_user_no_userdata.bin, starts at 0x0)')
     ap.add_argument('-o', '--output', help='output file (default: lk-librehu.bin next to the input)')
-    ap.add_argument('--keep-orange', action='store_true', help='keep the 5 s "Orange State" screen')
+    ap.add_argument('--keep-orange', action='store_true', help='AC8227L: keep the 5 s "Orange State" screen')
+    ap.add_argument('--keep-counter', action='store_true', help='keep the MetaZone boot counter (useful only with '
+                    "Jancar's Android, which resets it)")
+    ap.add_argument('--logo-wait', action='store_true', help='AC8227L, experimental: wait for the boot logo (2 s at '
+                    'most) and report it in /proc/cmdline')
     ap.add_argument('--check', action='store_true', help='only check that every patch site is found')
     a = ap.parse_args()
     try:
-        data, kind = read_input(a.input)
+        data, kind, lk2 = read_input(a.input)
         print(f'input   {a.input}: {kind}')
         print(f'        stock LK sha256 {hashlib.sha256(data).hexdigest()}')
         lk = LK(data)
-        info = patch(lk, a.keep_orange)
+        info = patch(lk, a.keep_orange, a.keep_counter, a.logo_wait)
     except (PatchError, OSError) as e:
         print(f'ERROR: {e}\nNothing written. Keep your stock LK. If this LK was already modified (by hand or '
               f'another tool), start again from the stock LK of your backup.')
         return 1
-    print(f'LK image size {lk.size:#x}, added code at {info["cave"]:#x}')
+    if lk2 is not None:
+        print(f'        LK2 partition: {"same as LK" if lk2 else "NOT the same as LK"}')
+    where = f'added code at {info["cave"]:#x}' if info['cave'] else f'no added code ({lk.soc.upper()})'
+    print(f'LK image size {lk.size:#x}, {where}')
     for va, old, new, desc in sorted(lk.edits):
         shown = new.hex() if len(new) <= 8 else f'{len(new)} bytes'
-        print(f'  {va:#010x} (file {HDR + va - BASE:#07x})  {desc}  [{shown}]')
+        print(f'  {va:#010x} (file {HDR + va - lk.base:#07x})  {desc}  [{shown}]')
+    if lk.soc == 'ac8257':
+        print(NOTE_8257)
     if a.check:
         print('check OK: every patch site found once. Nothing written (--check).')
         return 0
     lk.apply()
-    folder = os.path.dirname(os.path.abspath(a.input))
-    out = a.output or os.path.join(folder, 'lk-librehu.bin')
-    if os.path.abspath(out) == os.path.abspath(a.input):
-        print('ERROR: output would overwrite the input')
-        return 1
-    if kind != 'LK image':
-        stock = os.path.join(os.path.dirname(os.path.abspath(out)), 'lk-stock.bin')
-        if os.path.abspath(out) == stock:
-            print('ERROR: output would overwrite the stock copy lk-stock.bin (the way back): choose another name')
+    out = a.output or os.path.join(os.path.dirname(os.path.abspath(a.input)), 'lk-librehu.bin')
+    try:
+        if same_file(out, a.input):
+            print('ERROR: output would overwrite the input')
             return 1
-        if os.path.exists(stock):
-            # an lk-stock.bin left by another backup (another unit) must never pass for this one's way back
-            with open(stock, 'rb') as f:
-                same = f.read() == data
-            if not same:
-                print(f'ERROR: {stock} is already there and is not the stock LK of this backup (another unit or '
-                      f'another backup?). Nothing written. Move that file away, or write to another folder with -o.')
+        if kind != 'LK image':
+            stock = os.path.join(os.path.dirname(os.path.abspath(out)), 'lk-stock.bin')
+            if same_file(out, stock):
+                print('ERROR: output would overwrite the stock copy lk-stock.bin (the way back): choose another name')
                 return 1
-            print(f'stock   {stock}  (already there, same as the stock LK of this backup: kept)')
-        else:
-            with open(stock, 'wb') as f:
-                f.write(data)
-            print(f'stock   {stock}  (copy of your stock LK, the way back)')
-    with open(out, 'wb') as f:
-        f.write(lk.data)
+            if os.path.exists(stock):
+                # an lk-stock.bin left by another backup (another unit) must never pass for this one's way back
+                with open(stock, 'rb') as f:
+                    same = f.read() == data
+                if not same:
+                    print(f'ERROR: {stock} is already there and is not the stock LK of this backup (another unit or '
+                          f'another backup?). Nothing written. Move that file away, or write to another folder with -o.')
+                    return 1
+                print(f'stock   {stock}  (already there, same as the stock LK of this backup: kept)')
+            else:
+                write_file(stock, data)
+                print(f'stock   {stock}  (copy of your stock LK, the way back)')
+        write_file(out, lk.data)
+    except OSError as e:
+        print(f'ERROR: {e}\nThe patched LK was not written.')
+        return 1
     print(f'output  {out}  sha256 {hashlib.sha256(lk.data).hexdigest()}')
     print('Flash: SP Flash Tool, Download tab, LK row only. Way back: same with your stock LK.')
     return 0

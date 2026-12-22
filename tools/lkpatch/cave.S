@@ -124,6 +124,7 @@ L_recset:   .word 0
 L_next:     .word 0
 L_rtcread:  .word 0
 L_fastset:  .word 0
+    .hword  0                       @ kept: lkpatch.py embeds these bytes, and the digests of its files are published
 .global marker
 marker:
     .ascii  "LibreHU-LK-patch-1\0\0"
