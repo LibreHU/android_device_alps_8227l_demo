@@ -63,6 +63,10 @@ TARGET_COPY_OUT_VENDOR := vendor
 # 48977600118 of 12/12/2026).
 USE_XML_AUDIO_POLICY_CONF := 1
 
+# Bluetooth of a head unit: Class of Device "Car audio" and A2DP sink (bluetooth/bdroid_buildcfg.h); profiles of the car
+# side in overlay/packages/apps/Bluetooth
+BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR := $(DEVICE_PATH)/bluetooth
+
 # Properties
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 

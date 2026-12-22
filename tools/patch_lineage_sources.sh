@@ -28,6 +28,10 @@
 # 5. system/core (lineage-patches/system_core, 0001): the stock vendor programs load the Android 8.1 libraries of
 #    /system/lib/vndk-27 and vndk-sp-27 (vndk/vndk-27.mk), not those of this LineageOS version, and find the ones
 #    of /vendor/lib/hw, as with the ld.config.txt of the stock system.
+# 6. packages/apps/Bluetooth and frameworks/av, Bluetooth of a head unit: calls through the Autochips path of the audio
+#    HAL (ro.librehu.hfp_atc_keys) with their volume (Set_BT_Phone_Volume), music that takes the audio focus
+#    (ro.librehu.a2dp_sink_auto_focus). audio.primary.ac8227l.so has
+#    these keys. Patches of the AC8257 ROM (android_device_alps_ac8257_demo, lineage-16.0), as is.
 #
 set -e
 MODE=${1:-}
@@ -67,3 +71,11 @@ apply_patch frameworks/native services/surfaceflinger/SurfaceFlinger.cpp librehu
     "$P/frameworks_native/0001-librehu-display-rotation.patch" "rotation of the panel and of the touch"
 apply_patch system/core rootdir/etc/ld.config.vndk_lite.txt vndk-sp-27 \
     "$P/system_core/0001-librehu-vndk-27.patch" "Android 8.1 libraries for the stock vendor"
+apply_patch packages/apps/Bluetooth src/com/android/bluetooth/a2dpsink/A2dpSinkStreamHandler.java \
+    librehu.a2dp_sink_auto_focus "$P/packages_apps_Bluetooth/0001-librehu-a2dp-sink-auto-focus.patch" \
+    "audio focus of the Bluetooth music"
+apply_patch packages/apps/Bluetooth src/com/android/bluetooth/hfpclient/connserv/HfpClientConnection.java \
+    librehuHfpVoipAudioMode "$P/packages_apps_Bluetooth/0002-librehu-hfp-call-audio-autochips.patch" \
+    "Bluetooth calls through the Autochips path"
+apply_patch frameworks/av services/audioflinger/AudioFlinger.cpp librehuBtPhoneVolume \
+    "$P/frameworks_av/0001-librehu-bt-phone-volume.patch" "volume of the Bluetooth calls (Set_BT_Phone_Volume)"

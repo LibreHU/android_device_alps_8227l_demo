@@ -24,6 +24,9 @@ trouvent pas les bibliothèques d'Android 8.1 qu'il leur faut : Android ne peut 
 encore dans une image. Constat fait par simulation du chargeur de bibliothèques, pas sur une unité.
 
 ## Ce que l'arbre reprend du stock
+- Bluetooth côté voiture (musique et appels du téléphone, répertoire) et non côté téléphone : mêmes réglages et correctifs
+  que la ROM AC8257 (`bluetooth/`, `overlay/packages/apps/Bluetooth`, `tools/lineage-patches`) ; le HAL audio stock a les
+  clés `atc_hfp_enable`, `atc_hfp_set_sampling_rate` et `Set_BT_Phone_Volume`. Pas encore essayé ;
 - barre de navigation d'Android : le vendor stock la coupe (`qemu.hw.mainkeys=1`), la ROM la remet au démarrage ;
 - adresses et en-tête du `boot.img` stock, `os_version` 12.0.0 / correctif 2021-10 (TEE) ;
 - `fstab.enableswap` du ramdisk stock (zram 1 Gio, appelé par le `init.ac8227l.rc` du vendor) ;

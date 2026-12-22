@@ -13,6 +13,14 @@ ro.vndk.lite=true
 # Android's brightness (tools/lineage-patches/frameworks_base/0001-librehu-backlight-inverted.patch)
 ro.librehu.backlight_inverted=true
 ro.librehu.backlight_min=255
+# Bluetooth calls (hands-free, car side) through the Autochips path of the audio HAL: the patched Bluetooth app sends
+# atc_hfp_enable / atc_hfp_set_sampling_rate, the keys audio.primary.ac8227l.so knows (it has no hfp_* ones), and keeps
+# the call in MODE_IN_COMMUNICATION (tools/lineage-patches/packages_apps_Bluetooth)
+ro.librehu.hfp_atc_keys=bluetooth
+# AVRCP controller (titles, play / pause of the phone): the new AVRCP profile only has the phone side
+persist.bluetooth.enablenewavrcp=false
+# Bluetooth music: take the audio focus when the phone starts playing, as Android 10 can
+ro.librehu.a2dp_sink_auto_focus=true
 
 # --- DEBUG of the first builds, to remove once the ROM is stable (explained in device.mk and lineage_8227l_demo.mk) ---
 persist.sys.usb.config=adb
