@@ -1,0 +1,22 @@
+LibreHU: give the vendor key service the version of the boot image header
+
+--- a/keymaster_configuration.cpp
++++ b/keymaster_configuration.cpp
+@@ -69,8 +69,16 @@
+     return dev->configure(dev, &config_params);
+ }
+ 
++// LibreHU: version and patch level of the boot image header of the JCAC10003 (stock, LibreHU and TWRP images: 12.0.0,
++// 2021-10, device BoardConfig.mk). The bootloader gives them to the key store of the secure world, and
++// keymaster2_device::configure() must give the same ones: with others it may return an error (hardware/keymaster2.h),
++// the vendor key service then stops, and keystore waits for it forever. The stock system announces "12" as its Android
++// version and thus gives 12.0.0; this one is 8.1.0.
++constexpr uint32_t librehuBootOsVersion = 120000;
++constexpr uint32_t librehuBootOsPatchlevel = 202110;
++
+ keymaster_error_t ConfigureDevice(keymaster2_device_t* dev) {
+-    return ConfigureDevice(dev, GetOsVersion(), GetOsPatchlevel());
++    return ConfigureDevice(dev, librehuBootOsVersion, librehuBootOsPatchlevel);
+ }
+ 
+ uint32_t GetOsVersion(const char* version_str) {

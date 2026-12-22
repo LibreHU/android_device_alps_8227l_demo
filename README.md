@@ -19,9 +19,11 @@ pas essayée.
 | Binder | 32 bits (noyau stock) |
 | Variante | `userdebug` (le LK ajoute `androidboot.selinux=permissive`) |
 
-**Images publiées jusqu'au 22/12/2026 compris (`5c308e5` et avant) : ne pas les installer.** Il leur manque des bibliothèques que les pilotes du
-vendor chargent depuis `/system` (écran, Wi-Fi, GPS) : Android ne peut rien afficher. Corrigé dans l'arbre, pas encore
-dans une image. Constat fait par simulation du chargeur de bibliothèques, pas sur une unité.
+**Images publiées jusqu'au 22/12/2026 compris (`5c308e5` et avant) : ne pas les installer.** L'autoradio redémarre en
+boucle avant Android : il manque à leur politique SELinux trois noms que celle du vendor stock utilise. Il leur manque
+aussi des bibliothèques que les pilotes du vendor chargent depuis `/system` (écran, Wi-Fi, GPS). Corrigé dans l'arbre,
+pas encore dans une image. Constat fait en compilant les politiques avec l'outil de la ROM et par simulation du chargeur
+de bibliothèques, pas sur une unité.
 
 ## Ce que l'arbre reprend du stock
 - bibliothèques Android 8.1 que le vendor stock charge depuis `/system` : dossier `/system/lib/vndk-sp`
@@ -29,7 +31,10 @@ dans une image. Constat fait par simulation du chargeur de bibliothèques, pas s
   (`device.mk`), construites par la ROM. La CI refuse une image où il en manque une
   ([`tools/ci/check_vendor_libs.sh`](tools/ci/check_vendor_libs.sh)) ;
 - barre de navigation d'Android : le vendor stock la coupe (`qemu.hw.mainkeys=1`), la ROM la remet au démarrage ;
-- adresses et en-tête du `boot.img` stock, `os_version` 12.0.0 / correctif 2021-10 (TEE) ;
+- trois domaines SELinux (`hal_dvr`, `hal_iap`, `hal_metalogo`) que la politique du vendor stock attend du système
+  (`sepolicy/`). La CI refuse une image sans eux ([`tools/ci/check_vendor_policy.sh`](tools/ci/check_vendor_policy.sh)) ;
+- adresses et en-tête du `boot.img` stock, `os_version` 12.0.0 / correctif 2021-10 (TEE) ; le service de clés du
+  vendor donne la même version à la TEE, comme sous le stock (`tools/lineage-patches/system_keymaster`) ;
 - `fstab.enableswap` du ramdisk stock (zram 1 Gio, appelé par le `init.ac8227l.rc` du vendor) ;
 - droits et propriétés du `/init.jancar.rc` stock V1.1.21R7 (UART du MCU, `gpios_ioctl`, puce anti-copie, rétroéclairage, `i2c-1` / `i2c-2`, réglages sysfs, `/jancar/config`, logo, CarPlay Bluetooth, SpeedPlay) en groupe `system`, sans ses démons ni ses modes 0666 / 0777 ;
 - calibration tactile d'usine au démarrage (`librehu_touchcal.sh` : matrice de `/jancar/config/pointercal*.xml` → `gt9xx_props`, comme `ivi-services` : `pointercal-<grand>x<petit>.xml` sauf en 1024x600, puis `pointercal.xml`) ;

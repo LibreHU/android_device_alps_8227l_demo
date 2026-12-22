@@ -23,6 +23,10 @@
 #    JCAC10003 (1024 x 600 landscape panel): nothing changes there. LineageOS 15.1 already turns the screen by
 #    ro.sf.hwrotation (SurfaceFlinger mHwOrientation) but not the touch: the patch reads the two LibreHU properties
 #    first and adds the InputReader part of the 16.0 patch.
+# 4. system/keymaster (lineage-patches/system_keymaster, 0001): the vendor key service gives the secure world the
+#    version of the boot image header (12.0.0, 2021-10, as the stock images and BoardConfig.mk), which the bootloader
+#    gives it too, and not 8.1.0. Android asks for the two to match (hardware/keymaster2.h); if the secure world refuses,
+#    the service stops and Android waits for it forever. 16.0 and 17.1 have their own key service (keymaster/).
 #
 set -e
 MODE=${1:-}
@@ -57,3 +61,5 @@ apply_patch frameworks/base services/core/java/com/android/server/lights/LightsS
     "inverted backlight of the Jancar LED driver"
 apply_patch frameworks/native services/surfaceflinger/SurfaceFlinger.cpp librehu.display_rotation \
     "$P/frameworks_native/0001-librehu-display-rotation.patch" "rotation of the panel and of the touch"
+apply_patch system/keymaster keymaster_configuration.cpp librehuBootOsVersion \
+    "$P/system_keymaster/0001-librehu-boot-header-version.patch" "version of the boot image header for the key service"
