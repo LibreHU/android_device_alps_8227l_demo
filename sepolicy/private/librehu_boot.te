@@ -8,4 +8,7 @@ type librehu_boot, domain, coredomain;
 type librehu_boot_exec, exec_type, file_type;
 
 init_daemon_domain(librehu_boot)
+# librehu_touchcal: script started by /system/bin/sh, with "seclabel u:r:librehu_boot:s0" (writes the touch matrix in
+# sysfs, reads /jancar/config: the shell domain has neither right)
+domain_trans(init, shell_exec, librehu_boot)
 permissive librehu_boot;
