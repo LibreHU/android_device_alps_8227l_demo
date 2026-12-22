@@ -32,6 +32,10 @@
 #    HAL (ro.librehu.hfp_atc_keys) with their volume (Set_BT_Phone_Volume), music that takes the audio focus
 #    (ro.librehu.a2dp_sink_auto_focus). audio.primary.ac8227l.so has
 #    these keys. Patches of the AC8257 ROM (android_device_alps_ac8257_demo, lineage-16.0), as is.
+# 7. system/sepolicy, 27.0 mapping file (private/compat and its frozen copy of prebuilts/api/28.0, which the build
+#    compares): names under which the stock vendor policy uses the domains of sepolicy/private/autochips_hal.te.
+#    Without them init compiles no policy and restarts the unit before Android starts. The typeattribute lines are
+#    for the compatibility test of the build, whose reference vendor policy does not know these names.
 #
 set -e
 MODE=${1:-}
@@ -79,3 +83,17 @@ apply_patch packages/apps/Bluetooth src/com/android/bluetooth/hfpclient/connserv
     "Bluetooth calls through the Autochips path"
 apply_patch frameworks/av services/audioflinger/AudioFlinger.cpp librehuBtPhoneVolume \
     "$P/frameworks_av/0001-librehu-bt-phone-volume.patch" "volume of the Bluetooth calls (Set_BT_Phone_Volume)"
+
+for m in system/sepolicy/private/compat/27.0/27.0.cil system/sepolicy/prebuilts/api/28.0/private/compat/27.0/27.0.cil; do
+    [ -f "$m" ] || { echo "not found: $m" >&2; exit 2; }
+    if grep -q '^(typeattributeset hal_metalogo_27_0 ' "$m"; then
+        echo "ok: $m (domains of the stock vendor)"
+    elif [ "$MODE" = --check ]; then
+        echo "to fix: $m (domains of the stock vendor)"; exit 1
+    else
+        for t in hal_dvr hal_iap hal_metalogo; do
+            printf '(typeattribute %s_27_0)\n(typeattributeset %s_27_0 (%s))\n' $t $t $t
+        done >> "$m"
+        echo "fixed: $m (domains of the stock vendor)"
+    fi
+done
