@@ -7,7 +7,7 @@
 #
 # Stops the build when a library that the stock vendor partition loads from /system is not in the image. The vendor
 # (Android 8.1, VNDK-lite) is not rebuilt: a missing library is only seen on the unit, where the GPU driver, the
-# gralloc or the Wi-Fi do not start (all the images before 22/12/2026: no Android 8.1 libraries, black screen).
+# gralloc or the Wi-Fi do not start (all the images up to 22/12/2026 included: no Android 8.1 libraries, black screen).
 # List: vendor-system-libs.txt, paths under /system/lib, made with the linker namespaces of this Android version.
 set -euo pipefail
 SYSTEM=${1:?usage: check_vendor_libs.sh <system folder>}
