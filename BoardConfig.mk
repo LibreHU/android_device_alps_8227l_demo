@@ -65,6 +65,8 @@ TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 
 # SELinux: the vendor policy is the stock one (vendor partition, 27.0 mapping). System side: the mtz_bootok domain.
 BOARD_PLAT_PRIVATE_SEPOLICY_DIR += $(DEVICE_PATH)/sepolicy/private
+# Domains that the stock vendor policy expects from the system (sepolicy/public/autochips_hal.te)
+BOARD_PLAT_PUBLIC_SEPOLICY_DIR += $(DEVICE_PATH)/sepolicy/public
 
 # LineageOS labels fuseblk as vfat (device/lineage/sepolicy/common/private/genfs_contexts) and the stock Jancar
 # vendor policy as sdcardfs (first line of nonplat_sepolicy.cil): at boot secilc refuses the two genfscon, init

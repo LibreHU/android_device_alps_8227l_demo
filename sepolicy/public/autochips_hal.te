@@ -1,0 +1,11 @@
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# hal_dvr, hal_iap, hal_metalogo: domains of three Autochips services of the stock vendor (camera recorder, iAP, boot
+# logo). The policy of the vendor partition (nonplat_sepolicy.cil) uses them without declaring them: on the stock
+# system they belong to the system policy. At boot, init compiles the system and vendor policies together; with a name
+# missing, secilc stops, init loads no policy and restarts the unit before Android starts, again and again.
+# Public policy: the 27.0 mapping file (hal_dvr_27_0...) is made from it, and the vendor policy uses those names.
+type hal_dvr, domain;
+type hal_iap, domain;
+type hal_metalogo, domain;

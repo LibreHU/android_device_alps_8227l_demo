@@ -1,0 +1,6 @@
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Rules of the stock system policy for the Autochips domains (declared in ../public/autochips_hal.te).
+allow { hal_dvr hal_iap hal_metalogo } hal_allocator_default:binder call;
+allow { hal_dvr hal_iap hal_metalogo } hal_allocator_default:fd use;

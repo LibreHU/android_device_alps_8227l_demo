@@ -199,6 +199,8 @@ jobs:
           fi
           # Libraries that the stock vendor loads from /system (the unit would stay on the boot logo without them)
           bash /mnt/lineage/device/alps/8227l_demo/tools/ci/check_vendor_libs.sh "$P/system"
+          # Domains that the SELinux policy of the stock vendor takes from the system (restart loop without them)
+          bash /mnt/lineage/device/alps/8227l_demo/tools/ci/check_vendor_policy.sh "$P/system"
           # Release-keys: framework-res.apk signed with the LibreHU platform key, otacerts.zip = releasekey only
           K=/mnt/lineage/vendor/lineage-priv/keys
           fp() { openssl x509 -noout -fingerprint -sha256 | cut -d= -f2; }
