@@ -8,9 +8,9 @@
 
 Downloads zImage-dtb, BUILD_INFO.txt and release.txt of the release <tag> (public download URLs, retried), checks
 zImage-dtb against the sha256 that BUILD_INFO.txt lists for it (the moving latest-main tag can be replaced between two
-downloads: the three files are fetched again, up to 4 times) and that the kernel is "Linux version 3.18.79+": the
-stock vendor modules (/vendor/lib/modules: Wi-Fi, Bluetooth, GPS, FM) only load with vermagic "3.18.79+ SMP preempt
-mod_unload modversions ARMv7", which the LibreHU kernel keeps with the stock symbol CRCs (docs/AUDIT.md of the kernel).
+downloads: the three files are fetched again, up to 4 times) and that the kernel is "Linux version 3.18.79+", the
+version of the stock kernel. Wi-Fi, Bluetooth, GPS and FM are built into the LibreHU kernel since r79: it refuses the six
+stock modules of /vendor/lib/modules (docs/CONNECTIVITY.md of the kernel).
 Writes <out dir>/kernel (512-byte MediaTek image header "KERNEL" + zImage-dtb, like prebuilt/kernel), version
 (version= of release.txt, e.g. r72-bdd84964a), BUILD_INFO.txt and release.txt. Exit 1 when no checked kernel could be
 fetched."""
@@ -55,7 +55,7 @@ def main():
             continue
         first = info.splitlines()[0] if info else ""
         if not first.startswith("Linux version 3.18.79+ "):
-            sys.exit(f"not a 3.18.79+ kernel (stock vendor modules would not load): {first!r}")
+            sys.exit(f"not a 3.18.79+ kernel (the version of the stock kernel): {first!r}")
         k = data["zImage-dtb"]
         if struct.unpack_from("<I", k, 0)[0] != MTK_MAGIC:
             k = struct.pack("<II32s", MTK_MAGIC, len(k), b"KERNEL").ljust(512, b"\xff") + k
