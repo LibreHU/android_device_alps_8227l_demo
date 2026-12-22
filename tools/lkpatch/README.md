@@ -40,7 +40,9 @@ d'écran « Orange State ». Le patch change donc peu de choses : quelques instr
 - **Risque.** La partition contient aussi un certificat avec l'empreinte du LK d'origine. Une unité dont le secure
   boot est actif refuserait le LK patché et ne démarrerait pas : c'est le preloader qui en décide (jamais, seulement
   si l'unité est verrouillée, ou toujours ; [wiki de kaeru](https://github.com/R0rt1z2/kaeru/wiki/Can-I-use-kaeru-on-my-device%3F)),
-  et son réglage n'a pas été lu sur une UJC201. Écrire **LK seulement**, laisser `lk2` tel quel, et
+  et le LK patché n'a pas encore été essayé. Bon signe : le journal de démarrage d'une UJC201 dit secure boot éteint
+  (`hw sbc: 0`), unité déverrouillée (`lock_state = 0x3`), et ne montre aucun contrôle du LK. À vérifier sur la vôtre
+  avant d'écrire : `adb root`, puis `adb shell cat /proc/pl_lk`. Avec `hw sbc: 1`, ne pas écrire le LK patché. Écrire **LK seulement**, laisser `lk2` tel quel, et
   garder SP Flash Tool et le LK d'origine sous la main.
 
 ## Utilisation
