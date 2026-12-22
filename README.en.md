@@ -20,9 +20,11 @@ CI: `.github/workflows/build-twrp.yml` (Actions tab, "Run workflow"). The build 
 (twrp-9.0 host tools); the image is checked (≤ 16 MiB, stock `boot.img` addresses) and published as the
 `twrp-8227l-build-<n>` prerelease.
 
-## Status (JCAC10003 unit, 2026-12-12)
+## Status (JCAC10003 unit, 2026-12-22)
 **Boots and works** since the fixed build 7 (`nonplat_*contexts` for the stock 8.1 init,
-[docs/RECOVERY.en.md](docs/RECOVERY.en.md)). The features are those of the UJC201 / AC8257 TWRP
+[docs/RECOVERY.en.md](docs/RECOVERY.en.md)). Latest build: **16** (`1db2a89`, 2026-12-16), used on the unit on
+2026-12-17 to install a zip. Fixed after a try on the unit: missing CPU temperature (build 10), inverted brightness
+(build 11). "To check" = in build 16, no report yet. The features are those of the UJC201 / AC8257 TWRP
 ([android_device_alps_ac8257_demo](https://github.com/LibreHU/android_device_alps_ac8257_demo/tree/twrp)), adapted.
 
 | Feature | Status |
@@ -30,12 +32,12 @@ CI: `.github/workflows/build-twrp.yml` (Actions tab, "Run workflow"). The build 
 | Boot from `RECOVERY` (stock kernel, stock init) | OK |
 | 1024 × 600 display, touch (factory calibration `pointercal.xml`) | OK |
 | Jancar MCU (`/dev/ttyMT1`, `/sbin/jacfix`): version, clock, ACC | OK (version `JCMM30-0-2024.06.09_23:12` read) |
-| Status bar: CPU temperature on the left, ACC / handbrake / lights on the right | to check (build 9) |
-| Front panel keys + knob (table learnt by Jancar, `/etc/jac8227l_keys.conf`) | to check (build 9) |
+| Status bar: CPU temperature on the left, ACC / handbrake / lights on the right | to check (build 16) |
+| Front panel keys + knob (table learnt by Jancar, `/etc/jac8227l_keys.conf`) | to check (build 16) |
 | Steering wheel keys | to learn: Advanced > Keys: learn |
-| Key navigation (frame on the active element) | to check (build 9) |
-| Advanced: vehicle / MCU dashboard, MCU info, keys, USB host / PC | to check (build 9) |
-| Texts in 19 languages (all those of TWRP 9.0) | to check (build 9) |
+| Key navigation (frame on the active element) | to check (build 16) |
+| Advanced: vehicle / MCU dashboard, MCU info, keys, USB host / PC | to check (build 16) |
+| Texts in 19 languages (all those of TWRP 9.0) | to check (build 16) |
 | Backup / restore, "System Image" | to check |
 
 Not taken from the UJC201: "Power info" (no input voltage probe known on this board), boot 32 MiB zips (`BOOTIMG` is

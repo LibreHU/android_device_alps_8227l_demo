@@ -9,7 +9,7 @@
  *  - ecran fb0 1024x600 sans rotation ; tactile mtk-tpd (GT9xx) ; cartes empilees : seul Y compte (un axe X
  *    inverse, comme sur certaines dalles Jancar, ne change rien) ;
  *  - TWRP : commande "boot-recovery" dans MISC puis redemarrage simple ; Fastboot : "bootonce-bootloader" dans
- *    MISC (lu seulement par le LK modifie, voir LK-UNLOCK.md du vault / docs/LK.md du noyau). Pas de
+ *    MISC (lu seulement par le LK modifie, voir docs/LK.md du noyau). Pas de
  *    reboot(RESTART2, "recovery"/"bootloader") : le noyau stock poserait alors un drapeau RTC que le LK 21R7
  *    ignore (fastboot) ou ne remet jamais a zero (recovery : recovery a chaque demarrage) ;
  *  - avant de lancer Android, une commande "boot-recovery" / "bootonce-bootloader" restee dans MISC est effacee

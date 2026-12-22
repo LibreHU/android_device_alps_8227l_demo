@@ -2,6 +2,10 @@
 
 *Dérivé du menu UJC201 / AC8257 (`android_device_alps_ac8257_demo`, branche `twrp`, `tools/bootmenu`).*
 
+**Version à jour du menu** (plein écran en 1280 × 720 et 1280 × 800, racine 21R7 ou 80R6 choisie toute seule) :
+[`tools/ac8227l/bootmenu` du noyau](https://github.com/LibreHU/android_kernel_autochips_AC8227L/tree/main/tools/ac8227l/bootmenu),
+celle des ROM. Celle d'ici (1024 × 600) reste dans TWRP (`/sbin/bootmenu`) jusqu'à la prochaine build.
+
 `bootmenu` remplace `/init` dans le ramdisk du `boot.img` stock (le vrai `init` est gardé en `/init.stock`).
 Au démarrage : TWRP / Android / Fastboot sur l'écran 1024 × 600, Android tout seul au bout de 3 s ; un toucher met
 en pause, un toucher sur une carte choisit (sans action : Android au bout d'une minute).
@@ -10,7 +14,7 @@ en pause, un toucher sur une carte choisit (sans action : Android au bout d'une 
 |---|---|
 | TWRP | `boot-recovery` écrit dans `MISC`, puis redémarrage : le LK démarre la partition `RECOVERY` (ce qu'elle contient : TWRP, recovery stock ou `recovery_test` du noyau LibreHU) |
 | Android | `/init.stock` reprend le nom `/init` puis démarre : init, ueventd, watchdogd et SELinux comme le stock |
-| Fastboot | `bootonce-bootloader` écrit dans `MISC`, puis redémarrage : fastboot du LK **modifié** seulement (`lk-fastboot-bcb`, méthode dans le vault) ; un LK stock l'ignore et redémarre Android |
+| Fastboot | `bootonce-bootloader` écrit dans `MISC`, puis redémarrage : fastboot du LK **modifié** seulement ([docs/LK.md du noyau](https://github.com/LibreHU/android_kernel_autochips_AC8227L/blob/main/docs/LK.md)) ; un LK stock l'ignore et redémarre Android |
 
 Pourquoi `MISC` et pas `reboot recovery` / `reboot bootloader` : avec ces commandes, le noyau stock pose un drapeau
 dans la RTC (`arch_reset`). Le LK V1.1.21R7 ignore celui de fastboot (« close Check RTC ») et ne remet jamais à zéro

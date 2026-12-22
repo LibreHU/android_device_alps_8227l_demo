@@ -20,9 +20,11 @@ CI : `.github/workflows/build-twrp.yml` (onglet Actions, « Run workflow »). La
 Ubuntu 18.04 (outils de twrp-9.0) ; l'image est vérifiée (taille ≤ 16 Mio, adresses du `boot.img` stock) puis
 publiée en prerelease `twrp-8227l-build-<n>`.
 
-## État (unité JCAC10003, 12/12/2026)
+## État (unité JCAC10003, 22/12/2026)
 **Démarre et fonctionne** depuis la build 7 corrigée (`nonplat_*contexts` pour l'init stock 8.1,
-[docs/RECOVERY.md](docs/RECOVERY.md), piège 18). Les fonctions sont celles du TWRP UJC201 / AC8257
+[docs/RECOVERY.md](docs/RECOVERY.md), piège 18). Dernière build : **16** (`1db2a89`, 16/12), utilisée sur l'unité le
+17/12 pour installer un zip. Corrigés après essai sur l'unité : température CPU absente (build 10), luminosité inversée
+(build 11). « À vérifier » = dans la build 16, sans retour d'essai. Les fonctions sont celles du TWRP UJC201 / AC8257
 ([android_device_alps_ac8257_demo](https://github.com/LibreHU/android_device_alps_ac8257_demo/tree/twrp)), adaptées.
 
 | Fonction | État |
@@ -30,12 +32,12 @@ publiée en prerelease `twrp-8227l-build-<n>`.
 | Démarrage depuis `RECOVERY` (noyau stock, init stock) | OK |
 | Affichage 1024 × 600, tactile (calibration usine `pointercal.xml`) | OK |
 | MCU Jancar (`/dev/ttyMT1`, `/sbin/jacfix`) : version, horloge, ACC | OK (version `JCMM30-0-2024.06.09_23:12` lue) |
-| Barre d'état : température CPU à gauche, ACC / frein / feux à droite | à vérifier (build 9) |
-| Touches de façade + molette (table apprise par Jancar, `/etc/jac8227l_keys.conf`) | à vérifier (build 9) |
+| Barre d'état : température CPU à gauche, ACC / frein / feux à droite | à vérifier (build 16) |
+| Touches de façade + molette (table apprise par Jancar, `/etc/jac8227l_keys.conf`) | à vérifier (build 16) |
 | Touches au volant | à apprendre : Advanced > Touches : apprentissage |
-| Navigation aux touches (cadre sur l'élément actif) | à vérifier (build 9) |
-| Advanced : tableau de bord véhicule / MCU, infos MCU, touches, USB hôte / PC | à vérifier (build 9) |
-| Textes en 19 langues (toutes celles de TWRP 9.0) | à vérifier (build 9) |
+| Navigation aux touches (cadre sur l'élément actif) | à vérifier (build 16) |
+| Advanced : tableau de bord véhicule / MCU, infos MCU, touches, USB hôte / PC | à vérifier (build 16) |
+| Textes en 19 langues (toutes celles de TWRP 9.0) | à vérifier (build 16) |
 | Sauvegarde / restauration, « System Image » | à vérifier |
 
 Pas repris de l'UJC201 : « Power info » (aucune sonde de tension d'entrée connue sur cette carte), zips boot 32 Mio

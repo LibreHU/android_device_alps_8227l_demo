@@ -45,7 +45,7 @@ jobs:
       contents: write
     steps:
       - name: Check out device tree
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           path: device-tree
 
@@ -171,14 +171,14 @@ jobs:
 
       - name: Upload build log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: twrp-build-log-${{ github.run_number }}
           path: /mnt/twrp/build.log
           if-no-files-found: ignore
 
       - name: Upload recovery artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: twrp-${{ env.DEVICE_NAME }}-${{ github.run_number }}
           path: |
@@ -188,7 +188,7 @@ jobs:
 
       - name: Publish prerelease
         if: github.event_name == 'push' || inputs.publish
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             /mnt/twrp/twrp_8227l.img
@@ -211,11 +211,11 @@ jobs:
             fenêtres, menus Advanced (tableau de bord véhicule / MCU, infos MCU, touches, USB hôte / PC), textes en
             19 langues, navigation au clavier USB, entrée « System Image », `getprop ro.librehu.twrp`.
 
-            NON TESTÉ SUR UNE UNITÉ. Avant de flasher :
+            TWRP démarre sur la JCAC10003 (carte JAC_829C1) depuis la build 7 corrigée ; CETTE build n'est pas encore
+            essayée. Avant de flasher :
             - sauvegarder la partition RECOVERY (SP Flash Tool, onglet Readback uniquement) ;
             - image sans signature Jancar : le LK peut la refuser si sa politique vérifie le recovery (écran rouge) ;
-              le démarrage normal reste intact. Une TWRP non signée a démarré depuis RECOVERY sur une autre AC8227L
-              (pas une Jancar), pas encore essayé sur une JCAC10003.
+              le démarrage normal reste intact. Les TWRP non signées de ce dépôt démarrent sur la JCAC10003 du projet.
             - /init, init.rc et ueventd.rc du recovery stock V1.1.21R7 (l'init de TWRP bloque au coldboot avec le
               noyau stock 3.18 sur une AC8227L).
             Flash : SP Flash Tool, onglet Download, cocher SEULEMENT « RECOVERY » (jamais Format All / Firmware Upgrade),

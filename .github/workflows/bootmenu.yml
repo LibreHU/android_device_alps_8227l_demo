@@ -22,7 +22,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Tools
         run: |
@@ -41,7 +41,7 @@ jobs:
           cp tools/bootmenu/preview/bootmenu.png dist/
           (cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS)
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: bootmenu-8227l-${{ github.sha }}
           path: dist/
