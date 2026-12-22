@@ -33,6 +33,9 @@ find the Android 8.1 libraries they need there: Android cannot show anything. Fi
 Found by simulating the library loader, not on a unit.
 
 ## What the tree takes from stock
+- Bluetooth on the car side (music and calls of the phone, phone book) and not on the phone side: same settings and patches
+  as the AC8257 ROM (`bluetooth/`, `overlay/packages/apps/Bluetooth`, `tools/lineage-patches`); the stock audio HAL has the
+  keys `atc_hfp_enable`, `atc_hfp_set_sampling_rate` and `Set_BT_Phone_Volume`. Not tried yet;
 - Android navigation bar: the stock vendor turns it off (`qemu.hw.mainkeys=1`), the ROM turns it back on (`PRODUCT_PRODUCT_PROPERTIES`, read last);
 - stock `boot.img` addresses and header, `os_version` 12.0.0 / patch 2021-10 (TEE);
 - `fstab.enableswap` of the stock ramdisk (1 GiB zram, used by the vendor's `init.ac8227l.rc`);

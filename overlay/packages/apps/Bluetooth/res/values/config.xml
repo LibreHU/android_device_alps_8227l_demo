@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 LibreHU
+     SPDX-License-Identifier: AGPL-3.0-or-later
+
+     Bluetooth profiles of a head unit, those of the reference car of Android (packages/services/Car,
+     car_product/overlay/packages/apps/Bluetooth), as on the AC8257 ROM: the unit is the car side, not a phone.
+     Class of Device and A2DP sink of the native stack: bluetooth/bdroid_buildcfg.h.
+-->
+<resources>
+    <!-- Phone roles, off -->
+    <bool name="profile_supported_a2dp">false</bool>
+    <bool name="profile_supported_hs_hfp">false</bool>
+    <bool name="profile_supported_pbap">false</bool>
+    <bool name="profile_supported_map">false</bool>
+    <bool name="enable_phone_policy">false</bool>
+
+    <!-- Car roles: calls (HFP client, linked to Telecom as the LibreHU dialer expects), music (A2DP sink, AVRCP
+         controller), phone book and messages (PBAP and MAP clients), tethering (PAN) -->
+    <bool name="profile_supported_hfpclient">true</bool>
+    <bool name="hfp_client_connection_service_enabled">true</bool>
+    <bool name="profile_supported_avrcp_controller">true</bool>
+    <bool name="profile_supported_a2dp_sink">true</bool>
+    <bool name="profile_supported_pbapclient">true</bool>
+    <bool name="profile_supported_pan">true</bool>
+    <bool name="profile_supported_mapmce">true</bool>
+
+    <!-- Remotes, keyboards, gamepads (HID host) and file transfer (OPP): off on the reference car, kept here -->
+    <bool name="profile_supported_hid_host">true</bool>
+    <bool name="profile_supported_opp">true</bool>
+
+    <!-- Music: the head unit takes the audio focus when the phone starts playing (A2dpSinkStreamHandler); without
+         it the sound of the phone is dropped. -->
+    <bool name="a2dp_sink_automatically_request_audio_focus">true</bool>
+</resources>
