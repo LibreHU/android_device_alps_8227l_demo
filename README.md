@@ -19,7 +19,7 @@ pas essayée.
 | Binder | 32 bits (noyau stock) |
 | Variante | `userdebug` (le LK ajoute `androidboot.selinux=permissive`) |
 
-**Images publiées avant le 22/12/2026 : ne pas les installer.** Il leur manque des bibliothèques que les pilotes du
+**Images publiées jusqu'au 22/12/2026 compris (`5c308e5` et avant) : ne pas les installer.** Il leur manque des bibliothèques que les pilotes du
 vendor chargent depuis `/system` (écran, Wi-Fi, GPS) : Android ne peut rien afficher. Corrigé dans l'arbre, pas encore
 dans une image. Constat fait par simulation du chargeur de bibliothèques, pas sur une unité.
 

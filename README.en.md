@@ -19,7 +19,7 @@ tried there.
 | Binder | 32-bit (stock kernel) |
 | Variant | `userdebug` (the LK adds `androidboot.selinux=permissive`) |
 
-**Images published before 22/12/2026: do not install them.** They lack libraries that the vendor drivers load from
+**Images published up to and including 22/12/2026 (`5c308e5` and older): do not install them.** They lack libraries that the vendor drivers load from
 `/system` (screen, Wi-Fi, GPS): Android cannot display anything. Fixed in the tree, not in an image yet. Found by
 simulating the library loader, not on a unit.
 
