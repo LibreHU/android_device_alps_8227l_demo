@@ -6,6 +6,22 @@
 # adb-carnet, daemon_service, sd_link), adb over TCP, "setenforce 0" at boot_completed, /data/update 0777 and the
 # 0666 /dev/input/event1 and event2.
 
+# MediaTek crash daemon of the stock vendor, replaced by a command that does nothing: its SELinux domain belongs to the
+# stock system, init refuses to start it here. The first definition of a service wins, /system is read before /vendor.
+service aee_aedv /system/bin/sh -c :
+    user shell
+    group shell
+    oneshot
+    disabled
+    seclabel u:r:shell:s0
+
+service aeev-reinit /system/bin/sh -c :
+    user shell
+    group shell
+    oneshot
+    disabled
+    seclabel u:r:shell:s0
+
 # Navigation bar: /vendor/build.prop of the stock vendor has qemu.hw.mainkeys=1 (the Jancar system draws its own
 # buttons), which wins over config_showNavigationBar of the overlay (PhoneWindowManager.java) and leaves LineageOS
 # without any Back / Home button. The build.prop files are read in "on post-fs", the zygote starts after post-fs-data.
@@ -90,7 +106,7 @@ service librehu_touchcal /system/bin/sh /system/bin/librehu_touchcal.sh
     group root
     oneshot
     disabled
-    seclabel u:r:shell:s0
+    seclabel u:r:librehu_boot:s0
 
 # Set by the stock /init.jancar.rc once the boot is complete
 on property:sys.boot_completed=1

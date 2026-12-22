@@ -33,6 +33,8 @@ de bibliothèques, pas sur une unité.
 - barre de navigation d'Android : le vendor stock la coupe (`qemu.hw.mainkeys=1`), la ROM la remet au démarrage ;
 - trois domaines SELinux (`hal_dvr`, `hal_iap`, `hal_metalogo`) que la politique du vendor stock attend du système
   (`sepolicy/`). La CI refuse une image sans eux ([`tools/ci/check_vendor_policy.sh`](tools/ci/check_vendor_policy.sh)) ;
+- une étiquette SELinux pour tous les fichiers du vendor stock, et un domaine pour chaque service de démarrage de la ROM
+  (contrôlés par le même script) ; le démon de plantage MediaTek du vendor (`aee_aedv`) n'est pas lancé ;
 - adresses et en-tête du `boot.img` stock, `os_version` 12.0.0 / correctif 2021-10 (TEE) ; le service de clés du
   vendor donne la même version à la TEE, comme sous le stock (`tools/lineage-patches/system_keymaster`) ;
 - `fstab.enableswap` du ramdisk stock (zram 1 Gio, appelé par le `init.ac8227l.rc` du vendor) ;
