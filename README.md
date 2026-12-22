@@ -28,15 +28,19 @@ Autochips **AC8227L** de la famille MediaTek MT8127, 4 × Cortex-A7, Mali-450, �
 | Binder | 32 bits (noyau stock) |
 | Variante | `userdebug` (le LK ajoute `androidboot.selinux=permissive`) |
 
-**Images publiées jusqu'au 22/12/2026 compris (`845c610` et avant) : ne pas les installer.** Les pilotes du vendor (écran, son, Wi-Fi, caméra) n'y
-trouvent pas les bibliothèques d'Android 8.1 qu'il leur faut : Android ne peut rien afficher. Corrigé dans l'arbre, pas
-encore dans une image. Constat fait par simulation du chargeur de bibliothèques, pas sur une unité.
+**Images publiées jusqu'au 22/12/2026 compris (`845c610` et avant) : ne pas les installer.** L'autoradio redémarre en
+boucle avant Android : il manque à leur politique SELinux trois noms que celle du vendor stock utilise. Les pilotes du
+vendor (écran, son, Wi-Fi, caméra) n'y trouvent pas non plus les bibliothèques Android 8.1 qu'il leur faut. Corrigé dans
+l'arbre, pas encore dans une image. Constat fait en compilant les politiques comme l'autoradio et par simulation du
+chargeur de bibliothèques, pas sur une unité.
 
 ## Ce que l'arbre reprend du stock
 - Bluetooth côté voiture (musique et appels du téléphone, répertoire) et non côté téléphone : mêmes réglages et correctifs
   que la ROM AC8257 (`bluetooth/`, `overlay/packages/apps/Bluetooth`, `tools/lineage-patches`) ; le HAL audio stock a les
   clés `atc_hfp_enable`, `atc_hfp_set_sampling_rate` et `Set_BT_Phone_Volume`. Pas encore essayé ;
 - barre de navigation d'Android : le vendor stock la coupe (`qemu.hw.mainkeys=1`), la ROM la remet (`PRODUCT_PRODUCT_PROPERTIES`, lu en dernier) ;
+- trois domaines SELinux (`hal_dvr`, `hal_iap`, `hal_metalogo`) que la politique du vendor stock attend du système
+  (`sepolicy/`). La CI refuse une image sans eux ([`tools/ci/check_vendor_policy.sh`](tools/ci/check_vendor_policy.sh)) ;
 - adresses et en-tête du `boot.img` stock, `os_version` 12.0.0 / correctif 2021-10 (TEE) ;
 - `fstab.enableswap` du ramdisk stock (zram 1 Gio, appelé par le `init.ac8227l.rc` du vendor) ;
 - droits et propriétés du `/init.jancar.rc` stock V1.1.21R7 (UART du MCU, `gpios_ioctl`, puce anti-copie, rétroéclairage, `i2c-1` / `i2c-2`, réglages sysfs, `/jancar/config`, logo, CarPlay Bluetooth, SpeedPlay) en groupe `system`, sans ses démons ni ses modes 0666 / 0777 ;

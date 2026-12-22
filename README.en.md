@@ -28,15 +28,19 @@ LineageOS 17.1 tree (Android 10, on the stock Android 8.1 vendor) for the Jancar
 | Binder | 32-bit (stock kernel) |
 | Variant | `userdebug` (the LK adds `androidboot.selinux=permissive`) |
 
-**Images published up to and including 22/12/2026 (`845c610` and older): do not install them.** The vendor drivers (display, sound, Wi-Fi, camera) do not
-find the Android 8.1 libraries they need there: Android cannot show anything. Fixed in the tree, not in an image yet.
-Found by simulating the library loader, not on a unit.
+**Images published up to and including 22/12/2026 (`845c610` and older): do not install them.** The unit restarts again
+and again before Android starts: their SELinux policy lacks three names that the policy of the stock vendor uses. The
+vendor drivers (display, sound, Wi-Fi, camera) do not find the Android 8.1 libraries they need there either. Fixed in the
+tree, not in an image yet. Found by compiling the policies as the unit does and by simulating the library loader, not on a
+unit.
 
 ## What the tree takes from stock
 - Bluetooth on the car side (music and calls of the phone, phone book) and not on the phone side: same settings and patches
   as the AC8257 ROM (`bluetooth/`, `overlay/packages/apps/Bluetooth`, `tools/lineage-patches`); the stock audio HAL has the
   keys `atc_hfp_enable`, `atc_hfp_set_sampling_rate` and `Set_BT_Phone_Volume`. Not tried yet;
 - Android navigation bar: the stock vendor turns it off (`qemu.hw.mainkeys=1`), the ROM turns it back on (`PRODUCT_PRODUCT_PROPERTIES`, read last);
+- three SELinux domains (`hal_dvr`, `hal_iap`, `hal_metalogo`) that the policy of the stock vendor expects from the
+  system (`sepolicy/`). The CI refuses an image without them ([`tools/ci/check_vendor_policy.sh`](tools/ci/check_vendor_policy.sh));
 - stock `boot.img` addresses and header, `os_version` 12.0.0 / patch 2021-10 (TEE);
 - `fstab.enableswap` of the stock ramdisk (1 GiB zram, used by the vendor's `init.ac8227l.rc`);
 - permissions and properties of the stock V1.1.21R7 `/init.jancar.rc` (MCU UART, `gpios_ioctl`, anti-copy chip, backlight, `i2c-1` / `i2c-2`, sysfs knobs, `/jancar/config`, logo, Bluetooth CarPlay, SpeedPlay) with group `system`, without its daemons or 0666 / 0777 modes;

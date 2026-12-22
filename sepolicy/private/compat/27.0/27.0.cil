@@ -1,0 +1,12 @@
+; Copyright 2026 LibreHU
+; SPDX-License-Identifier: AGPL-3.0-or-later
+;
+; Added by the build to the 27.0 mapping file of the system, module 27.0.board.compat.map of system/sepolicy: names under
+; which the stock vendor policy uses the domains of ../../autochips_hal.te. The typeattribute lines are for the
+; compatibility test of the build, whose reference vendor policy does not know these names.
+(typeattribute hal_dvr_27_0)
+(typeattributeset hal_dvr_27_0 (hal_dvr))
+(typeattribute hal_iap_27_0)
+(typeattributeset hal_iap_27_0 (hal_iap))
+(typeattribute hal_metalogo_27_0)
+(typeattributeset hal_metalogo_27_0 (hal_metalogo))
