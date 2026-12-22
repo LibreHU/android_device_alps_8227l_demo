@@ -1,0 +1,5 @@
+# Folders that the fstab of the stock vendor partition mounts at boot (vendor/etc/fstab.ac8227l, firmware V1.1.21R7),
+# without those of the first stage (/system, /vendor) and the raw partitions. One per line.
+/cache
+/data
+/jancar

@@ -5,3 +5,6 @@
 /system/bin/librehu_userapps    u:object_r:librehu_boot_exec:s0
 /system/bin/librehu_bootlog    u:object_r:librehu_boot_exec:s0
 /system/bin/librehu_rotation    u:object_r:librehu_boot_exec:s0
+# Empty folder of the root of the system image, mount point (BoardConfig.mk, BOARD_ROOT_EXTRA_FOLDERS): the image
+# builder wants a label for each file. The mounted partition keeps its own labels.
+/jancar    u:object_r:rootfs:s0

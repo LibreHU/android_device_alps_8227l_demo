@@ -35,6 +35,13 @@ TARGET_USES_64_BIT_BINDER := false
 # here on purpose.
 TARGET_FLATTEN_APEX := true
 
+# Android 10 boots with the system image as "/", read-only: fs_mgr cannot create a missing mount point there. The fstab
+# of the stock vendor mounts the "jancar" partition on /jancar; without the folder that mount fails, mount_all returns
+# an error, init never triggers "nonencrypted" and never sets ro.crypto.state: no zygote, the unit stays on the boot
+# logo (system/core of Android 10: fs_mgr/fs_mgr.cpp, init/builtins.cpp). /cache and /data are created by the build.
+# Label: sepolicy/private/file_contexts. The CI compares the folders with tools/ci/vendor-mount-points.txt.
+BOARD_ROOT_EXTRA_FOLDERS := jancar
+
 # Kernel: stock 3.18.79 (Android 10 accepts 3.18 for a device upgraded from an older Android) of V1.1.21R7, the firmware of the stock vendor (its modules need it: prebuilt/README.md);
 # it only unpacks gzip ramdisks.
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/kernel
