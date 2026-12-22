@@ -19,7 +19,7 @@ tried there.
 | Binder | 32-bit (stock kernel) |
 | Variant | `userdebug` (the LK adds `androidboot.selinux=permissive`) |
 
-**Images published before 22/12/2026: do not install them.** The vendor drivers (display, sound, Wi-Fi, camera) do not
+**Images published up to and including 22/12/2026 (`dd73d03` and older): do not install them.** The vendor drivers (display, sound, Wi-Fi, camera) do not
 find the Android 8.1 libraries they need there: Android cannot show anything. Fixed in the tree, not in an image yet.
 Found by simulating the library loader, not on a unit.
 
