@@ -19,7 +19,16 @@ pas essayée.
 | Binder | 32 bits (noyau stock) |
 | Variante | `userdebug` (le LK ajoute `androidboot.selinux=permissive`) |
 
+**Images publiées avant le 22/12/2026 : ne pas les installer.** Il leur manque des bibliothèques que les pilotes du
+vendor chargent depuis `/system` (écran, Wi-Fi, GPS) : Android ne peut rien afficher. Corrigé dans l'arbre, pas encore
+dans une image. Constat fait par simulation du chargeur de bibliothèques, pas sur une unité.
+
 ## Ce que l'arbre reprend du stock
+- bibliothèques Android 8.1 que le vendor stock charge depuis `/system` : dossier `/system/lib/vndk-sp`
+  ([`vndk/`](vndk/Android.mk)), `libion`, `libyuv`, `libxml2`, `libcurl`, interfaces HIDL du Wi-Fi et de l'USB
+  (`device.mk`), construites par la ROM. La CI refuse une image où il en manque une
+  ([`tools/ci/check_vendor_libs.sh`](tools/ci/check_vendor_libs.sh)) ;
+- barre de navigation d'Android : le vendor stock la coupe (`qemu.hw.mainkeys=1`), la ROM la remet au démarrage ;
 - adresses et en-tête du `boot.img` stock, `os_version` 12.0.0 / correctif 2021-10 (TEE) ;
 - `fstab.enableswap` du ramdisk stock (zram 1 Gio, appelé par le `init.ac8227l.rc` du vendor) ;
 - droits et propriétés du `/init.jancar.rc` stock V1.1.21R7 (UART du MCU, `gpios_ioctl`, puce anti-copie, rétroéclairage, `i2c-1` / `i2c-2`, réglages sysfs, `/jancar/config`, logo, CarPlay Bluetooth, SpeedPlay) en groupe `system`, sans ses démons ni ses modes 0666 / 0777 ;

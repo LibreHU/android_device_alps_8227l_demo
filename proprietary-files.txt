@@ -3,7 +3,8 @@
 #
 # Stock /system libraries that the stock JCAC10003 vendor partition links against and that LineageOS does not build
 # (the vendor is VNDK-lite: its libraries load these from /system/lib). Found with readelf on every ELF of the stock
-# vendor (NEEDED not in the vendor and not an AOSP library), then their own NEEDED.
+# vendor (NEEDED not in the vendor and not an AOSP library), then their own NEEDED. The AOSP libraries it needs are
+# built by the ROM: PRODUCT_PACKAGES in device.mk and vndk/.
 # extract-files.sh takes them from a device (adb) or a dumped /system. Set taken from a JCAC10003 V1.1.21R7 unit.
 
 # Audio HAL (audio.primary.ac8227l.so, audio.usb.ac8227l.so) and engineering-mode audio

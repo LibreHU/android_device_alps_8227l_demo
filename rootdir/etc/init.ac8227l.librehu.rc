@@ -5,6 +5,13 @@
 # group system instead of the world-writable modes, and without the Jancar daemons (preinstall, jaccopyfile, timash,
 # adb-carnet, daemon_service, sd_link), adb over TCP, "setenforce 0" at boot_completed, /data/update 0777 and the
 # 0666 /dev/input/event1 and event2.
+
+# Navigation bar: /vendor/build.prop of the stock vendor has qemu.hw.mainkeys=1 (the Jancar system draws its own
+# buttons), which wins over config_showNavigationBar of the overlay (PhoneWindowManager.java) and leaves LineageOS
+# without any Back / Home button. The build.prop files are read in "on post-fs", the zygote starts after post-fs-data.
+on post-fs-data
+    setprop qemu.hw.mainkeys 0
+
 on boot
     # MCU / CAN box UARTs
     chown system system /dev/ttyMT0

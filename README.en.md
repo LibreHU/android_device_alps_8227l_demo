@@ -19,7 +19,16 @@ tried there.
 | Binder | 32-bit (stock kernel) |
 | Variant | `userdebug` (the LK adds `androidboot.selinux=permissive`) |
 
+**Images published before 22/12/2026: do not install them.** They lack libraries that the vendor drivers load from
+`/system` (screen, Wi-Fi, GPS): Android cannot display anything. Fixed in the tree, not in an image yet. Found by
+simulating the library loader, not on a unit.
+
 ## What the tree takes from stock
+- Android 8.1 libraries that the stock vendor loads from `/system`: folder `/system/lib/vndk-sp`
+  ([`vndk/`](vndk/Android.mk)), `libion`, `libyuv`, `libxml2`, `libcurl`, HIDL interfaces of Wi-Fi and USB
+  (`device.mk`), built by the ROM. The CI refuses an image that lacks one of them
+  ([`tools/ci/check_vendor_libs.sh`](tools/ci/check_vendor_libs.sh));
+- Android navigation bar: the stock vendor turns it off (`qemu.hw.mainkeys=1`), the ROM turns it back on at boot;
 - stock `boot.img` addresses and header, `os_version` 12.0.0 / patch 2021-10 (TEE);
 - `fstab.enableswap` of the stock ramdisk (1 GiB zram, used by the vendor's `init.ac8227l.rc`);
 - permissions and properties of the stock V1.1.21R7 `/init.jancar.rc` (MCU UART, `gpios_ioctl`, anti-copy chip, backlight, `i2c-1` / `i2c-2`, sysfs knobs, `/jancar/config`, logo, Bluetooth CarPlay, SpeedPlay) with group `system`, without its daemons or 0666 / 0777 modes;

@@ -12,6 +12,28 @@ PRODUCT_SHIPPING_API_LEVEL := 27
 # System-side blobs the stock vendor links against (proprietary-files.txt)
 $(call inherit-product-if-exists, vendor/jancar/8227l_demo/8227l_demo-vendor.mk)
 
+# Libraries of the stock vendor that AOSP can build but only installs on request (checked after each build by
+# tools/ci/check_vendor_libs.sh):
+# - vndk-sp (vndk/): /system/lib/vndk-sp, for the GPU driver, gralloc and the graphics mapper inside the system
+#   processes; without it libGLES_mali.so is refused by the linker and SurfaceFlinger aborts;
+# - libion: gralloc, hwcomposer, video codecs, camera, reverse camera; libyuv: camera; libcurl: GPS (mnld);
+#   libxml2: iAP2 service;
+# - HIDL interfaces of the vendor services for Wi-Fi, wpa_supplicant and USB.
+PRODUCT_PACKAGES += \
+    vndk-sp \
+    libcurl \
+    libion \
+    libxml2 \
+    libyuv \
+    android.hardware.usb@1.0 \
+    android.hardware.wifi@1.0 \
+    android.hardware.wifi@1.1 \
+    android.hardware.wifi.supplicant@1.0
+
+# Bluetooth audio module named by the audio policy of the vendor (in /system/lib/hw on the stock system too)
+PRODUCT_PACKAGES += \
+    audio.a2dp.default
+
 PRODUCT_CHARACTERISTICS := tablet
 PRODUCT_AAPT_CONFIG := normal mdpi
 PRODUCT_AAPT_PREF_CONFIG := mdpi
@@ -50,10 +72,9 @@ PRODUCT_COPY_FILES += \
 # Head unit declared to LibreHU-service (core/platform/PlatformMatcher.kt): it takes the Jancar JCAC10003 profile
 # (MCU profile jancar-jc-8227l, /dev/ttyMT1) without the automatic detection, as the UJC201 ROM does with
 # jancar-ujc201. Read before the service's RRO strings and /vendor/etc/librehu/platform.json; a choice made by hand in
-# the service wins. Only believed while the profile's "all" conditions hold (ro.board.platform=ac8227l). Vault:
-# docs/service-declaration-plateforme.md.
+# the service wins. Only believed while the profile's "all" conditions hold (ro.board.platform=ac8227l).
+# ro.librehu.platform is in system.prop.
 PRODUCT_PROPERTY_OVERRIDES += \
-    ro.librehu.platform=jancar-jcac10003 \
     ro.librehu.mcu=jancar-jc-8227l
 
 # --- DEBUG of the first builds (owner's request, 13/12/2026: adb and as many logs as possible; to remove once the ROM
