@@ -36,13 +36,14 @@ Its LK is already unlocked, already clears the `reboot bootloader` and `reboot r
   Jancar's system back by itself.
 - Under Jancar's Android this search is a rescue: do not patch, or use `--keep-counter`. An update requested by Android
   (index `0x101F2`) still works.
-- **Risk.** The partition also holds a certificate with the hash of the stock LK. A unit with secure boot on would
-  refuse the patched LK and not start: the preloader decides (never, only on a locked unit, or always;
-  [kaeru wiki](https://github.com/R0rt1z2/kaeru/wiki/Can-I-use-kaeru-on-my-device%3F)), and the
-  patched LK has not been tried yet. A good sign: the boot log of one UJC201 says secure boot off (`hw sbc: 0`), unit
-  unlocked (`lock_state = 0x3`), and shows no check of the LK. Check yours before writing: `adb root`, then
-  `adb shell cat /proc/pl_lk`. With `hw sbc: 1`, do not write the patched LK. Write **LK only**, leave `lk2` as it is, and keep SP Flash Tool and the stock LK
-  at hand.
+- **Risk.** The patched LK has not started on a UJC201 yet. The partition also holds a certificate with the hash of the
+  stock LK, and the preloader decides whether to check it
+  ([kaeru wiki](https://github.com/R0rt1z2/kaeru/wiki/Can-I-use-kaeru-on-my-device%3F)).
+  The preloader of one UJC201 was read: it never checks the LK, on a locked or an unlocked unit. Another preloader may be
+  set differently: `adb root`, then `adb shell cat /proc/pl_lk`. If a line contains `cert verify, part = lk`, do not
+  write the patched LK.
+- Write **LK only**. `lk2` is not a fallback: the preloader does not try it when `lk` fails. Keep SP Flash Tool and the
+  stock LK at hand.
 
 ## Use
 

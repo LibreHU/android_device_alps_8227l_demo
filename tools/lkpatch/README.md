@@ -37,13 +37,14 @@ d'écran « Orange State ». Le patch change donc peu de choses : quelques instr
   `jac.upd` remettrait toute seule le système de Jancar.
 - Sous l'Android de Jancar, cette recherche est un secours : ne pas patcher, ou utiliser `--keep-counter`. Une mise à
   jour demandée par Android (index `0x101F2`) marche toujours.
-- **Risque.** La partition contient aussi un certificat avec l'empreinte du LK d'origine. Une unité dont le secure
-  boot est actif refuserait le LK patché et ne démarrerait pas : c'est le preloader qui en décide (jamais, seulement
-  si l'unité est verrouillée, ou toujours ; [wiki de kaeru](https://github.com/R0rt1z2/kaeru/wiki/Can-I-use-kaeru-on-my-device%3F)),
-  et le LK patché n'a pas encore été essayé. Bon signe : le journal de démarrage d'une UJC201 dit secure boot éteint
-  (`hw sbc: 0`), unité déverrouillée (`lock_state = 0x3`), et ne montre aucun contrôle du LK. À vérifier sur la vôtre
-  avant d'écrire : `adb root`, puis `adb shell cat /proc/pl_lk`. Avec `hw sbc: 1`, ne pas écrire le LK patché. Écrire **LK seulement**, laisser `lk2` tel quel, et
-  garder SP Flash Tool et le LK d'origine sous la main.
+- **Risque.** Le LK patché n'a pas encore démarré sur une UJC201. La partition contient aussi un certificat avec
+  l'empreinte du LK d'origine, et c'est le preloader qui décide s'il le contrôle
+  ([wiki de kaeru](https://github.com/R0rt1z2/kaeru/wiki/Can-I-use-kaeru-on-my-device%3F)).
+  Celui d'une UJC201 a été lu : il ne vérifie jamais le LK, unité verrouillée ou non. Un autre preloader peut être réglé
+  autrement : `adb root`, puis `adb shell cat /proc/pl_lk`. Si une ligne contient `cert verify, part = lk`, ne pas écrire
+  le LK patché.
+- Écrire **LK seulement**. `lk2` n'est pas un secours : le preloader ne l'essaie pas quand `lk` échoue. Garder SP Flash
+  Tool et le LK d'origine sous la main.
 
 ## Utilisation
 
