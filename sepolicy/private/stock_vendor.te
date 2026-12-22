@@ -1,0 +1,11 @@
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# What the stock vendor partition (Android 8.1) expects from the system policy, besides autochips_hal.te.
+
+# Label of /vendor/bin/aee_aedv in the vendor image. The program is not started (init.ac8227l.librehu.rc): the type only
+# makes the label of the file known to the kernel.
+type aee_aedv_exec, vendor_file_type, file_type;
+
+# The graphics memory service reads /proc, as on the stock system
+allow hal_graphics_allocator proc:file r_file_perms;

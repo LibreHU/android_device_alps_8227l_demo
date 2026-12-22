@@ -6,9 +6,19 @@
 # adb-carnet, daemon_service, sd_link), adb over TCP, "setenforce 0" at boot_completed, /data/update 0777 and the
 # 0666 /dev/input/event1 and event2.
 
-# MediaTek crash daemon of the stock vendor: linked with liblog functions that Android 10 no longer has, it would
-# fail and be started again every 5 seconds. The first definition of a service wins, /system is read before /vendor.
-service aee_aedv /system/bin/true
+# MediaTek crash daemon of the stock vendor, replaced by a command that does nothing: linked with liblog functions that
+# Android 10 no longer has, it would fail and be started again every 5 seconds. The first definition of a service wins,
+# /system is read before /vendor.
+service aee_aedv /system/bin/sh -c :
+    user shell
+    group shell
+    oneshot
+    disabled
+    seclabel u:r:shell:s0
+
+service aeev-reinit /system/bin/sh -c :
+    user shell
+    group shell
     oneshot
     disabled
     seclabel u:r:shell:s0
@@ -91,7 +101,7 @@ service librehu_touchcal /system/bin/sh /system/bin/librehu_touchcal.sh
     group root
     oneshot
     disabled
-    seclabel u:r:shell:s0
+    seclabel u:r:librehu_boot:s0
 
 # Set by the stock /init.jancar.rc once the boot is complete
 on property:sys.boot_completed=1
