@@ -28,7 +28,7 @@ Autochips **AC8227L** de la famille MediaTek MT8127, 4 × Cortex-A7, Mali-450, �
 | Binder | 32 bits (noyau stock) |
 | Variante | `userdebug` (le LK ajoute `androidboot.selinux=permissive`) |
 
-**Images publiées avant le 22/12/2026 : ne pas les installer.** Les pilotes du vendor (écran, son, Wi-Fi, caméra) n'y
+**Images publiées jusqu'au 22/12/2026 compris (`845c610` et avant) : ne pas les installer.** Les pilotes du vendor (écran, son, Wi-Fi, caméra) n'y
 trouvent pas les bibliothèques d'Android 8.1 qu'il leur faut : Android ne peut rien afficher. Corrigé dans l'arbre, pas
 encore dans une image. Constat fait par simulation du chargeur de bibliothèques, pas sur une unité.
 
