@@ -13,11 +13,14 @@ set -euo pipefail
 SYSTEM=${1:?usage: check_patches.sh <system folder> <lib folder of the vendor blobs>}
 BLOBS=${2:?missing: lib folder of the vendor blobs}
 bad=0 total=0
+has() { # has <text> <file>; the code of an APK or JAR is compressed: look inside classes*.dex
+    case "$2" in *.apk|*.jar) unzip -p "$2" 'classes*.dex' 2>/dev/null | grep -caF -- "$1" >/dev/null ;; *) grep -qaF -- "$1" "$2" ;; esac
+}
 need() { # need <error|warn> <text> <file under /system>... (one of them is enough)
     local level=$1 text=$2 f; shift 2
     total=$((total + 1))
     for f in "$@"; do
-        if [ -f "$SYSTEM/$f" ] && grep -qaF -- "$text" "$SYSTEM/$f"; then echo "ok: \"$text\" in /system/$f"; return; fi
+        if [ -f "$SYSTEM/$f" ] && has "$text" "$SYSTEM/$f"; then echo "ok: \"$text\" in /system/$f"; return; fi
     done
     if [ "$level" = warn ]; then echo "::warning::\"$text\" not found in: $*"; return; fi
     echo "::error::\"$text\" is not in: $* (patch not built?)"; bad=$((bad + 1))
@@ -27,8 +30,8 @@ need error persist.librehu.display_rotation lib/libsurfaceflinger.so
 need error persist.librehu.display_rotation lib/libinputreader.so
 need error ro.librehu.backlight_inverted $SERVICES
 need error "size not checked" lib/libbluetooth.so
-need warn Set_BT_Phone_Volume lib/libaudioflinger.so
-need warn "is in the manifest but not registered" lib/libcameraservice.so
+need error Set_BT_Phone_Volume lib/libaudioflinger.so
+need error "is in the manifest but not registered" lib/libcameraservice.so
 # The stock copies of vndk/vndk-27.mk, not those of the AOSP snapshot, whose Android.bp installs the same files (hidden by
 # tools/patch_lineage_sources.sh). Another copy would mean the MediaTek changes are lost (binder, gui, stagefright).
 [ -s "$BLOBS/vndk-27/libbinder.so" ] || { echo "::error::$BLOBS/vndk-27 not found"; exit 1; }

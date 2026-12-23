@@ -30,9 +30,12 @@ Autochips **AC8227L** de la famille MediaTek MT8127, 4 × Cortex-A7, Mali-450, �
 
 **Images publiées jusqu'au 22/12/2026 compris (`845c610` et avant) : ne pas les installer.** L'autoradio redémarre en
 boucle avant Android : il manque à leur politique SELinux trois noms que celle du vendor stock utilise. Les pilotes du
-vendor (écran, son, Wi-Fi, caméra) n'y trouvent pas non plus les bibliothèques Android 8.1 qu'il leur faut. Corrigé dans
-l'arbre, pas encore dans une image. Constat fait en compilant les politiques comme l'autoradio et par simulation du
-chargeur de bibliothèques, pas sur une unité.
+vendor (écran, son, Wi-Fi, caméra) n'y trouvent pas non plus les bibliothèques Android 8.1 qu'il leur faut. Constat fait en
+compilant les politiques comme l'autoradio et par simulation du chargeur de bibliothèques, pas sur une unité.
+
+**Première image corrigée : 23/12/2026 (`b80162c`).** Contrôlée hors de l'unité seulement, jamais essayée sur un autoradio.
+La 16.0 du même jour a passé les mêmes contrôles et reste pourtant sur l'image du menu de démarrage : essai à faire
+seulement avec une sauvegarde complète. Première installation : *Format Data* dans TWRP.
 
 ## Ce que l'arbre reprend du stock
 - Bluetooth côté voiture (musique et appels du téléphone, répertoire) et non côté téléphone : mêmes réglages et correctifs

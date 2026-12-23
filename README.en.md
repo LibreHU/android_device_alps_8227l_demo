@@ -30,9 +30,12 @@ LineageOS 17.1 tree (Android 10, on the stock Android 8.1 vendor) for the Jancar
 
 **Images published up to and including 22/12/2026 (`845c610` and older): do not install them.** The unit restarts again
 and again before Android starts: their SELinux policy lacks three names that the policy of the stock vendor uses. The
-vendor drivers (display, sound, Wi-Fi, camera) do not find the Android 8.1 libraries they need there either. Fixed in the
-tree, not in an image yet. Found by compiling the policies as the unit does and by simulating the library loader, not on a
-unit.
+vendor drivers (display, sound, Wi-Fi, camera) do not find the Android 8.1 libraries they need there either. Found by
+compiling the policies as the unit does and by simulating the library loader, not on a unit.
+
+**First fixed image: 23/12/2026 (`b80162c`).** Checked off the unit only, never tried on a head unit. The 16.0 image of the
+same day passed the same checks and yet stays on the picture of the boot menu: try it only with a full backup. First
+installation: *Format Data* in TWRP.
 
 ## What the tree takes from stock
 - Bluetooth on the car side (music and calls of the phone, phone book) and not on the phone side: same settings and patches
