@@ -164,7 +164,7 @@ jobs:
           # one of LibreHU is.
           mk selinux_policy sepolicy_tests android.hardware.keymaster@3.0-impl-librehu mtz_bootok \
             librehu_rotation librehu_bootlog librehu_grants librehu_userapps libinputflinger libsurfaceflinger \
-            libaudioflinger \
+            libaudioflinger libbluetooth \
             || { tail -n 20 /logs/build.log | grep -E "unknown target|No rule to make target" \
                    | grep -vE "mtz_bootok|librehu" || exit 1; }
           echo "LibreHU parts: OK"
@@ -237,6 +237,8 @@ jobs:
           bash /mnt/lineage/device/alps/8227l_demo/tools/ci/check_vendor_libs.sh "$P/system"
           # Domains that the SELinux policy of the stock vendor takes from the system (restart loop without them)
           bash /mnt/lineage/device/alps/8227l_demo/tools/ci/check_vendor_policy.sh "$P/system"
+          # Patches of tools/lineage-patches: in the image, not only in the sources
+          bash /mnt/lineage/device/alps/8227l_demo/tools/ci/check_patches.sh "$P/system" /mnt/lineage/vendor/jancar/8227l_demo/proprietary/lib
           grep -q 'vndk-sp-27' "$P/system/etc/ld.config.vndk_lite.txt" || { echo "::error::ld.config.vndk_lite.txt without vndk-27"; exit 1; }
           # Release-keys: framework-res.apk signed with the LibreHU platform key, otacerts.zip = releasekey only
           K=/mnt/lineage/vendor/lineage-priv/keys
