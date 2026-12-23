@@ -74,7 +74,14 @@ container. This container has **Python 3.6**: the tools the CI runs in it (`tool
 `tools/make_flashable_zip.py`, `tools/ci/*.py`) must use nothing newer. Example: `gzip.compress(..., mtime=0)` is
 Python 3.8, `mkboot.py` goes through `gzip.GzipFile(mtime=0)` (builds of 13/12/2026 at 12:17 failed right after
 `system.img`). GitHub actions in their Node 24 versions since 14/12/2026 (`checkout@v5`, `cache@v5`,
-`upload-artifact@v6`). At home:
+`upload-artifact@v6`).
+
+Since 23/12/2026 the CI first builds what LibreHU adds or patches (a mistake shows in minutes), with a 20 GB `ccache`.
+The `…-build-log` artifact holds `build.log` and `build-info/`: exact revision of every source (`manifest.xml`), cache
+statistics, time per file. If a check refuses the images, they stay 3 days in the `…-REFUSED-do-not-flash` artifact to
+find out why: **do not flash them**. A second run waits for the end of the first one.
+
+At home:
 
 ```bash
 repo init -u https://github.com/LineageOS/android.git -b lineage-16.0
