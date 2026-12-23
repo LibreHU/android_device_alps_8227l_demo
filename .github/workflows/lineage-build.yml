@@ -19,7 +19,8 @@ on:
 
 concurrency:
   group: lineage-15.1-8227l
-  cancel-in-progress: true
+  # A second click waits instead of killing a build of one or two hours
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -35,13 +36,16 @@ jobs:
         run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
 
       - name: Free the runner's disk
+        # The deletion (2 to 5 minutes) goes on during the download of the sources: 86 GB are free at the start, the
+        # sources take less than 60, and the compilation starts after it
         run: |
           df -h / /mnt
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost \
+          nohup sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost \
             /usr/share/swift /usr/local/.ghcup /usr/local/share/powershell /usr/local/share/chromium \
             /usr/local/lib/node_modules /opt/microsoft /opt/google /usr/lib/jvm /usr/local/julia* /opt/az \
             /usr/local/share/vcpkg /usr/share/miniconda /usr/local/aws-cli /usr/local/aws-sam-cli \
-            /usr/share/kotlinc /opt/pipx /usr/local/n /usr/share/sbt "$HOME/.rustup" "$HOME/.cargo"
+            /usr/share/kotlinc /opt/pipx /usr/local/n /usr/share/sbt "$HOME/.rustup" "$HOME/.cargo" \
+            >/dev/null 2>&1 &
           sudo docker image prune -a -f >/dev/null 2>&1 || true
           sudo mkdir -p /mnt/lineage /home/runner/out /home/runner/.ccache /home/runner/flash
           sudo chown "$USER" /mnt/lineage /home/runner/out /home/runner/.ccache /home/runner/flash
@@ -66,6 +70,7 @@ jobs:
           cat > /home/runner/build.sh <<'SH'
           set -eo pipefail
           export DEBIAN_FRONTEND=noninteractive LC_ALL=C USER=root
+          echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries
           apt-get update -qq
           apt-get install -y -qq bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs gnupg \
             gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev \
@@ -77,9 +82,10 @@ jobs:
           J=/etc/java-8-openjdk/security/java.security
           sed -i -E '/^jdk.tls.disabledAlgorithms=/ s/TLSv1(\.1)?, //g' "$J"
           ! grep -E '^jdk.tls.disabledAlgorithms=.*TLSv1' "$J" || { echo "TLSv1 still disabled in $J"; exit 1; }
-          curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo > /usr/local/bin/repo && chmod a+x /usr/local/bin/repo
+          curl -fsSL --retry 4 https://storage.googleapis.com/git-repo-downloads/repo > /usr/local/bin/repo && chmod a+x /usr/local/bin/repo
           git config --global user.name "LibreHU CI"; git config --global user.email "ci@librehu.invalid"
           git config --global color.ui false
+          mkdir -p /logs/build-info
           cd /src
           repo init -u https://github.com/LineageOS/android.git -b lineage-15.1 --depth=1 -g default,-darwin,-mips --no-clone-bundle
           mkdir -p .repo/local_manifests
@@ -90,10 +96,15 @@ jobs:
             <project name="LibreHU/android_vendor_jancar_8227l_demo" path="vendor/jancar/8227l_demo" remote="github" revision="main" />
           </manifest>
           XML
+          synced=
           for i in 1 2 3 4; do
-            repo sync -c -j8 --no-tags --no-clone-bundle --optimized-fetch --force-sync && break
+            repo sync -c -j8 --no-tags --no-clone-bundle --optimized-fetch --force-sync && { synced=1; break; }
             echo "repo sync failed ($i), again"; sleep 60
           done
+          # Never build incomplete sources: the error would only show an hour later, somewhere else
+          [ -n "$synced" ] || { echo "error: repo sync failed 4 times"; exit 1; }
+          # Exact revision of every project (artifact of the build log): what changed between two builds
+          repo manifest -r -o /logs/build-info/manifest.xml || echo "WARNING: no manifest"
           # The WebView prebuilt is a Git LFS file of the project external/chromium-webview/prebuilt/arm (its own Git
           # repository; external/chromium-webview is not one: "Not in a git repository", run 48128604797, and the
           # lineage-16.0 build failed on it, run 48977597972). Only the 32-bit one is used. If Git LFS fails, the
@@ -128,17 +139,37 @@ jobs:
           # Latest TWRP of this unit (stable release first, else the highest build), for the ROM zip
           python3 device/alps/8227l_demo/tools/ci/fetch_twrp.py "$GITHUB_REPOSITORY" twrp-8227l-build- twrp_8227l.img /logs/twrp \
             || echo "WARNING: TWRP not fetched: ROM zip without TWRP"
+          unset GH_TOKEN
           # The build reads no Git metadata: room for the output
           rm -rf .repo/project-objects .repo/projects
           df -h /src /out
           export OUT_DIR=/out USE_CCACHE=1 CCACHE_DIR=/ccache CCACHE_EXEC=/usr/bin/ccache WITHOUT_CHECK_API=true
-          ccache -M 4G >/dev/null
+          # 4 GB (until 22/12/2026) were full before the end of a build: each build erased what the next one needed, and
+          # the big parts (ART, LLVM, V8) were compiled again every time. The statistics at the end tell whether 20 GB
+          # are enough.
+          ccache -M 20G >/dev/null; ccache -z >/dev/null
+          # dex2oat instead of dex2oatd to precompile the apps (build/make/core): same result, without the debug checks
+          export USE_DEX2OAT_DEBUG=false
           # Jack heap: the LineageOS 15.1 build guide gives 4 GB (the Oreo default has no -Xmx)
           export ANDROID_JACK_VM_ARGS="-Dfile.encoding=UTF-8 -XX:+TieredCompilation -Xmx4G"
           source build/envsetup.sh
           lunch "$LUNCH"
           ( while sleep 300; do echo "$(tail -n 1 /logs/build.log | cut -c1-160) | disk $(df -h /out | awk 'NR==2{print $4}') free"; done ) &
-          timeout --signal=INT --kill-after=3m "$BUILD_MINUTES"m make -j"$(nproc)" bootimage systemimage signapk > /logs/build.log 2>&1
+          # Time left before minute 320 of the job (6 hours at most): the ccache is still saved after it
+          mk() {
+            local left=$(( (JOB_START + 320 * 60 - $(date +%s)) / 60 ))
+            [ "$left" -gt 0 ] || { echo "error: no time left"; return 1; }
+            timeout --signal=INT --kill-after=3m "$left"m make -j"$(nproc)" "$@" >> /logs/build.log 2>&1
+          }
+          stats() { ccache -s | tee /logs/build-info/ccache.txt; cp /out/.ninja_log /logs/build-info/ninja_log.txt || true; }
+          trap stats EXIT
+          # What LibreHU adds or patches first: a mistake there stops the build in minutes, not after one or two hours.
+          # Everything here is part of the image, no work is done twice. A name that a source update removes is no error.
+          mk selinux_policy sepolicy_tests vndk-sp mtz_bootok librehu_rotation librehu_bootlog \
+            libsoftkeymasterdevice libinputflinger libsurfaceflinger \
+            || { tail -n 20 /logs/build.log | grep -E "unknown target|No rule to make target" || exit 1; }
+          echo "LibreHU parts: OK"
+          mk bootimage systemimage signapk
           ls -la "/out/target/product/$DEVICE"
           # TWRP zip: boot image with the boot menu (always: decision of the owner, 13/12/2026), system, TWRP; signed
           # with the key the build used (otacerts.zip)
@@ -160,14 +191,19 @@ jobs:
             $K.x509.pem $K.pk8 /logs/unsigned.zip $F/LibreHU-LineageOS-$V-8227l_demo-$D-${GITHUB_SHA::7}.zip
           rm -f /logs/unsigned.zip
           SH
-          LEFT=$(( (JOB_START + 320 * 60 - $(date +%s)) / 60 ))
+          # A published ROM signed with the public test-keys could never be updated to a release-keys one
+          if [ "$PUBLISH" = true ] && [ -z "$LIBREHU_ROM_KEYS_B64" ]; then
+            echo "::error::publish asked without the secret LIBREHU_ROM_KEYS_B64 (test-keys)"; exit 1
+          fi
+          for i in 1 2 3; do docker pull -q ubuntu:18.04 && break; sleep 30; done
           docker run --rm -v /mnt/lineage:/src -v /home/runner/out:/out -v /home/runner/.ccache:/ccache \
             -v /home/runner:/logs -v /home/runner/build.sh:/build.sh:ro \
-            -e DEVICE -e LUNCH -e BUILD_MINUTES="$LEFT" -e GITHUB_SHA -e GITHUB_REPOSITORY -e GH_TOKEN \
+            -e DEVICE -e LUNCH -e JOB_START -e GITHUB_SHA -e GITHUB_REPOSITORY -e GH_TOKEN \
             -e LIBREHU_ROM_KEYS_B64 ubuntu:18.04 bash /build.sh
         env:
           LIBREHU_ROM_KEYS_B64: ${{ secrets.LIBREHU_ROM_KEYS_B64 }}
           GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ inputs.publish }}
         continue-on-error: true
 
       - name: What failed
@@ -231,12 +267,26 @@ jobs:
           path: /home/runner/flash
           retention-days: 14
 
+      # A check that stops here may itself be wrong (runs 49108509584, 49108512218 and 49108514348: 7 hours of builds
+      # lost on 13/12/2026): the files are kept to find out without building again. Never published.
+      - name: Keep the refused images
+        if: failure() && steps.build.outcome == 'success'
+        uses: actions/upload-artifact@v6
+        with:
+          name: lineage-15.1-8227l-REFUSED-do-not-flash
+          path: /home/runner/flash
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 3
+
       - name: Upload build log
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: lineage-15.1-8227l-build-log
-          path: /home/runner/build.log
+          path: |
+            /home/runner/build.log
+            /home/runner/build-info
           if-no-files-found: ignore
 
       - name: Room for the ccache archive

@@ -53,7 +53,15 @@ Ubuntu 18.04. Ce conteneur a **Python 3.6** : les outils que la CI y lance (`too
 `tools/make_flashable_zip.py`, `tools/ci/*.py`) ne doivent rien utiliser de plus récent. Exemple : `gzip.compress(...,
 mtime=0)` est de Python 3.8, `mkboot.py` passe par `gzip.GzipFile(mtime=0)` (builds du 13/12/2026 à 12 h 17 en échec
 juste après `system.img`). Actions GitHub en versions Node 24 depuis le 14/12/2026 (`checkout@v5`, `cache@v5`,
-`upload-artifact@v6`). À la maison :
+`upload-artifact@v6`).
+
+Depuis le 23/12/2026, la CI compile d'abord ce que LibreHU ajoute ou corrige (une erreur sort en quelques minutes), avec
+un cache `ccache` de 20 Go. L'artefact `…-build-log` contient `build.log` et `build-info/` : révision exacte de chaque
+source (`manifest.xml`), statistiques du cache, temps par fichier. Si un contrôle refuse les images, elles restent 3 jours
+dans l'artefact `…-REFUSED-do-not-flash` pour chercher la cause : **ne pas les flasher**. Un deuxième lancement attend la
+fin du premier.
+
+À la maison :
 
 ```bash
 repo init -u https://github.com/LineageOS/android.git -b lineage-15.1
