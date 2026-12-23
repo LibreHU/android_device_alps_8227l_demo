@@ -6,9 +6,9 @@ Arbre LineageOS 15.1 (Android 8.1, comme le stock) pour l'autoradio Jancar **JCA
 Autochips **AC8227L** de la famille MediaTek MT8127, 4 × Cortex-A7, Mali-450, écran LVDS 1024 × 600). Nom stock :
 `8227L_demo`. Projet [LibreHU](https://github.com/LibreHU). **Non testé sur une unité.**
 
-Autre carte : **JAC_8229C2** (écran MIPI DSI 720 × 1280 monté en paysage, firmware V1.1.80R6) : seul le noyau LibreHU
-r78 ou plus récent y est essayé (démarre, écran OK, 16/12/2026, avec le ramdisk stock de l'unité) ; cette ROM n'y est
-pas essayée.
+Autre carte : **JAC_8229C2** (écran MIPI DSI 720 × 1280 monté en paysage, firmware V1.1.80R6) : le noyau LibreHU
+r78 ou plus récent y est essayé (démarre, écran OK, 16/12/2026, avec le ramdisk stock de l'unité). **Cette ROM y démarre**
+(image du 23/12/2026) ; ses fonctions n'y sont pas encore vérifiées une par une.
 
 | Élément | Choix |
 |---|---|
@@ -24,8 +24,8 @@ boucle avant Android : il manque à leur politique SELinux trois noms que celle 
 aussi des bibliothèques que les pilotes du vendor chargent depuis `/system` (écran, Wi-Fi, GPS). Constat fait en
 compilant les politiques avec l'outil de la ROM et par simulation du chargeur de bibliothèques, pas sur une unité.
 
-**Première image corrigée : 23/12/2026 (`87e54e3`).** Mêmes contrôles réussis hors de l'unité ; pas encore essayée sur un
-autoradio. Première installation : *Format Data* dans TWRP.
+**Première image corrigée : 23/12/2026 (`87e54e3`).** Mêmes contrôles réussis hors de l'unité, et elle démarre sur une
+JAC_8229C2 ; aucun retour encore sur une carte au firmware V1.1.21R7. Première installation : *Format Data* dans TWRP.
 
 ## Ce que l'arbre reprend du stock
 - bibliothèques Android 8.1 que le vendor stock charge depuis `/system` : dossier `/system/lib/vndk-sp`

@@ -49,7 +49,7 @@ KERNEL=$(cat kernel.txt 2>/dev/null || echo inconnu)
 TITLE="LineageOS $VERSION JCAC10003 (AC8227L), $(date -u -d "@$DT" +%d/%m/%Y) (${SHA::7})"
 NOTES="LineageOS $VERSION EXPERIMENTALE pour la Jancar JCAC10003 (Autochips AC8227L), arbre ${SHA::7} (branche lineage-$VERSION). Noyau LibreHU AC8227L (branche main, $KERNEL), partition vendor de l'unite.
 
-PAS ENCORE ESSAYEE SUR UN AUTORADIO : construite et controlee hors de l'unite seulement (bibliotheques, politique SELinux et montages du vendor stock). Garder une sauvegarde complete et un moyen de retour. Les images de cette branche publiees avant le 23/12/2026 ne demarrent pas : ne pas les installer.
+DEMARRE SUR UNE CARTE JAC_8229C2 (image du 23/12/2026) ; pas de retour encore sur une carte au firmware V1.1.21R7, et les fonctions (Wi-Fi, Bluetooth, son, GPS, radio, camera) ne sont pas encore verifiees une par une. Garder une sauvegarde complete et un moyen de retour. Les images de cette branche publiees avant le 23/12/2026 ne demarrent pas : ne pas les installer.
 
 Installation : sauvegarde TWRP (system, boot, data) puis, dans TWRP, Installer le zip $Z. Il ecrit system (ANDROID), boot (BOOTIMG, noyau LibreHU et menu de demarrage LibreHU : TWRP / Android / Fastboot, Android au bout de 3 s) et la TWRP du zip ($TWRP) dans RECOVERY seulement si elle est plus recente que celle installee (sauf LibreHU/keep-recovery dans la memoire interne). Sauvegardes de boot et recovery dans LibreHU/backup. Premiere installation : Wipe > Format Data. Mises a jour ensuite : appli Mises a jour de LineageOS (flux lineage-$VERSION-8227l-ota).
 

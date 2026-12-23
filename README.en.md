@@ -6,9 +6,9 @@ LineageOS 15.1 tree (Android 8.1, as stock) for the Jancar **JCAC10003** head un
 **AC8227L** SoC of the MediaTek MT8127 family, 4 × Cortex-A7, Mali-450, 1024 × 600 LVDS panel). Stock name:
 `8227L_demo`. Part of [LibreHU](https://github.com/LibreHU). **Not tested on a unit.**
 
-Other board: **JAC_8229C2** (720 × 1280 MIPI DSI panel mounted landscape, firmware V1.1.80R6): only the LibreHU
-kernel r78 or later is tried there (boots, screen OK, 2026-12-16, with the unit's stock ramdisk); this ROM is not
-tried there.
+Other board: **JAC_8229C2** (720 × 1280 MIPI DSI panel mounted landscape, firmware V1.1.80R6): the LibreHU
+kernel r78 or later is tried there (boots, screen OK, 2026-12-16, with the unit's stock ramdisk). **This ROM boots there**
+(image of 23/12/2026); its functions are not checked one by one yet.
 
 | Item | Choice |
 |---|---|
@@ -24,8 +24,8 @@ and again before Android starts: their SELinux policy lacks three names that the
 also lack libraries that the vendor drivers load from `/system` (screen, Wi-Fi, GPS). Found by compiling the
 policies with the tool of the ROM and by simulating the library loader, not on a unit.
 
-**First fixed image: 23/12/2026 (`87e54e3`).** It passes the same checks off the unit; not tried on a head unit yet. First
-installation: *Format Data* in TWRP.
+**First fixed image: 23/12/2026 (`87e54e3`).** It passes the same checks off the unit and boots on a JAC_8229C2; no
+feedback yet from a board with firmware V1.1.21R7. First installation: *Format Data* in TWRP.
 
 ## What the tree takes from stock
 - Android 8.1 libraries that the stock vendor loads from `/system`: folder `/system/lib/vndk-sp`
