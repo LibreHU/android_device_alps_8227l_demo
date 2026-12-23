@@ -27,8 +27,11 @@ policies with the tool of the ROM and by simulating the library loader, not on a
 **First fixed image: 23/12/2026 (`87e54e3`).** It passes the same checks off the unit and boots on a JAC_8229C2; no
 feedback yet from a board with firmware V1.1.21R7. First installation: *Format Data* in TWRP.
 
-**Known defects of this image**, fixed in the sources, not in a published image yet: on the 720 × 1280 panel, picture on
-its side and touch off (the rotation was only in the touch part); Bluetooth does not start; Gallery stops at boot.
+**Known defects of `87e54e3`**: on the 720 × 1280 panel, picture on its side and touch off (the rotation was only in the
+touch part); Bluetooth does not start; Gallery stops at boot.
+
+**Image to take: 23/12/2026, `c36d91e`.** It has the fixes for these defects and puts Bluetooth on the car side (music and
+calls of the phone). Checked off the unit only: not tried on a head unit yet.
 
 ## What the tree takes from stock
 - Android 8.1 libraries that the stock vendor loads from `/system`: folder `/system/lib/vndk-sp`

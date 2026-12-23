@@ -27,9 +27,11 @@ compilant les politiques avec l'outil de la ROM et par simulation du chargeur de
 **Première image corrigée : 23/12/2026 (`87e54e3`).** Mêmes contrôles réussis hors de l'unité, et elle démarre sur une
 JAC_8229C2 ; aucun retour encore sur une carte au firmware V1.1.21R7. Première installation : *Format Data* dans TWRP.
 
-**Défauts connus de cette image**, corrigés dans les sources, pas encore dans une image publiée : sur la dalle de 720 × 1280,
-image couchée et tactile décalé (la rotation n'était que dans le tactile) ; le Bluetooth ne démarre pas ; la Galerie se
-ferme au démarrage.
+**Défauts connus de `87e54e3`** : sur la dalle de 720 × 1280, image couchée et tactile décalé (la rotation n'était que dans le
+tactile) ; le Bluetooth ne démarre pas ; la Galerie se ferme au démarrage.
+
+**Image à prendre : 23/12/2026, `c36d91e`.** Elle contient les correctifs de ces défauts et met le Bluetooth côté voiture
+(musique et appels du téléphone). Contrôlée hors de l'unité seulement : pas encore essayée sur un autoradio.
 
 ## Ce que l'arbre reprend du stock
 - bibliothèques Android 8.1 que le vendor stock charge depuis `/system` : dossier `/system/lib/vndk-sp`

@@ -12,11 +12,14 @@
 set -euo pipefail
 SYSTEM=${1:?usage: check_patches.sh <system folder>}
 bad=0 total=0
+has() { # has <text> <file>; the code of an APK or JAR is compressed: look inside classes*.dex
+    case "$2" in *.apk|*.jar) unzip -p "$2" 'classes*.dex' 2>/dev/null | grep -caF -- "$1" >/dev/null ;; *) grep -qaF -- "$1" "$2" ;; esac
+}
 need() { # need <error|warn> <text> <file under /system>... (one of them is enough)
     local level=$1 text=$2 f; shift 2
     total=$((total + 1))
     for f in "$@"; do
-        if [ -f "$SYSTEM/$f" ] && grep -qaF -- "$text" "$SYSTEM/$f"; then echo "ok: \"$text\" in /system/$f"; return; fi
+        if [ -f "$SYSTEM/$f" ] && has "$text" "$SYSTEM/$f"; then echo "ok: \"$text\" in /system/$f"; return; fi
     done
     if [ "$level" = warn ]; then echo "::warning::\"$text\" not found in: $*"; return; fi
     echo "::error::\"$text\" is not in: $* (patch not built?)"; bad=$((bad + 1))
@@ -27,8 +30,10 @@ need error persist.librehu.display_rotation lib/libinputflinger.so
 need error ro.librehu.backlight_inverted $SERVICES
 need error "size not checked" lib/hw/bluetooth.default.so
 need error librehuApi1CameraId lib/libcameraservice.so
-need warn Set_BT_Phone_Volume lib/libaudioflinger.so
-need warn ro.librehu.a2dp_sink_auto_focus app/Bluetooth/oat/arm/Bluetooth.vdex app/Bluetooth/Bluetooth.apk
+need error Set_BT_Phone_Volume lib/libaudioflinger.so
+BLUETOOTH="app/Bluetooth/oat/arm/Bluetooth.vdex app/Bluetooth/Bluetooth.apk"
+need error ro.librehu.a2dp_sink_auto_focus $BLUETOOTH
+need error ro.librehu.hfp_atc_keys $BLUETOOTH
 # Programs that the vendor runs in /system/bin
 for f in iptables-wrapper-1.0 ip6tables-wrapper-1.0 ndc-wrapper-1.0 tc-wrapper-1.0 ip-wrapper-1.0; do
     [ -e "$SYSTEM/bin/$f" ] || [ -L "$SYSTEM/bin/$f" ] || { echo "::error::/system/bin/$f is missing"; bad=$((bad + 1)); }
