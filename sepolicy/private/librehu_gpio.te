@@ -1,0 +1,11 @@
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# /dev/gpios_ioctl, the Jancar GPIO driver of the kernel: LibreHU-service, a privileged app (domain priv_app), mutes the
+# amplifier and switches the video inputs with it. Without a type of its own the node keeps the generic "device" label,
+# which no policy may open to a domain (system/sepolicy, public/domain.te: neverallow domain device:chr_file { open read
+# write }). The stock vendor policy does not know this node, so the type belongs to the system. Unix rights:
+# rootdir/etc/init.ac8227l.librehu.rc.
+type librehu_gpio_device, dev_type;
+
+allow priv_app librehu_gpio_device:chr_file rw_file_perms;

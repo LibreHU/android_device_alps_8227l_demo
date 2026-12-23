@@ -34,6 +34,7 @@ unit.
   system (`sepolicy/`). The CI refuses an image without them ([`tools/ci/check_vendor_policy.sh`](tools/ci/check_vendor_policy.sh));
 - a SELinux label for every file of the stock vendor, and a domain for each boot service of the ROM (checked by the same
   script); the MediaTek crash daemon of the vendor (`aee_aedv`) is not started;
+- a SELinux type for `/dev/gpios_ioctl` (amplifier mute, video inputs), which LibreHU-service may open;
 - stock `boot.img` addresses and header, `os_version` 12.0.0 / patch 2021-10 (TEE);
 - `fstab.enableswap` of the stock ramdisk (1 GiB zram, used by the vendor's `init.ac8227l.rc`);
 - permissions and properties of the stock V1.1.21R7 `/init.jancar.rc` (MCU UART, `gpios_ioctl`, anti-copy chip, backlight, `i2c-1` / `i2c-2`, sysfs knobs, `/jancar/config`, logo, Bluetooth CarPlay, SpeedPlay) with group `system`, without its daemons or 0666 / 0777 modes;
