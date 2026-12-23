@@ -31,7 +31,8 @@ JAC_8229C2 ; aucun retour encore sur une carte au firmware V1.1.21R7. Première 
 tactile) ; le Bluetooth ne démarre pas ; la Galerie se ferme au démarrage.
 
 **Image à prendre : 23/12/2026, `c36d91e`.** Elle contient les correctifs de ces défauts et met le Bluetooth côté voiture
-(musique et appels du téléphone). Contrôlée hors de l'unité seulement : pas encore essayée sur un autoradio.
+(musique et appels du téléphone). Elle démarre sur un autoradio, image à l'endroit (23/12/2026). Pas encore de retour sur
+le Bluetooth, la Galerie, le son, la radio et le GPS.
 
 ## Ce que l'arbre reprend du stock
 - bibliothèques Android 8.1 que le vendor stock charge depuis `/system` : dossier `/system/lib/vndk-sp`

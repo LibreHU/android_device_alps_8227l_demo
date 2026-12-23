@@ -31,7 +31,8 @@ feedback yet from a board with firmware V1.1.21R7. First installation: *Format D
 touch part); Bluetooth does not start; Gallery stops at boot.
 
 **Image to take: 23/12/2026, `c36d91e`.** It has the fixes for these defects and puts Bluetooth on the car side (music and
-calls of the phone). Checked off the unit only: not tried on a head unit yet.
+calls of the phone). It boots on a head unit, picture the right way up (23/12/2026). No feedback yet on Bluetooth, Gallery,
+sound, radio and GPS.
 
 ## What the tree takes from stock
 - Android 8.1 libraries that the stock vendor loads from `/system`: folder `/system/lib/vndk-sp`
