@@ -34,7 +34,7 @@ vendor drivers (display, sound, Wi-Fi, camera) do not find the Android 8.1 libra
 compiling the policies as the unit does and by simulating the library loader, not on a unit.
 
 **First fixed image: 23/12/2026 (`b80162c`).** Checked off the unit only, never tried on a head unit. The 16.0 image of the
-same day passed the same checks and yet stays on the picture of the boot menu: try it only with a full backup. First
+same day passed the same checks and starts, but the panel does not show its picture: try it only with a full backup. First
 installation: *Format Data* in TWRP.
 
 ## What the tree takes from stock

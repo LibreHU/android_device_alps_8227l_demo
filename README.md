@@ -34,7 +34,7 @@ vendor (écran, son, Wi-Fi, caméra) n'y trouvent pas non plus les bibliothèque
 compilant les politiques comme l'autoradio et par simulation du chargeur de bibliothèques, pas sur une unité.
 
 **Première image corrigée : 23/12/2026 (`b80162c`).** Contrôlée hors de l'unité seulement, jamais essayée sur un autoradio.
-La 16.0 du même jour a passé les mêmes contrôles et reste pourtant sur l'image du menu de démarrage : essai à faire
+La 16.0 du même jour a passé les mêmes contrôles et démarre, mais la dalle ne montre pas son image : essai à faire
 seulement avec une sauvegarde complète. Première installation : *Format Data* dans TWRP.
 
 ## Ce que l'arbre reprend du stock
