@@ -164,10 +164,12 @@ jobs:
           stats() { ccache -s | tee /logs/build-info/ccache.txt; cp /out/.ninja_log /logs/build-info/ninja_log.txt || true; }
           trap stats EXIT
           # What LibreHU adds or patches first: a mistake there stops the build in minutes, not after one or two hours.
-          # Everything here is part of the image, no work is done twice. A name that a source update removes is no error.
+          # Everything here is part of the image, no work is done twice. A name that a source update removes is no error;
+          # one of LibreHU is.
           mk selinux_policy sepolicy_tests vndk-sp mtz_bootok librehu_rotation librehu_bootlog \
             libsoftkeymasterdevice libinputflinger libsurfaceflinger \
-            || { tail -n 20 /logs/build.log | grep -E "unknown target|No rule to make target" || exit 1; }
+            || { tail -n 20 /logs/build.log | grep -E "unknown target|No rule to make target" \
+                   | grep -vE "mtz_bootok|librehu" || exit 1; }
           echo "LibreHU parts: OK"
           mk bootimage systemimage signapk
           ls -la "/out/target/product/$DEVICE"

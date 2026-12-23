@@ -28,7 +28,8 @@ du dépôt noyau) et d'une unité en marche. **Rien n'a encore été flashé sur
    recovery. Le stock le remet à 0 une fois Android démarré. Une ROM qui ne le fait pas finit dans le recovery au
    6ᵉ démarrage : la ROM LibreHU le remet à 0 (`mtz_bootok`, branches `lineage-*`). **Sauf les builds jusqu'au
    17/12/2026 inclus** : l'outil y appelait le pilote avec ses arguments dans un mauvais ordre et ne remettait rien
-   à 0 (relevé dans le code le 22/12/2026, corrigé pour le prochain build).
+   à 0 (relevé dans le code le 22/12/2026, corrigé pour le prochain build). **En 15.1, l'outil manque dans toutes les
+   images jusqu'au 23/12/2026 inclus** (`c281d89` et avant) : corrigé pour le prochain build, la CI le vérifie.
 3. **TEE / keymaster** : le LK passe à la TEE l'`os_version` et le niveau de correctif de l'en-tête. TWRP et la ROM
    reprennent ceux du stock (`12.0.0`, `2021-10`, valeur `0x1800015a`), vérifiés par la CI, pour ne pas changer la
    protection anti-retour de la TEE.
