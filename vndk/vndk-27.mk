@@ -15,7 +15,8 @@
 # Linker namespaces: tools/lineage-patches/system_core (ld.config.vndk_lite.txt).
 #
 # Sources of the copies:
-# - prebuilts/vndk/v27: AOSP snapshot of the Android 8.1 VNDK, part of the LineageOS sources;
+# - prebuilts/vndk/v27: AOSP snapshot of the Android 8.1 VNDK, part of the LineageOS sources (its own install rules are
+#   hidden from the build by tools/patch_lineage_sources.sh);
 # - vendor/jancar/8227l_demo/proprietary/lib: stock libraries that AOSP does not have;
 # - vendor/jancar/8227l_demo/proprietary/lib/vndk-27: stock copies of AOSP libraries, taken instead of the snapshot:
 #   changed by MediaTek (binder, gui, ui, stagefright, media_helper, netutils, sysutils) or absent from the snapshot

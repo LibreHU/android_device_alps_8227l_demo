@@ -39,6 +39,11 @@
 #    not. On this unit Bluetooth stopped there and never started ("enable timeout"). The command goes. A chip
 #    without "Read Encryption Key Size" (asked by the 2019 security patches, after the stock system) no longer
 #    stops Bluetooth: the size of the key is then not checked, as on the stock system.
+# 10. prebuilts/vndk/v27/.find-ignore (new, empty): the module finder of Android 10 (build/soong/ui/build/finder.go)
+#    then skips this folder. Its Android.bp installs each library in the same place as vndk/vndk-27.mk, and Android 10
+#    refuses two rules for one file; accepted (BUILD_BROKEN_DUP_RULES), they still ask for a target that only exists
+#    with BOARD_VNDK_VERSION ("NOTICE-...libclang_rt.builtins-arm-android.vendor missing"). vndk-27.mk copies the
+#    files itself: only the rules go.
 #
 set -e
 MODE=${1:-}
@@ -100,3 +105,14 @@ apply_patch frameworks/av services/audioflinger/AudioFlinger.cpp librehuBtPhoneV
     "$P/frameworks_av/0003-librehu-bt-phone-volume.patch" "volume of the Bluetooth calls (Set_BT_Phone_Volume)"
 apply_patch system/bt device/src/controller.cc librehuBtControllerStart \
     "$P/system_bt/0001-librehu-bt-controller-start.patch" "start of Bluetooth with the chip of this unit"
+
+V=prebuilts/vndk/v27
+[ -d "$V/arm" ] || { echo "not found: $V" >&2; exit 2; }
+if [ -e "$V/.find-ignore" ]; then
+    echo "ok: $V (install rules hidden)"
+elif [ "$MODE" = --check ]; then
+    echo "to fix: $V (install rules hidden)"; exit 1
+else
+    touch "$V/.find-ignore"
+    echo "fixed: $V (install rules hidden)"
+fi

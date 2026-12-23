@@ -29,8 +29,8 @@ need error ro.librehu.backlight_inverted $SERVICES
 need error "size not checked" lib/libbluetooth.so
 need warn Set_BT_Phone_Volume lib/libaudioflinger.so
 need warn "is in the manifest but not registered" lib/libcameraservice.so
-# The stock copies of vndk/vndk-27.mk: the snapshot of AOSP has an install rule for the same files (Android.bp), and the
-# last rule counts. Another copy would mean the MediaTek changes are lost (binder, gui, stagefright).
+# The stock copies of vndk/vndk-27.mk, not those of the AOSP snapshot, whose Android.bp installs the same files (hidden by
+# tools/patch_lineage_sources.sh). Another copy would mean the MediaTek changes are lost (binder, gui, stagefright).
 [ -s "$BLOBS/vndk-27/libbinder.so" ] || { echo "::error::$BLOBS/vndk-27 not found"; exit 1; }
 for f in "$BLOBS"/vndk-27/*.so; do
     total=$((total + 1))
