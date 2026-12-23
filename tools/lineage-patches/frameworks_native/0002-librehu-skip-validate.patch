@@ -1,0 +1,22 @@
+--- a/services/surfaceflinger/DisplayHardware/HWComposer.cpp
++++ b/services/surfaceflinger/DisplayHardware/HWComposer.cpp
+@@ -434,8 +434,18 @@
+     // displayData.hasClientComposition hasn't been updated for this frame.
+     // The check below is incorrect.  We actually rely on HWC here to fall
+     // back to validate when there is any client layer.
++    //
++    // librehuSkipValidate (LibreHU, AC8227L head units): only when the composer declares SKIP_VALIDATE, as Android 8.1
++    // did. Since Android 9 the composer service looks at this capability itself; the one of an Android 8.1 vendor does
++    // not and presents at once. Its HWC1 adapter then answers "no error" without a single frame sent to the panel.
+     displayData.validateWasSkipped = false;
+-    if (!displayData.hasClientComposition) {
++    const bool librehuSkip = hasCapability(HWC2::Capability::SkipValidate);
++    static bool librehuTold = false;
++    if (!librehuTold) {
++        librehuTold = true;
++        ALOGI("librehuSkipValidate: %s", librehuSkip ? "allowed by the composer" : "every frame is validated");
++    }
++    if (librehuSkip && !displayData.hasClientComposition) {
+         sp<android::Fence> outPresentFence;
+         uint32_t state = UINT32_MAX;
+         error = hwcDisplay->presentOrValidate(&numTypes, &numRequests, &outPresentFence , &state);

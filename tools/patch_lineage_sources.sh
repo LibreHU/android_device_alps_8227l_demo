@@ -25,6 +25,10 @@
 #    MetaZone of the unit (librehu/rotation); the InputReader turns the internal touch by as much. 0 on the
 #    JCAC10003 (1024 x 600 landscape panel): nothing changes there. Patch of the AC8257 ROM
 #    (android_device_alps_ac8257_demo, lineage-16.0), comments for this unit.
+#    0002: black panel. Without layers drawn by the GPU in the last frame, SurfaceFlinger asks the composer to present at
+#    once, without validating. The composer service of Android 9 only does so when the composer declares SKIP_VALIDATE;
+#    the one of this vendor (Android 8.1) always does, and SurfaceFlinger of Android 8.1 looked at SKIP_VALIDATE itself.
+#    The composer of this unit does not declare it: no frame ever reached the panel, without any error.
 # 5. system/core (lineage-patches/system_core, 0001): the stock vendor programs load the Android 8.1 libraries of
 #    /system/lib/vndk-27 and vndk-sp-27 (vndk/vndk-27.mk), not those of this LineageOS version, and find the ones
 #    of /vendor/lib/hw, as with the ld.config.txt of the stock system.
@@ -41,6 +45,10 @@
 #    not. On this unit Bluetooth stopped there and never started ("enable timeout"). The command goes. A chip
 #    without "Read Encryption Key Size" (asked by the 2019 security patches, after the stock system) no longer
 #    stops Bluetooth: the size of the key is then not checked, as on the stock system.
+#    0002: this chip has classic Bluetooth only. The stack asks it about Bluetooth LE at each start without looking
+#    first whether it has LE, and stops ("Check failed: ble_supported", then "LE Rand return status must be zero"):
+#    the Bluetooth app crashed in a loop. The questions now give the answer of a chip without LE, and the LE identity
+#    keys (btm_ble_reset_id) are not asked to it.
 #
 set -e
 MODE=${1:-}
@@ -78,6 +86,8 @@ apply_patch frameworks/opt/net/wifi service/java/com/android/server/wifi/WifiCon
     "no Wi-Fi scan while a Wi-Fi Direct group is up"
 apply_patch frameworks/native services/surfaceflinger/SurfaceFlinger.cpp librehu.display_rotation \
     "$P/frameworks_native/0001-librehu-display-rotation.patch" "rotation of the panel and of the touch"
+apply_patch frameworks/native services/surfaceflinger/DisplayHardware/HWComposer.cpp librehuSkipValidate \
+    "$P/frameworks_native/0002-librehu-skip-validate.patch" "frames sent to the panel by the vendor composer"
 apply_patch system/core rootdir/etc/ld.config.vndk_lite.txt vndk-sp-27 \
     "$P/system_core/0001-librehu-vndk-27.patch" "Android 8.1 libraries for the stock vendor"
 apply_patch packages/apps/Bluetooth src/com/android/bluetooth/a2dpsink/A2dpSinkStreamHandler.java \
@@ -90,6 +100,8 @@ apply_patch frameworks/av services/audioflinger/AudioFlinger.cpp librehuBtPhoneV
     "$P/frameworks_av/0001-librehu-bt-phone-volume.patch" "volume of the Bluetooth calls (Set_BT_Phone_Volume)"
 apply_patch system/bt device/src/controller.cc librehuBtControllerStart \
     "$P/system_bt/0001-librehu-bt-controller-start.patch" "start of Bluetooth with the chip of this unit"
+apply_patch system/bt device/src/controller.cc librehuBtClassicOnly \
+    "$P/system_bt/0002-librehu-bt-classic-only.patch" "chip without Bluetooth LE"
 
 for m in system/sepolicy/private/compat/27.0/27.0.cil system/sepolicy/prebuilts/api/28.0/private/compat/27.0/27.0.cil; do
     [ -f "$m" ] || { echo "not found: $m" >&2; exit 2; }

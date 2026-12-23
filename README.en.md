@@ -7,8 +7,8 @@ LineageOS 16.0 tree (Android 9, on the stock Android 8.1 vendor) for the Jancar 
 `8227L_demo`. Part of [LibreHU](https://github.com/LibreHU). **Not tested on a unit.**
 
 Other board: **JAC_8229C2** (720 × 1280 MIPI DSI panel mounted landscape, firmware V1.1.80R6): only the LibreHU
-kernel r78 or later is tried there (boots, screen OK, 2026-12-16, with the unit's stock ramdisk); this ROM is not
-tried there.
+kernel r78 or later is tried there (boots, screen OK, 2026-12-16, with the unit's stock ramdisk); state of this ROM:
+see below.
 
 | Item | Choice |
 |---|---|
@@ -25,7 +25,8 @@ vendor drivers (display, sound, Wi-Fi, camera) do not find the Android 8.1 libra
 compiling the policies as the unit does and by simulating the library loader, not on a unit.
 
 **Image of 23/12/2026 (`7c401a9`): do not install it for daily use.** Tried on a head unit, Android 9 starts up to the setup
-wizard (seen from a PC, over ADB), but the panel does not show its picture. Cause not found yet. Take
+wizard (seen from a PC, over ADB), but the panel does not show its picture and Bluetooth stops again and again. Causes
+found and fixed in the sources, not in a published image yet. Take
 [15.1](https://github.com/LibreHU/android_device_alps_8227l_demo/tree/lineage-15.1), which boots.
 
 ## What the tree takes from stock
@@ -44,8 +45,14 @@ wizard (seen from a PC, over ADB), but the panel does not show its picture. Caus
 - factory touch calibration at boot (`librehu_touchcal.sh`: matrix of `/jancar/config/pointercal*.xml` → `gt9xx_props`, like `ivi-services`: `pointercal-<long>x<short>.xml` unless 1024x600, then `pointercal.xml`);
 - rotation of the panel chosen at each boot (`librehu_rotation`, `tools/rotation`): MetaZone dword `0x10033` of the unit (as the stock firmware), else the shape of the screen, else 0; SurfaceFlinger and the touch turn by as much (`tools/patch_lineage_sources.sh`); by hand: `setprop persist.librehu.display_rotation 90`, then reboot;
 - start of Bluetooth (`tools/lineage-patches/system_bt`): LineageOS sends every chip a command that the stock system does
-  not send (`0xFD53`) and waits for the answer without a time limit; it is removed, as in AOSP. To be confirmed on a
-  unit;
+  not send (`0xFD53`) and waits for the answer without a time limit; it is removed, as in AOSP. The chip has no Bluetooth
+  LE and LineageOS stopped when it asked about it: these questions now have an answer. Tried with a simulated chip
+  (Bluetooth on, then off, without a crash); to be confirmed on a unit;
+- MediaTek crash recorder of the vendor off (`init.librehu.nodump.rc`): after each crash it kept one core busy for several
+  minutes. The reports of Android (`/data/tombstones`) stay;
+- frames sent to the panel (`tools/lineage-patches/frameworks_native`): since Android 9, SurfaceFlinger asks the composer
+  to present without validating; the one of this vendor (Android 8.1) answers "no error" and sends nothing. Each frame is
+  now validated. Tried with the vendor library: 0 frames out of 60 before, 60 out of 60 after;
 - image check by the CI: each patch of `tools/lineage-patches` must be **in the built files**, not only in the
   sources, and the libraries of `vndk-27` must be the stock copies ([`tools/ci/check_patches.sh`](tools/ci/check_patches.sh));
 - `/dev/backcardrv` and `/dev/video10` nodes of the stock `/ueventd.rc` (`ueventd.ac8227l.rc`) for the vendor reverse camera;

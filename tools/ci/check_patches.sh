@@ -27,9 +27,11 @@ need() { # need <error|warn> <text> <file under /system>... (one of them is enou
 }
 SERVICES="framework/services.jar framework/oat/arm/services.vdex"
 need error persist.librehu.display_rotation lib/libsurfaceflinger.so
+need error librehuSkipValidate lib/libsurfaceflinger.so
 need error persist.librehu.display_rotation lib/libinputflinger.so
 need error ro.librehu.backlight_inverted $SERVICES
 need error "size not checked" lib/libbluetooth.so
+need error "without Bluetooth LE" lib/libbluetooth.so
 need error Set_BT_Phone_Volume lib/libaudioflinger.so
 BLUETOOTH="app/Bluetooth/oat/arm/Bluetooth.vdex app/Bluetooth/Bluetooth.apk"
 need error ro.librehu.a2dp_sink_auto_focus $BLUETOOTH

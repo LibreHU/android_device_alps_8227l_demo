@@ -1,0 +1,170 @@
+--- a/device/src/controller.cc
++++ b/device/src/controller.cc
+@@ -194,6 +194,9 @@
+ 
+   ble_supported = last_features_classic_page_index >= 1 &&
+                   HCI_LE_HOST_SUPPORTED(features_classic[1].as_array);
++  if (!ble_supported) {
++    LOG(INFO) << "Controller without Bluetooth LE: classic only";
++  }
+   if (ble_supported) {
+     // Request the ble white list size next
+     response = AWAIT_COMMAND(packet_factory->make_ble_read_white_list_size());
+@@ -299,6 +302,11 @@
+ 
+ // Interface functions
+ 
++// librehuBtClassicOnly (LibreHU, AC8227L head units): this chip has classic Bluetooth only, no Bluetooth LE. The questions
++// about LE below stopped Bluetooth ("Check failed: ble_supported") as soon as the stack asked one without looking at
++// supports_ble() first, which it does at each start. They now give the answer of a chip without LE: the values stay
++// at 0 / false, start_up() only fills them when the chip has LE.
++
+ static bool get_is_ready(void) { return readable; }
+ 
+ static const RawAddress* get_address(void) {
+@@ -334,13 +342,11 @@
+ 
+ static const bt_device_features_t* get_features_ble(void) {
+   CHECK(readable);
+-  CHECK(ble_supported);
+   return &features_ble;
+ }
+ 
+ static const uint8_t* get_ble_supported_states(void) {
+   CHECK(readable);
+-  CHECK(ble_supported);
+   return ble_supported_states;
+ }
+ 
+@@ -401,56 +407,47 @@
+ 
+ static bool supports_ble_privacy(void) {
+   CHECK(readable);
+-  CHECK(ble_supported);
+   return HCI_LE_ENHANCED_PRIVACY_SUPPORTED(features_ble.as_array);
+ }
+ 
+ static bool supports_ble_set_privacy_mode() {
+   CHECK(readable);
+-  CHECK(ble_supported);
+   return HCI_LE_ENHANCED_PRIVACY_SUPPORTED(features_ble.as_array) &&
+          HCI_LE_SET_PRIVACY_MODE_SUPPORTED(supported_commands);
+ }
+ 
+ static bool supports_ble_packet_extension(void) {
+   CHECK(readable);
+-  CHECK(ble_supported);
+   return HCI_LE_DATA_LEN_EXT_SUPPORTED(features_ble.as_array);
+ }
+ 
+ static bool supports_ble_connection_parameters_request(void) {
+   CHECK(readable);
+-  CHECK(ble_supported);
+   return HCI_LE_CONN_PARAM_REQ_SUPPORTED(features_ble.as_array);
+ }
+ 
+ static bool supports_ble_2m_phy(void) {
+   CHECK(readable);
+-  CHECK(ble_supported);
+   return HCI_LE_2M_PHY_SUPPORTED(features_ble.as_array);
+ }
+ 
+ static bool supports_ble_coded_phy(void) {
+   CHECK(readable);
+-  CHECK(ble_supported);
+   return HCI_LE_CODED_PHY_SUPPORTED(features_ble.as_array);
+ }
+ 
+ static bool supports_ble_extended_advertising(void) {
+   CHECK(readable);
+-  CHECK(ble_supported);
+   return HCI_LE_EXTENDED_ADVERTISING_SUPPORTED(features_ble.as_array);
+ }
+ 
+ static bool supports_ble_periodic_advertising(void) {
+   CHECK(readable);
+-  CHECK(ble_supported);
+   return HCI_LE_PERIODIC_ADVERTISING_SUPPORTED(features_ble.as_array);
+ }
+ 
+ static bool supports_ble_offload_features(void) {
+   assert(readable);
+-  assert(ble_supported);
+   return ble_offload_features_supported;
+ }
+ 
+@@ -461,7 +458,6 @@
+ 
+ static uint16_t get_acl_data_size_ble(void) {
+   CHECK(readable);
+-  CHECK(ble_supported);
+   return acl_data_size_ble;
+ }
+ 
+@@ -477,25 +473,21 @@
+ 
+ static uint16_t get_ble_suggested_default_data_length(void) {
+   CHECK(readable);
+-  CHECK(ble_supported);
+   return ble_suggested_default_data_length;
+ }
+ 
+ static uint16_t get_ble_maximum_tx_data_length(void) {
+   CHECK(readable);
+-  CHECK(ble_supported);
+   return ble_supported_max_tx_octets;
+ }
+ 
+ static uint16_t get_ble_maxium_advertising_data_length(void) {
+   CHECK(readable);
+-  CHECK(ble_supported);
+   return ble_maxium_advertising_data_length;
+ }
+ 
+ static uint8_t get_ble_number_of_supported_advertising_sets(void) {
+   CHECK(readable);
+-  CHECK(ble_supported);
+   return ble_number_of_supported_advertising_sets;
+ }
+ 
+@@ -506,19 +498,16 @@
+ 
+ static uint8_t get_acl_buffer_count_ble(void) {
+   CHECK(readable);
+-  CHECK(ble_supported);
+   return acl_buffer_count_ble;
+ }
+ 
+ static uint8_t get_ble_white_list_size(void) {
+   CHECK(readable);
+-  CHECK(ble_supported);
+   return ble_white_list_size;
+ }
+ 
+ static uint8_t get_ble_resolving_list_max_size(void) {
+   CHECK(readable);
+-  CHECK(ble_supported);
+   return ble_resolving_list_max_size;
+ }
+ 
+@@ -528,7 +517,6 @@
+   if (resolving_list_max_size != 0) {
+     CHECK(readable);
+   }
+-  CHECK(ble_supported);
+   ble_resolving_list_max_size = resolving_list_max_size;
+ }
+ 
+--- a/stack/btm/btm_ble.cc
++++ b/stack/btm/btm_ble.cc
+@@ -2518,6 +2518,10 @@
+ void btm_ble_reset_id(void) {
+   BTM_TRACE_DEBUG("btm_ble_reset_id");
+ 
++  /* librehuBtClassicOnly: these keys are for Bluetooth LE and come from random numbers of its LE part. A chip without LE
++   * refuses the command, and btsnd_hcic_ble_rand() then stops Bluetooth. */
++  if (!controller_get_interface()->supports_ble()) return;
++
+   /* Regenerate Identity Root*/
+   btsnd_hcic_ble_rand(base::Bind([](BT_OCTET8 rand) {
+     BTM_TRACE_DEBUG("btm_ble_process_ir1");

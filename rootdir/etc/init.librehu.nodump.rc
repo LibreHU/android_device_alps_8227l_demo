@@ -1,0 +1,19 @@
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Crash recorder of the stock vendor (init.aee.rc, MediaTek) off. Android keeps its own crash reports (/data/tombstones,
+# logcat -b crash).
+# On a userdebug build the vendor gives each crash to aee_core_forwarder, which compresses the whole memory of the
+# program: one CPU full for up to 3 minutes, the other apps no longer answer. "core" with the core size limit of Android
+# (0): nothing is written.
+# The vendor file is read before this one: for the same trigger, these lines come last.
+# LD_PRELOAD of the same vendor file (libdirect-coredump.so) stays: every program finds the library.
+on property:ro.build.type=userdebug
+    write /proc/sys/kernel/core_pattern core
+    write /proc/sys/fs/suid_dumpable 0
+    setprop persist.aee.core.dump disable
+
+on property:persist.aee.core.dump=enable
+    write /proc/sys/kernel/core_pattern core
+    write /proc/sys/fs/suid_dumpable 0
+    setprop persist.aee.core.dump disable
