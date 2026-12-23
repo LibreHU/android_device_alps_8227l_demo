@@ -29,6 +29,7 @@ need error persist.librehu.display_rotation lib/libsurfaceflinger.so
 need error persist.librehu.display_rotation lib/libinputflinger.so
 need error ro.librehu.backlight_inverted $SERVICES
 need error "size not checked" lib/hw/bluetooth.default.so
+need error "without Bluetooth LE" lib/hw/bluetooth.default.so
 need error librehuApi1CameraId lib/libcameraservice.so
 need error Set_BT_Phone_Volume lib/libaudioflinger.so
 BLUETOOTH="app/Bluetooth/oat/arm/Bluetooth.vdex app/Bluetooth/Bluetooth.apk"

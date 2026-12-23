@@ -33,6 +33,10 @@
 #    not. On this unit Bluetooth stopped there and never started ("enable timeout"). The command goes. A chip
 #    without "Read Encryption Key Size" (asked by the 2019 security patches, after the stock system) no longer
 #    stops Bluetooth: the size of the key is then not checked, as on the stock system.
+#    0002: this chip has classic Bluetooth only. The stack asks it about Bluetooth LE at each start without looking
+#    first whether it has LE, and stops ("Check failed: ble_supported", then "LE Rand return status must be zero"):
+#    the Bluetooth app crashed in a loop. The questions now give the answer of a chip without LE, and the LE identity
+#    keys (btm_ble_reset_id) are not asked to it.
 # 6. frameworks/av (lineage-patches/frameworks_av, 0001): the camera HAL of the vendor does not number its cameras from
 #    0 (one camera, "5"), and Android 8.1 takes the number of the old camera API for the id: every app that lists the
 #    cameras stopped (Gallery, at each boot). The number becomes the rank of the camera, as in Android 9.
@@ -78,6 +82,8 @@ apply_patch system/keymaster keymaster_configuration.cpp librehuBootOsVersion \
     "$P/system_keymaster/0001-librehu-boot-header-version.patch" "version of the boot image header for the key service"
 apply_patch system/bt device/src/controller.cc librehuBtControllerStart \
     "$P/system_bt/0001-librehu-bt-controller-start.patch" "start of Bluetooth with the chip of this unit"
+apply_patch system/bt device/src/controller.cc librehuBtClassicOnly \
+    "$P/system_bt/0002-librehu-bt-classic-only.patch" "chip without Bluetooth LE"
 apply_patch frameworks/av services/camera/libcameraservice/CameraService.cpp librehuApi1CameraId \
     "$P/frameworks_av/0001-librehu-camera-api1-ids.patch" "cameras of the vendor in the old camera API"
 apply_patch packages/apps/Bluetooth src/com/android/bluetooth/a2dpsink/A2dpSinkStreamHandler.java \

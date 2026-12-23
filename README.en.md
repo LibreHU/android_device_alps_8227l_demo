@@ -31,8 +31,11 @@ feedback yet from a board with firmware V1.1.21R7. First installation: *Format D
 touch part); Bluetooth does not start; Gallery stops at boot.
 
 **Image to take: 23/12/2026, `c36d91e`.** It has the fixes for these defects and puts Bluetooth on the car side (music and
-calls of the phone). It boots on a head unit, picture the right way up (23/12/2026). No feedback yet on Bluetooth, Gallery,
-sound, radio and GPS.
+calls of the phone). It boots on a head unit, picture the right way up (23/12/2026). No feedback yet on Gallery, sound,
+radio and GPS.
+
+**Known defect of `c36d91e`**: Bluetooth does not start (its chip has no Bluetooth LE, LineageOS stops when it asks about
+it). Fixed in the sources, not in a published image yet.
 
 ## What the tree takes from stock
 - Android 8.1 libraries that the stock vendor loads from `/system`: folder `/system/lib/vndk-sp`
@@ -52,8 +55,11 @@ sound, radio and GPS.
 - factory touch calibration at boot (`librehu_touchcal.sh`: matrix of `/jancar/config/pointercal*.xml` → `gt9xx_props`, like `ivi-services`: `pointercal-<long>x<short>.xml` unless 1024x600, then `pointercal.xml`);
 - rotation of the panel chosen at each boot (`librehu_rotation`, `tools/rotation`): MetaZone dword `0x10033` of the unit (as the stock firmware), else the shape of the screen, else 0; SurfaceFlinger and the touch turn by as much (`tools/patch_lineage_sources.sh`); by hand: `setprop persist.librehu.display_rotation 90`, then reboot;
 - start of Bluetooth (`tools/lineage-patches/system_bt`): LineageOS sends every chip a command that the stock system does
-  not send (`0xFD53`) and waits for the answer without a time limit; it is removed, as in AOSP. To be confirmed on a
-  unit;
+  not send (`0xFD53`) and waits for the answer without a time limit; it is removed, as in AOSP. The chip has no Bluetooth
+  LE and LineageOS stopped when it asked about it: these questions now have an answer. Tried with a simulated chip
+  (Bluetooth on, then off, without a crash); to be confirmed on a unit;
+- MediaTek crash recorder of the vendor off (`init.librehu.nodump.rc`): after each crash it kept one core busy for several
+  minutes. The reports of Android (`/data/tombstones`) stay;
 - Bluetooth on the car side (music and calls of the phone, phone book), not on the phone side: same settings and patches as
   the 16.0 and 17.1 branches and the AC8257 ROM (`bluetooth/`, `overlay/packages/apps/Bluetooth`,
   `tools/lineage-patches`). To be confirmed on a unit;

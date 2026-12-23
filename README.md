@@ -32,7 +32,10 @@ tactile) ; le Bluetooth ne démarre pas ; la Galerie se ferme au démarrage.
 
 **Image à prendre : 23/12/2026, `c36d91e`.** Elle contient les correctifs de ces défauts et met le Bluetooth côté voiture
 (musique et appels du téléphone). Elle démarre sur un autoradio, image à l'endroit (23/12/2026). Pas encore de retour sur
-le Bluetooth, la Galerie, le son, la radio et le GPS.
+la Galerie, le son, la radio et le GPS.
+
+**Défaut connu de `c36d91e`** : le Bluetooth ne démarre pas (sa puce n'a pas de Bluetooth LE, LineageOS s'arrête en la
+questionnant dessus). Corrigé dans les sources, pas encore dans une image publiée.
 
 ## Ce que l'arbre reprend du stock
 - bibliothèques Android 8.1 que le vendor stock charge depuis `/system` : dossier `/system/lib/vndk-sp`
@@ -52,8 +55,11 @@ le Bluetooth, la Galerie, le son, la radio et le GPS.
 - calibration tactile d'usine au démarrage (`librehu_touchcal.sh` : matrice de `/jancar/config/pointercal*.xml` → `gt9xx_props`, comme `ivi-services` : `pointercal-<grand>x<petit>.xml` sauf en 1024x600, puis `pointercal.xml`) ;
 - rotation de la dalle choisie à chaque démarrage (`librehu_rotation`, `tools/rotation`) : mot MetaZone `0x10033` de l'unité (comme le stock), sinon forme de l'écran, sinon 0 ; SurfaceFlinger et le tactile tournent d'autant (`tools/patch_lineage_sources.sh`) ; à la main : `setprop persist.librehu.display_rotation 90` puis redémarrer ;
 - démarrage du Bluetooth (`tools/lineage-patches/system_bt`) : LineageOS envoie à toutes les puces une commande que le
-  stock n'envoie pas (`0xFD53`) et attend la réponse sans limite de temps ; elle est retirée, comme dans AOSP. À confirmer
-  sur une unité ;
+  stock n'envoie pas (`0xFD53`) et attend la réponse sans limite de temps ; elle est retirée, comme dans AOSP. La puce n'a
+  pas de Bluetooth LE et LineageOS s'arrêtait en la questionnant dessus : ces questions ont maintenant une réponse. Essayé
+  avec une puce simulée (Bluetooth allumé puis éteint sans plantage) ; à confirmer sur une unité ;
+- enregistreur de plantages MediaTek du vendor coupé (`init.librehu.nodump.rc`) : à chaque plantage il occupait un cœur
+  pendant plusieurs minutes. Les rapports d'Android (`/data/tombstones`) restent ;
 - Bluetooth côté voiture (musique et appels du téléphone, répertoire) et non côté téléphone : mêmes réglages et correctifs
   que les branches 16.0 et 17.1 et que la ROM AC8257 (`bluetooth/`, `overlay/packages/apps/Bluetooth`,
   `tools/lineage-patches`). À confirmer sur une unité ;
