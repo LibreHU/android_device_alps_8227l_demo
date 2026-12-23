@@ -33,9 +33,9 @@ and again before Android starts: their SELinux policy lacks three names that the
 vendor drivers (display, sound, Wi-Fi, camera) do not find the Android 8.1 libraries they need there either. Found by
 compiling the policies as the unit does and by simulating the library loader, not on a unit.
 
-**First fixed image: 23/12/2026 (`b80162c`).** Checked off the unit only, never tried on a head unit. The 16.0 image of the
-same day passed the same checks and starts, but the panel does not show its picture: try it only with a full backup. First
-installation: *Format Data* in TWRP.
+**Image of 23/12/2026 (`b80162c`): do not install it.** Never tried on a head unit, but it has the defects of the 16.0 image
+of the same day: no picture on the panel, Bluetooth that stops. The software codecs of Android 10 (sound and video) do not
+start there either. Fixed in the sources, not in a published image yet.
 
 ## What the tree takes from stock
 - Bluetooth on the car side (music and calls of the phone, phone book) and not on the phone side: same settings and patches
@@ -58,8 +58,14 @@ installation: *Format Data* in TWRP.
 - factory touch calibration at boot (`librehu_touchcal.sh`: matrix of `/jancar/config/pointercal*.xml` → `gt9xx_props`, like `ivi-services`: `pointercal-<long>x<short>.xml` unless 1024x600, then `pointercal.xml`);
 - rotation of the panel chosen at each boot (`librehu_rotation`, `tools/rotation`): MetaZone dword `0x10033` of the unit (as the stock firmware), else the shape of the screen, else 0; SurfaceFlinger and the touch turn by as much (`tools/patch_lineage_sources.sh`); by hand: `setprop persist.librehu.display_rotation 90`, then reboot;
 - start of Bluetooth (`tools/lineage-patches/system_bt`): LineageOS sends every chip a command that the stock system does
-  not send (`0xFD53`) and waits for the answer without a time limit; it is removed, as in AOSP. To be confirmed on a
-  unit;
+  not send (`0xFD53`) and waits for the answer without a time limit; it is removed, as in AOSP. The chip has no Bluetooth
+  LE and LineageOS stopped when it asked about it: these questions now have an answer. Tried with a simulated chip
+  (Bluetooth on, then off, without a crash); to be confirmed on a unit;
+- MediaTek crash recorder of the vendor off (`init.librehu.nodump.rc`): after each crash it kept one core busy for several
+  minutes. The reports of Android (`/data/tombstones`) stay;
+- frames sent to the panel (`tools/lineage-patches/frameworks_native`): since Android 9, SurfaceFlinger asks the composer
+  to present without validating; the one of this vendor (Android 8.1) answers "no error" and sends nothing. Each frame is
+  now validated. Tried with the vendor library: 0 frames out of 60 before, 60 out of 60 after;
 - image check by the CI: each patch of `tools/lineage-patches` must be **in the built files**, not only in the
   sources, and the libraries of `vndk-27` must be the stock copies ([`tools/ci/check_patches.sh`](tools/ci/check_patches.sh));
 - `/dev/backcardrv` and `/dev/video10` nodes of the stock `/ueventd.rc` (`ueventd.ac8227l.rc`) for the vendor reverse camera;

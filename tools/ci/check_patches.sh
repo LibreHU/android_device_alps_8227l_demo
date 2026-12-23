@@ -27,9 +27,11 @@ need() { # need <error|warn> <text> <file under /system>... (one of them is enou
 }
 SERVICES="framework/services.jar framework/oat/arm/services.vdex"
 need error persist.librehu.display_rotation lib/libsurfaceflinger.so
+need error librehuSkipValidate lib/libsurfaceflinger.so
 need error persist.librehu.display_rotation lib/libinputreader.so
 need error ro.librehu.backlight_inverted $SERVICES
 need error "size not checked" lib/libbluetooth.so
+need error "without Bluetooth LE" lib/libbluetooth.so
 need error Set_BT_Phone_Volume lib/libaudioflinger.so
 need error "is in the manifest but not registered" lib/libcameraservice.so
 # The stock copies of vndk/vndk-27.mk, not those of the AOSP snapshot, whose Android.bp installs the same files (hidden by

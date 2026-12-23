@@ -33,9 +33,9 @@ boucle avant Android : il manque à leur politique SELinux trois noms que celle 
 vendor (écran, son, Wi-Fi, caméra) n'y trouvent pas non plus les bibliothèques Android 8.1 qu'il leur faut. Constat fait en
 compilant les politiques comme l'autoradio et par simulation du chargeur de bibliothèques, pas sur une unité.
 
-**Première image corrigée : 23/12/2026 (`b80162c`).** Contrôlée hors de l'unité seulement, jamais essayée sur un autoradio.
-La 16.0 du même jour a passé les mêmes contrôles et démarre, mais la dalle ne montre pas son image : essai à faire
-seulement avec une sauvegarde complète. Première installation : *Format Data* dans TWRP.
+**Image du 23/12/2026 (`b80162c`) : ne pas l'installer.** Jamais essayée sur un autoradio, mais elle a les défauts de la
+16.0 du même jour : pas d'image sur la dalle, Bluetooth qui se ferme. En plus, les codecs logiciels d'Android 10 (son et
+vidéo) n'y démarrent pas. Corrigé dans les sources, pas encore dans une image publiée.
 
 ## Ce que l'arbre reprend du stock
 - Bluetooth côté voiture (musique et appels du téléphone, répertoire) et non côté téléphone : mêmes réglages et correctifs
@@ -58,8 +58,14 @@ seulement avec une sauvegarde complète. Première installation : *Format Data* 
 - calibration tactile d'usine au démarrage (`librehu_touchcal.sh` : matrice de `/jancar/config/pointercal*.xml` → `gt9xx_props`, comme `ivi-services` : `pointercal-<grand>x<petit>.xml` sauf en 1024x600, puis `pointercal.xml`) ;
 - rotation de la dalle choisie à chaque démarrage (`librehu_rotation`, `tools/rotation`) : mot MetaZone `0x10033` de l'unité (comme le stock), sinon forme de l'écran, sinon 0 ; SurfaceFlinger et le tactile tournent d'autant (`tools/patch_lineage_sources.sh`) ; à la main : `setprop persist.librehu.display_rotation 90` puis redémarrer ;
 - démarrage du Bluetooth (`tools/lineage-patches/system_bt`) : LineageOS envoie à toutes les puces une commande que le
-  stock n'envoie pas (`0xFD53`) et attend la réponse sans limite de temps ; elle est retirée, comme dans AOSP. À confirmer
-  sur une unité ;
+  stock n'envoie pas (`0xFD53`) et attend la réponse sans limite de temps ; elle est retirée, comme dans AOSP. La puce n'a
+  pas de Bluetooth LE et LineageOS s'arrêtait en la questionnant dessus : ces questions ont maintenant une réponse. Essayé
+  avec une puce simulée (Bluetooth allumé puis éteint sans plantage) ; à confirmer sur une unité ;
+- enregistreur de plantages MediaTek du vendor coupé (`init.librehu.nodump.rc`) : à chaque plantage il occupait un cœur
+  pendant plusieurs minutes. Les rapports d'Android (`/data/tombstones`) restent ;
+- images envoyées à la dalle (`tools/lineage-patches/frameworks_native`) : depuis Android 9, SurfaceFlinger demande au
+  composeur d'afficher sans valider ; celui de ce vendor (Android 8.1) répond « pas d'erreur » sans rien envoyer. Chaque
+  image est maintenant validée. Essayé avec la bibliothèque du vendor : 0 image sur 60 avant, 60 sur 60 après ;
 - contrôle de l'image par la CI : chaque correctif de `tools/lineage-patches` doit être **dans les fichiers construits**,
   pas seulement dans les sources, et les bibliothèques de `vndk-27` doivent être les copies du stock ([`tools/ci/check_patches.sh`](tools/ci/check_patches.sh)) ;
 - nœuds `/dev/backcardrv` et `/dev/video10` du `/ueventd.rc` stock (`ueventd.ac8227l.rc`) pour la caméra de recul du vendor ;
