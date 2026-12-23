@@ -28,8 +28,8 @@ of the kernel repository) and a running unit. **Nothing has been flashed on a un
    it once Android has started. A ROM that does not ends in the recovery on the 6th boot: the LibreHU ROM resets it
    (`mtz_bootok`, `lineage-*` branches). **Except the builds up to 17/12/2026 included**: their tool called the driver
    with its arguments in the wrong order and reset nothing (found in the code on 22/12/2026, fixed for the next build).
-   **On 15.1 the tool is missing from every image up to 23/12/2026 included** (`c281d89` and older): fixed for the next
-   build, checked by the CI.
+   **On 15.1 the tool is missing from every image older than the one of 23/12/2026 (`87e54e3`)**; the CI now checks that
+   it is there.
 3. **TEE / keymaster**: the LK hands the header's `os_version` and patch level to the TEE. TWRP and the ROM use the
    stock ones (`12.0.0`, `2021-10`, value `0x1800015a`), checked by the CI, so the TEE rollback protection does not
    move.
