@@ -66,7 +66,7 @@ gralloc and RenderScript take vndk-sp-27.
  
  # When these NDK libs are required inside this namespace, then it is redirected
  # to the default namespace. This is possible since their ABI is stable across
-@@ -315,72 +315,54 @@
+@@ -315,72 +315,84 @@
  # (LL-NDK only) access.
  ###############################################################################
  [vendor]
@@ -144,7 +144,37 @@ gralloc and RenderScript take vndk-sp-27.
 +namespace.default.search.paths += /system/${LIB}/vndk-sp-27
 +
 +namespace.default.links = system
-+namespace.default.link.system.allow_all_shared_libs = true
++# An exact list, as in the ld.config.txt of AOSP, and never a name of vndk-27 or vndk-sp-27: the linker takes a library
++# already loaded in "system" before it looks in the search paths above. With every name allowed, the camera service
++# got a part of its Android 8.1 libraries from this Android version and did not load.
++namespace.default.link.system.shared_libs  = libEGL.so
++namespace.default.link.system.shared_libs += libGLESv1_CM.so
++namespace.default.link.system.shared_libs += libGLESv2.so
++namespace.default.link.system.shared_libs += libGLESv3.so
++namespace.default.link.system.shared_libs += libRS.so
++namespace.default.link.system.shared_libs += libandroid.so
++namespace.default.link.system.shared_libs += libandroid_runtime.so
++namespace.default.link.system.shared_libs += libc.so
++namespace.default.link.system.shared_libs += libcgrouprc.so
++namespace.default.link.system.shared_libs += libchrome.so
++namespace.default.link.system.shared_libs += libdl.so
++namespace.default.link.system.shared_libs += libext2_blkid.so
++namespace.default.link.system.shared_libs += libext2_com_err.so
++namespace.default.link.system.shared_libs += libext2_e2p.so
++namespace.default.link.system.shared_libs += libext2_uuid.so
++namespace.default.link.system.shared_libs += libext2fs.so
++namespace.default.link.system.shared_libs += libft2.so
++namespace.default.link.system.shared_libs += liblog.so
++namespace.default.link.system.shared_libs += libm.so
++namespace.default.link.system.shared_libs += libmediandk.so
++namespace.default.link.system.shared_libs += libnativewindow.so
++namespace.default.link.system.shared_libs += libnetd_client.so
++namespace.default.link.system.shared_libs += libneuralnetworks.so
++namespace.default.link.system.shared_libs += libstatslog.so
++namespace.default.link.system.shared_libs += libstdc++.so
++namespace.default.link.system.shared_libs += libsync.so
++namespace.default.link.system.shared_libs += libvndksupport.so
++namespace.default.link.system.shared_libs += libvulkan.so
 +
 +###############################################################################
 +# "runtime" namespace: libraries of the runtime APEX

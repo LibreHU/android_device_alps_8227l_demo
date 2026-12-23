@@ -67,9 +67,11 @@ Pièges connus et différences avec l'AC8257 : [docs/RECOVERY.md](docs/RECOVERY.
   copies dans `/system/lib/vndk-27` et `/system/lib/vndk-sp-27`, à part de celles du système : copie d'AOSP
   (`prebuilts/vndk/v27`, déjà dans les sources de LineageOS), et version du stock là où MediaTek l'a modifiée
   ([`proprietary-files-vndk27.txt`](proprietary-files-vndk27.txt)). Le chargeur les prend grâce à
-  [`tools/lineage-patches/system_core`](tools/lineage-patches/system_core) (`ld.config.vndk_lite.txt`). La CI refuse une
-  image où il en manque une ([`tools/ci/check_vendor_libs.sh`](tools/ci/check_vendor_libs.sh)). **Commencer quand même par
-  la 15.1**, même version que le vendor.
+  [`tools/lineage-patches/system_core`](tools/lineage-patches/system_core) (`ld.config.vndk_lite.txt`). Le vendor ne voit
+  des bibliothèques du système qu'une liste exacte de noms : le chargeur préfère une bibliothèque déjà chargée, et un
+  nom présent des deux côtés mélangeait deux versions d'Android (caméra perdue). La CI refuse une image où il manque une
+  bibliothèque ou qui ouvre un tel nom ([`tools/ci/check_vendor_libs.sh`](tools/ci/check_vendor_libs.sh)). **Commencer
+  quand même par la 15.1**, même version que le vendor.
 - **Keymaster** : le keymaster 3.0 du vendor stock (TEE, `keystore.ac8227l.so`) se charge avec les bibliothèques
   ci-dessus et sert en premier, comme sous le système d'origine. `keymaster/` reste en secours : un keymaster logiciel
   (`SoftKeymasterDevice` + wrapper 3.0 de `keystore`, AOSP `android-9.0.0_r1`) dans `/system/lib/hw`, que le service

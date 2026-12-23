@@ -23,6 +23,17 @@ if [ ! -f "$HELPER" ]; then
 fi
 . "$HELPER"
 
+# Imports that the libc of Android 10 gives under another version name (camera service of the vendor)
+function blob_fixup() {
+    case "$1" in
+        */vndk-27/libmediautils.so)
+            python3 "$MY_DIR"/tools/unversion_imports.py "$2" get_malloc_leak_info free_malloc_leak_info ;;
+        */vndk-27/libmemunreachable.so)
+            python3 "$MY_DIR"/tools/unversion_imports.py "$2" \
+                malloc_iterate malloc_disable malloc_enable malloc_backtrace ;;
+    esac
+}
+
 CLEAN_VENDOR=true
 SRC=""
 while [ "$1" != "" ]; do
