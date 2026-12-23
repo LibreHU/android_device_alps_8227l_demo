@@ -34,6 +34,7 @@ yet. Found by compiling the policies with the tool of the ROM and by simulating 
   system (`sepolicy/`). The CI refuses an image without them ([`tools/ci/check_vendor_policy.sh`](tools/ci/check_vendor_policy.sh));
 - a SELinux label for every file of the stock vendor, and a domain for each boot service of the ROM (checked by the same
   script); the MediaTek crash daemon of the vendor (`aee_aedv`) is not started;
+- a SELinux type for `/dev/gpios_ioctl` (amplifier mute, video inputs), which LibreHU-service may open;
 - stock `boot.img` addresses and header, `os_version` 12.0.0 / patch 2021-10 (TEE); the vendor key service
   gives the TEE the same version, as under stock (`tools/lineage-patches/system_keymaster`);
 - `fstab.enableswap` of the stock ramdisk (1 GiB zram, used by the vendor's `init.ac8227l.rc`);
