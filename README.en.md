@@ -21,9 +21,11 @@ tried there.
 
 **Images published up to and including 22/12/2026 (`dd73d03` and older): do not install them.** The unit restarts again
 and again before Android starts: their SELinux policy lacks three names that the policy of the stock vendor uses. The
-vendor drivers (display, sound, Wi-Fi, camera) do not find the Android 8.1 libraries they need there either. Fixed in the
-tree, not in an image yet. Found by compiling the policies as the unit does and by simulating the library loader, not on a
-unit.
+vendor drivers (display, sound, Wi-Fi, camera) do not find the Android 8.1 libraries they need there either. Found by
+compiling the policies as the unit does and by simulating the library loader, not on a unit.
+
+**First fixed image: 23/12/2026 (`7c401a9`).** Checked off the unit only: not tried on a head unit yet. Keep a full backup.
+First installation: *Format Data* in TWRP.
 
 ## What the tree takes from stock
 - Bluetooth on the car side (music and calls of the phone, phone book) and not on the phone side: same settings and patches
