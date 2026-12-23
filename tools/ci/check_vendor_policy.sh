@@ -45,6 +45,10 @@ done < <(find "$ROOT/etc/init" -name '*librehu*.rc' -o -name mtz_bootok.rc | sor
     $1 == "seclabel" { d = $2 }
     END { out() }')
 [ "$n" -gt 0 ] || { echo "::error::no boot service of the ROM found in $ROOT/etc/init"; bad=1; }
+# Each program of the ROM that has a label is in the image: PRODUCT_PACKAGES ignores a name that no module has
+while read -r prog; do
+    [ -f "$ROOT/${prog#/system/}" ] || { echo "::error::$prog is not in the image"; bad=1; }
+done < <(awk '$NF ~ /:(mtz_bootok|librehu_boot)_exec:/ { print $1 }' "$S/plat_file_contexts")
 [ "$bad" -eq 0 ] || exit 1
 echo "stock vendor: the 3 domains its SELinux policy takes from the system are there"
 echo "boot services of the ROM: init has a domain for each of the $n"
