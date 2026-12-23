@@ -24,9 +24,9 @@ boucle avant Android : il manque à leur politique SELinux trois noms que celle 
 vendor (écran, son, Wi-Fi, caméra) n'y trouvent pas non plus les bibliothèques Android 8.1 qu'il leur faut. Constat fait en
 compilant les politiques comme l'autoradio et par simulation du chargeur de bibliothèques, pas sur une unité.
 
-**Image du 23/12/2026 (`7c401a9`) : ne pas l'installer pour s'en servir.** Essayée sur un autoradio, elle reste sur l'image
-du menu de démarrage. Cause pas encore trouvée ; hors de l'unité, Android 9 dépasse le menu, les montages et la politique
-SELinux. Prendre la [15.1](https://github.com/LibreHU/android_device_alps_8227l_demo/tree/lineage-15.1), qui démarre.
+**Image du 23/12/2026 (`7c401a9`) : ne pas l'installer pour s'en servir.** Essayée sur un autoradio, Android 9
+démarre jusqu'à l'assistant de configuration (vu depuis un PC, par ADB), mais la dalle ne montre pas son image. Cause pas
+encore trouvée. Prendre la [15.1](https://github.com/LibreHU/android_device_alps_8227l_demo/tree/lineage-15.1), qui démarre.
 
 ## Ce que l'arbre reprend du stock
 - Bluetooth côté voiture (musique et appels du téléphone, répertoire) et non côté téléphone : mêmes réglages et correctifs

@@ -24,8 +24,8 @@ and again before Android starts: their SELinux policy lacks three names that the
 vendor drivers (display, sound, Wi-Fi, camera) do not find the Android 8.1 libraries they need there either. Found by
 compiling the policies as the unit does and by simulating the library loader, not on a unit.
 
-**Image of 23/12/2026 (`7c401a9`): do not install it for daily use.** Tried on a head unit, it stays on the picture of the
-boot menu. Cause not found yet; off the unit, Android 9 gets past the menu, the mounts and the SELinux policy. Take
+**Image of 23/12/2026 (`7c401a9`): do not install it for daily use.** Tried on a head unit, Android 9 starts up to the setup
+wizard (seen from a PC, over ADB), but the panel does not show its picture. Cause not found yet. Take
 [15.1](https://github.com/LibreHU/android_device_alps_8227l_demo/tree/lineage-15.1), which boots.
 
 ## What the tree takes from stock
