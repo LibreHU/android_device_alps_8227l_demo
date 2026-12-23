@@ -1,0 +1,41 @@
+#!/bin/bash
+#
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Usage: check_patches.sh <system folder of the build> <lib folder of the vendor blobs>
+#
+# Stops the build when a patch of tools/lineage-patches is in the sources but not in the image. A patched file is not
+# always a built file: up to 23/12/2026 the rotation of the panel was only in SurfaceFlinger.cpp, and LineageOS 15.1
+# builds SurfaceFlinger_hwc1.cpp for this unit (touch turned, picture not). Each patch leaves a text in the program:
+# it is looked for there. "warn": place not confirmed on a real image yet, only told.
+set -euo pipefail
+SYSTEM=${1:?usage: check_patches.sh <system folder> <lib folder of the vendor blobs>}
+BLOBS=${2:?missing: lib folder of the vendor blobs}
+bad=0 total=0
+need() { # need <error|warn> <text> <file under /system>... (one of them is enough)
+    local level=$1 text=$2 f; shift 2
+    total=$((total + 1))
+    for f in "$@"; do
+        if [ -f "$SYSTEM/$f" ] && grep -qaF -- "$text" "$SYSTEM/$f"; then echo "ok: \"$text\" in /system/$f"; return; fi
+    done
+    if [ "$level" = warn ]; then echo "::warning::\"$text\" not found in: $*"; return; fi
+    echo "::error::\"$text\" is not in: $* (patch not built?)"; bad=$((bad + 1))
+}
+SERVICES="framework/services.jar framework/oat/arm/services.vdex"
+need error persist.librehu.display_rotation lib/libsurfaceflinger.so
+need error persist.librehu.display_rotation lib/libinputreader.so
+need error ro.librehu.backlight_inverted $SERVICES
+need error "size not checked" lib/libbluetooth.so
+need warn Set_BT_Phone_Volume lib/libaudioflinger.so
+need warn "is in the manifest but not registered" lib/libcameraservice.so
+# The stock copies of vndk/vndk-27.mk: the snapshot of AOSP has an install rule for the same files (Android.bp), and the
+# last rule counts. Another copy would mean the MediaTek changes are lost (binder, gui, stagefright).
+[ -s "$BLOBS/vndk-27/libbinder.so" ] || { echo "::error::$BLOBS/vndk-27 not found"; exit 1; }
+for f in "$BLOBS"/vndk-27/*.so; do
+    total=$((total + 1))
+    cmp -s "$f" "$SYSTEM/lib/vndk-27/$(basename "$f")" \
+        || { echo "::error::/system/lib/vndk-27/$(basename "$f") is not the stock copy"; bad=$((bad + 1)); }
+done
+[ "$bad" -eq 0 ] || exit 1
+echo "patches: $total checks done in the image"

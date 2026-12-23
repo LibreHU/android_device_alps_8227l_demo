@@ -35,6 +35,11 @@ TARGET_USES_64_BIT_BINDER := false
 # here on purpose.
 TARGET_FLATTEN_APEX := true
 
+# prebuilts/vndk/v27/arm/Android.bp also has an install rule for each library of vndk/vndk-27.mk, in the same folder.
+# Android 10 stops the build on two rules for one file (Android 9 only warns); with this switch the last one counts,
+# PRODUCT_COPY_FILES, so the stock copies win. The CI checks the files (tools/ci/check_patches.sh).
+BUILD_BROKEN_DUP_RULES := true
+
 # Android 10 boots with the system image as "/", read-only: fs_mgr cannot create a missing mount point there. The fstab
 # of the stock vendor mounts the "jancar" partition on /jancar; without the folder that mount fails, mount_all returns
 # an error, init never triggers "nonencrypted" and never sets ro.crypto.state: no zygote, the unit stays on the boot

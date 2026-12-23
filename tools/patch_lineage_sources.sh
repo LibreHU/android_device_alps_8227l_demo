@@ -34,6 +34,11 @@
 # 8. packages/apps/Bluetooth and frameworks/av, Bluetooth of a head unit: calls through the Autochips path of the audio
 #    HAL (ro.librehu.hfp_atc_keys) with their volume (Set_BT_Phone_Volume). audio.primary.ac8227l.so has
 #    these keys. Patches of the AC8257 ROM (android_device_alps_ac8257_demo, lineage-17.1), as is.
+# 9. system/bt (lineage-patches/system_bt, 0001): start of Bluetooth (device/src/controller.cc). LineageOS sends an LE
+#    vendor command (0xFD53) to every chip and waits for its answer without a time limit; AOSP and the stock system do
+#    not. On this unit Bluetooth stopped there and never started ("enable timeout"). The command goes. A chip
+#    without "Read Encryption Key Size" (asked by the 2019 security patches, after the stock system) no longer
+#    stops Bluetooth: the size of the key is then not checked, as on the stock system.
 #
 set -e
 MODE=${1:-}
@@ -93,3 +98,5 @@ apply_patch packages/apps/Bluetooth src/com/android/bluetooth/hfpclient/connserv
     "Bluetooth calls through the Autochips path"
 apply_patch frameworks/av services/audioflinger/AudioFlinger.cpp librehuBtPhoneVolume \
     "$P/frameworks_av/0003-librehu-bt-phone-volume.patch" "volume of the Bluetooth calls (Set_BT_Phone_Volume)"
+apply_patch system/bt device/src/controller.cc librehuBtControllerStart \
+    "$P/system_bt/0001-librehu-bt-controller-start.patch" "start of Bluetooth with the chip of this unit"
