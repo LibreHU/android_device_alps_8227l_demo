@@ -21,8 +21,11 @@ tried there.
 
 **Images published up to and including 22/12/2026 (`5c308e5` and older): do not install them.** The unit restarts again
 and again before Android starts: their SELinux policy lacks three names that the policy of the stock vendor uses. They
-also lack libraries that the vendor drivers load from `/system` (screen, Wi-Fi, GPS). Fixed in the tree, not in an image
-yet. Found by compiling the policies with the tool of the ROM and by simulating the library loader, not on a unit.
+also lack libraries that the vendor drivers load from `/system` (screen, Wi-Fi, GPS). Found by compiling the
+policies with the tool of the ROM and by simulating the library loader, not on a unit.
+
+**First fixed image: 23/12/2026 (`87e54e3`).** It passes the same checks off the unit; not tried on a head unit yet. First
+installation: *Format Data* in TWRP.
 
 ## What the tree takes from stock
 - Android 8.1 libraries that the stock vendor loads from `/system`: folder `/system/lib/vndk-sp`

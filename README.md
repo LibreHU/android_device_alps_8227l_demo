@@ -21,9 +21,11 @@ pas essayée.
 
 **Images publiées jusqu'au 22/12/2026 compris (`5c308e5` et avant) : ne pas les installer.** L'autoradio redémarre en
 boucle avant Android : il manque à leur politique SELinux trois noms que celle du vendor stock utilise. Il leur manque
-aussi des bibliothèques que les pilotes du vendor chargent depuis `/system` (écran, Wi-Fi, GPS). Corrigé dans l'arbre,
-pas encore dans une image. Constat fait en compilant les politiques avec l'outil de la ROM et par simulation du chargeur
-de bibliothèques, pas sur une unité.
+aussi des bibliothèques que les pilotes du vendor chargent depuis `/system` (écran, Wi-Fi, GPS). Constat fait en
+compilant les politiques avec l'outil de la ROM et par simulation du chargeur de bibliothèques, pas sur une unité.
+
+**Première image corrigée : 23/12/2026 (`87e54e3`).** Mêmes contrôles réussis hors de l'unité ; pas encore essayée sur un
+autoradio. Première installation : *Format Data* dans TWRP.
 
 ## Ce que l'arbre reprend du stock
 - bibliothèques Android 8.1 que le vendor stock charge depuis `/system` : dossier `/system/lib/vndk-sp`
