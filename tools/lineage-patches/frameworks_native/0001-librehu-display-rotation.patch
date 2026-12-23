@@ -17,6 +17,23 @@
      mHwOrientation = hwrotation / 90;
  
      // We should be reading 'persist.sys.sf.color_saturation' here
+--- a/services/surfaceflinger/SurfaceFlinger_hwc1.cpp
++++ b/services/surfaceflinger/SurfaceFlinger_hwc1.cpp
+@@ -208,7 +208,13 @@
+     mLayerTripleBufferingDisabled = atoi(value);
+     ALOGI_IF(mLayerTripleBufferingDisabled, "Disabling Triple Buffering");
+ 
+-    int32_t hwrotation = property_get_int32("ro.sf.hwrotation", 0);
++    // LibreHU (AC8227L head units): rotation of the panel, as in SurfaceFlinger.cpp. This is the file built for this
++    // unit (services/surfaceflinger/Android.mk: SurfaceFlinger.cpp only with TARGET_USES_HWC2, the vendor is HWC1).
++    int32_t hwrotation = property_get_int32("persist.librehu.display_rotation",
++            property_get_int32("ro.librehu.display_rotation", property_get_int32("ro.sf.hwrotation", 0)));
++    if (hwrotation != 90 && hwrotation != 180 && hwrotation != 270) {
++        hwrotation = 0;
++    }
+     mHwOrientation = hwrotation / 90;
+ }
+ 
 --- a/services/inputflinger/InputReader.cpp
 +++ b/services/inputflinger/InputReader.cpp
 @@ -54,6 +54,7 @@

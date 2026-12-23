@@ -167,7 +167,8 @@ jobs:
           # Everything here is part of the image, no work is done twice. A name that a source update removes is no error;
           # one of LibreHU is.
           mk selinux_policy sepolicy_tests vndk-sp mtz_bootok librehu_rotation librehu_bootlog \
-            libsoftkeymasterdevice libinputflinger libsurfaceflinger \
+            libsoftkeymasterdevice libinputflinger libsurfaceflinger bluetooth.default libcameraservice \
+            netutils-wrapper-1.0 \
             || { tail -n 20 /logs/build.log | grep -E "unknown target|No rule to make target" \
                    | grep -vE "mtz_bootok|librehu" || exit 1; }
           echo "LibreHU parts: OK"
@@ -239,6 +240,8 @@ jobs:
           bash /mnt/lineage/device/alps/8227l_demo/tools/ci/check_vendor_libs.sh "$P/system"
           # Domains that the SELinux policy of the stock vendor takes from the system (restart loop without them)
           bash /mnt/lineage/device/alps/8227l_demo/tools/ci/check_vendor_policy.sh "$P/system"
+          # Patches of tools/lineage-patches: in the image, not only in the sources
+          bash /mnt/lineage/device/alps/8227l_demo/tools/ci/check_patches.sh "$P/system"
           # Release-keys: framework-res.apk signed with the LibreHU platform key, otacerts.zip = releasekey only
           K=/mnt/lineage/vendor/lineage-priv/keys
           fp() { openssl x509 -noout -fingerprint -sha256 | cut -d= -f2; }

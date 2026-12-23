@@ -1,0 +1,35 @@
+#!/bin/bash
+#
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Usage: check_patches.sh <system folder of the build>
+#
+# Stops the build when a patch of tools/lineage-patches is in the sources but not in the image. A patched file is not
+# always a built file: up to 23/12/2026 the rotation of the panel was only in SurfaceFlinger.cpp, and LineageOS 15.1
+# builds SurfaceFlinger_hwc1.cpp for this unit (touch turned, picture not). Each patch leaves a text in the program:
+# it is looked for there. "warn": place not confirmed on a real image yet, only told.
+set -euo pipefail
+SYSTEM=${1:?usage: check_patches.sh <system folder>}
+bad=0 total=0
+need() { # need <error|warn> <text> <file under /system>... (one of them is enough)
+    local level=$1 text=$2 f; shift 2
+    total=$((total + 1))
+    for f in "$@"; do
+        if [ -f "$SYSTEM/$f" ] && grep -qaF -- "$text" "$SYSTEM/$f"; then echo "ok: \"$text\" in /system/$f"; return; fi
+    done
+    if [ "$level" = warn ]; then echo "::warning::\"$text\" not found in: $*"; return; fi
+    echo "::error::\"$text\" is not in: $* (patch not built?)"; bad=$((bad + 1))
+}
+SERVICES="framework/services.jar framework/oat/arm/services.vdex"
+need error persist.librehu.display_rotation lib/libsurfaceflinger.so
+need error persist.librehu.display_rotation lib/libinputflinger.so
+need error ro.librehu.backlight_inverted $SERVICES
+need error "size not checked" lib/hw/bluetooth.default.so
+need error librehuApi1CameraId lib/libcameraservice.so
+# Programs that the vendor runs in /system/bin
+for f in iptables-wrapper-1.0 ip6tables-wrapper-1.0 ndc-wrapper-1.0 tc-wrapper-1.0 ip-wrapper-1.0; do
+    [ -e "$SYSTEM/bin/$f" ] || [ -L "$SYSTEM/bin/$f" ] || { echo "::error::/system/bin/$f is missing"; bad=$((bad + 1)); }
+done
+[ "$bad" -eq 0 ] || exit 1
+echo "patches: $total checks done in the image"

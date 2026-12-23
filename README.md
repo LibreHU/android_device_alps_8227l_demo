@@ -27,6 +27,10 @@ compilant les politiques avec l'outil de la ROM et par simulation du chargeur de
 **Première image corrigée : 23/12/2026 (`87e54e3`).** Mêmes contrôles réussis hors de l'unité, et elle démarre sur une
 JAC_8229C2 ; aucun retour encore sur une carte au firmware V1.1.21R7. Première installation : *Format Data* dans TWRP.
 
+**Défauts connus de cette image**, corrigés dans les sources, pas encore dans une image publiée : sur la dalle de 720 × 1280,
+image couchée et tactile décalé (la rotation n'était que dans le tactile) ; le Bluetooth ne démarre pas ; la Galerie se
+ferme au démarrage.
+
 ## Ce que l'arbre reprend du stock
 - bibliothèques Android 8.1 que le vendor stock charge depuis `/system` : dossier `/system/lib/vndk-sp`
   ([`vndk/`](vndk/Android.mk)), `libion`, `libyuv`, `libxml2`, `libcurl`, interfaces HIDL du Wi-Fi et de l'USB
@@ -44,6 +48,14 @@ JAC_8229C2 ; aucun retour encore sur une carte au firmware V1.1.21R7. Première 
 - droits et propriétés du `/init.jancar.rc` stock V1.1.21R7 (UART du MCU, `gpios_ioctl`, puce anti-copie, rétroéclairage, `i2c-1` / `i2c-2`, réglages sysfs, `/jancar/config`, logo, CarPlay Bluetooth, SpeedPlay) en groupe `system`, sans ses démons ni ses modes 0666 / 0777 ;
 - calibration tactile d'usine au démarrage (`librehu_touchcal.sh` : matrice de `/jancar/config/pointercal*.xml` → `gt9xx_props`, comme `ivi-services` : `pointercal-<grand>x<petit>.xml` sauf en 1024x600, puis `pointercal.xml`) ;
 - rotation de la dalle choisie à chaque démarrage (`librehu_rotation`, `tools/rotation`) : mot MetaZone `0x10033` de l'unité (comme le stock), sinon forme de l'écran, sinon 0 ; SurfaceFlinger et le tactile tournent d'autant (`tools/patch_lineage_sources.sh`) ; à la main : `setprop persist.librehu.display_rotation 90` puis redémarrer ;
+- démarrage du Bluetooth (`tools/lineage-patches/system_bt`) : LineageOS envoie à toutes les puces une commande que le
+  stock n'envoie pas (`0xFD53`) et attend la réponse sans limite de temps ; elle est retirée, comme dans AOSP. À confirmer
+  sur une unité ;
+- caméras du vendor dans l'ancienne API d'Android (`tools/lineage-patches/frameworks_av`) : la caméra du HAL stock porte le
+  numéro 5, les applis la cherchent au numéro 0 (la Galerie se fermait à chaque démarrage) ;
+- `iptables-wrapper-1.0` et les autres programmes réseau que le vendor (`netdagent`) lance dans `/system/bin` ;
+- contrôle de l'image par la CI : chaque correctif de `tools/lineage-patches` doit être **dans les fichiers construits**,
+  pas seulement dans les sources ([`tools/ci/check_patches.sh`](tools/ci/check_patches.sh)) ;
 - nœuds `/dev/backcardrv` et `/dev/video10` du `/ueventd.rc` stock (`ueventd.ac8227l.rc`) pour la caméra de recul du vendor ;
 - remise à 0 du compteur de démarrages du LK après chaque démarrage (`mtz_bootok`, MetaZone `0x101A2`) ;
 - densité 160, nom d'appareil `8227L_demo`.

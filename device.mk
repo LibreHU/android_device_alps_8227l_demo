@@ -34,6 +34,11 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     audio.a2dp.default
 
+# iptables-wrapper-1.0, ndc-wrapper-1.0...: programs that the vendor (netdagent) runs in /system/bin, installed by the
+# stock system and by LineageOS 16.0 and 17.1, not by this version
+PRODUCT_PACKAGES += \
+    netutils-wrapper-1.0
+
 PRODUCT_CHARACTERISTICS := tablet
 PRODUCT_AAPT_CONFIG := normal mdpi
 PRODUCT_AAPT_PREF_CONFIG := mdpi

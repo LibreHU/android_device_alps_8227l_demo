@@ -1,0 +1,78 @@
+--- a/services/camera/libcameraservice/CameraService.cpp
++++ b/services/camera/libcameraservice/CameraService.cpp
+@@ -24,6 +24,7 @@
+ #include <cstring>
+ #include <ctime>
+ #include <string>
++#include <vector>
+ #include <sys/types.h>
+ #include <inttypes.h>
+ #include <pthread.h>
+@@ -102,6 +103,21 @@
+                     __VA_ARGS__))
+ 
+ // ----------------------------------------------------------------------------
++
++// librehuApi1CameraId (LibreHU, AC8227L head units): the android.hardware.Camera API (API1) counts cameras from 0, and
++// this Android version takes that number for the id of the camera. The camera HAL of the stock vendor does not number
++// its cameras from 0 (one camera, "5"): Camera.getCameraInfo(0) and Camera.open(0) failed, and every app that lists the
++// cameras stopped (Gallery, at each boot). An id that exists is kept (Camera.open(5) works as on the stock system);
++// else the number is the rank of the camera, as in Android 9 (CameraService::cameraIdIntToStr).
++static std::string librehuApi1CameraId(const sp<CameraProviderManager>& manager, int cameraId) {
++    std::string id = std::to_string(cameraId);
++    if (manager.get() == nullptr || cameraId < 0) return id;
++    std::vector<std::string> ids = manager->getCameraDeviceIds();
++    if (std::find(ids.begin(), ids.end(), id) != ids.end()) return id;
++    if (static_cast<size_t>(cameraId) >= ids.size()) return id;
++    ALOGI("librehuApi1CameraId: camera %d of the API1 is \"%s\"", cameraId, ids[cameraId].c_str());
++    return ids[cameraId];
++}
+ 
+ extern "C" {
+ static void camera_device_status_change(
+@@ -469,7 +485,8 @@
+     }
+ 
+     Status ret = Status::ok();
+-    status_t err = mCameraProviderManager->getCameraInfo(std::to_string(cameraId), cameraInfo);
++    status_t err = mCameraProviderManager->getCameraInfo(
++            librehuApi1CameraId(mCameraProviderManager, cameraId), cameraInfo);
+     if (err != OK) {
+         ret = STATUS_ERROR_FMT(ERROR_INVALID_OPERATION,
+                 "Error retrieving camera info from device %d: %s (%d)", cameraId,
+@@ -749,7 +766,7 @@
+ #else
+     String16 internalPackageName("cameraserver");
+ #endif
+-    String8 id = String8::format("%d", cameraId);
++    String8 id(librehuApi1CameraId(mCameraProviderManager, cameraId).c_str());
+     Status ret = Status::ok();
+     sp<Client> tmp = nullptr;
+     if (!(ret = connectHelper<ICameraClient,Client>(
+@@ -776,7 +793,7 @@
+         return STATUS_ERROR(ERROR_ILLEGAL_ARGUMENT, "Parameters must not be null");
+     }
+ 
+-    String8 id = String8::format("%d", cameraId);
++    String8 id(librehuApi1CameraId(mCameraProviderManager, cameraId).c_str());
+ 
+     // Check if we already have parameters
+     {
+@@ -1208,7 +1225,7 @@
+ 
+     ATRACE_CALL();
+     Status ret = Status::ok();
+-    String8 id = String8::format("%d", cameraId);
++    String8 id(librehuApi1CameraId(mCameraProviderManager, cameraId).c_str());
+     sp<Client> client = nullptr;
+     ret = connectHelper<ICameraClient,Client>(cameraClient, id,
+             CAMERA_HAL_API_VERSION_UNSPECIFIED, clientPackageName, clientUid, clientPid, API_1,
+@@ -1234,7 +1251,7 @@
+         sp<ICamera>* device) {
+ 
+     ATRACE_CALL();
+-    String8 id = String8::format("%d", cameraId);
++    String8 id(librehuApi1CameraId(mCameraProviderManager, cameraId).c_str());
+ 
+     Status ret = Status::ok();
+     sp<Client> client = nullptr;

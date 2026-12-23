@@ -1,0 +1,103 @@
+--- a/device/include/controller.h
++++ b/device/include/controller.h
+@@ -86,6 +86,8 @@
+   uint8_t* (*get_local_supported_codecs)(uint8_t* number_of_codecs);
+   bool (*supports_ble_offload_features)(void);
+   uint8_t (*get_le_all_initiating_phys)(void);
++  // librehuBtControllerStart (device/src/controller.cc)
++  bool (*supports_read_encryption_key_size)(void);
+ 
+ } controller_t;
+ 
+--- a/device/src/controller.cc
++++ b/device/src/controller.cc
+@@ -171,19 +171,19 @@
+     page_number++;
+   }
+ 
+-  // read BLE offload features support from controller
+-  response = AWAIT_COMMAND(packet_factory->make_ble_read_offload_features_support());
+-  packet_parser->parse_ble_read_offload_features_response(response, &ble_offload_features_supported);
++  // librehuBtControllerStart (LibreHU, AC8227L head units): no LE vendor capability command (0xFD53) here, as in AOSP
++  // and in the stock system. LineageOS sends it to every chip and waits for a Command Complete event without a time
++  // limit; a chip that does not know the command may answer with a Command Status event, which nobody waits for:
++  // Bluetooth never starts ("enable timeout"). Secure connections: what the chip declares, as in AOSP.
++  ble_offload_features_supported = false;
+ #if (SC_MODE_INCLUDED == TRUE)
+-  if(ble_offload_features_supported) {
+-    secure_connections_supported =
+-        HCI_SC_CTRLR_SUPPORTED(features_classic[2].as_array);
+-    if (secure_connections_supported) {
+-      response = AWAIT_COMMAND(
+-          packet_factory->make_write_secure_connections_host_support(
+-              HCI_SC_MODE_ENABLED));
+-      packet_parser->parse_generic_command_complete(response);
+-    }
++  secure_connections_supported =
++      HCI_SC_CTRLR_SUPPORTED(features_classic[2].as_array);
++  if (secure_connections_supported) {
++    response = AWAIT_COMMAND(
++        packet_factory->make_write_secure_connections_host_support(
++            HCI_SC_MODE_ENABLED));
++    packet_parser->parse_generic_command_complete(response);
+   }
+ #endif
+ 
+@@ -263,8 +263,10 @@
+         response, &number_of_local_supported_codecs, local_supported_codecs);
+   }
+ 
++  // librehuBtControllerStart: this command came with the 2019 security patches, after the stock system. A chip without
++  // it works as before them (stack/btu/btu_hcif.cc), instead of Bluetooth stopping at each start.
+   if (!HCI_READ_ENCR_KEY_SIZE_SUPPORTED(supported_commands)) {
+-    LOG(FATAL) << " Controller must support Read Encryption Key Size command";
++    LOG(ERROR) << "Controller without Read Encryption Key Size: size not checked";
+   }
+ 
+   readable = true;
+@@ -519,6 +521,11 @@
+   // if (supports_ble_2m_phy()) phy |= PHY_LE_2M;
+   // if (supports_ble_coded_phy()) phy |= PHY_LE_CODED;
+   return phy;
++}
++
++static bool supports_read_encryption_key_size(void) {
++  CHECK(readable);
++  return HCI_READ_ENCR_KEY_SIZE_SUPPORTED(supported_commands);
+ }
+ 
+ static const controller_t interface = {
+@@ -572,7 +579,8 @@
+     set_ble_resolving_list_max_size,
+     get_local_supported_codecs,
+     supports_ble_offload_features,
+-    get_le_all_initiating_phys};
++    get_le_all_initiating_phys,
++    supports_read_encryption_key_size};
+ 
+ const controller_t* controller_get_interface() {
+   static bool loaded = false;
+--- a/stack/btu/btu_hcif.cc
++++ b/stack/btu/btu_hcif.cc
+@@ -759,8 +759,10 @@
+   STREAM_TO_UINT16(handle, p);
+   STREAM_TO_UINT8(encr_enable, p);
+ 
++  // librehuBtControllerStart: a chip that cannot give the size of the key (device/src/controller.cc)
+   if (status != HCI_SUCCESS || encr_enable == 0 ||
+-      BTM_IsBleConnection(handle)) {
++      BTM_IsBleConnection(handle) ||
++      !controller_get_interface()->supports_read_encryption_key_size()) {
+     btm_acl_encrypt_change(handle, status, encr_enable);
+     btm_sec_encrypt_change(handle, status, encr_enable);
+   } else {
+@@ -1704,7 +1706,8 @@
+   STREAM_TO_UINT8(status, p);
+   STREAM_TO_UINT16(handle, p);
+ 
+-  if (status != HCI_SUCCESS || BTM_IsBleConnection(handle)) {
++  if (status != HCI_SUCCESS || BTM_IsBleConnection(handle) ||
++      !controller_get_interface()->supports_read_encryption_key_size()) {
+     btm_sec_encrypt_change(handle, status, (status == HCI_SUCCESS) ? 1 : 0);
+   } else {
+     btsnd_hcic_read_encryption_key_size(
