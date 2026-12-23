@@ -1,0 +1,84 @@
+--- a/src/com/android/bluetooth/hfpclient/HeadsetClientStateMachine.java
++++ b/src/com/android/bluetooth/hfpclient/HeadsetClientStateMachine.java
+@@ -47,6 +47,7 @@
+ import android.os.Looper;
+ import android.os.ParcelUuid;
+ import android.os.SystemClock;
++import android.os.SystemProperties;
+ import android.util.Log;
+ import android.util.Pair;
+ import android.telecom.TelecomManager;
+@@ -717,14 +718,25 @@
+         return hfcsm;
+     }
+ 
++    // librehuAtcHfpKeys (LibreHU): the Autochips audio HAL opens its Bluetooth call path (BT CVSD and echo canceller) on
++    // its own keys, atc_hfp_set_sampling_rate and atc_hfp_enable, not on the AOSP hfp_* ones. On when the device sets
++    // ro.librehu.hfp_atc_keys=bluetooth (system.prop); LibreHU-service then leaves these keys to this app.
++    private static boolean librehuAtcHfpKeys() {
++        return "bluetooth".equals(SystemProperties.get("ro.librehu.hfp_atc_keys"));
++    }
++
++    private static void librehuSetHfpParameters(String keyValue) {
++        sAudioManager.setParameters(librehuAtcHfpKeys() ? "atc_" + keyValue : keyValue);
++    }
++
+     static synchronized void routeHfpAudio(boolean enable) {
+         if (DBG) {
+             Log.d(TAG, "hfp_enable=" + enable);
+         }
+         if (enable && !sAudioIsRouted) {
+-            sAudioManager.setParameters("hfp_enable=true");
++            librehuSetHfpParameters("hfp_enable=true");
+         } else if (!enable) {
+-            sAudioManager.setParameters("hfp_enable=false");
++            librehuSetHfpParameters("hfp_enable=false");
+         }
+         sAudioIsRouted = enable;
+     }
+@@ -1438,19 +1450,19 @@
+                         if (DBG) {
+                             Log.d(TAG,"Setting sampling rate as 16000");
+                         }
+-                        sAudioManager.setParameters("hfp_set_sampling_rate=16000");
++                        librehuSetHfpParameters("hfp_set_sampling_rate=16000");
+                     }
+                     else {
+                         if (DBG) {
+                             Log.d(TAG,"Setting sampling rate as 8000");
+                         }
+-                        sAudioManager.setParameters("hfp_set_sampling_rate=8000");
++                        librehuSetHfpParameters("hfp_set_sampling_rate=8000");
+                     }
+                     if (DBG) {
+                         Log.d(TAG, "hf_volume " + hfVol);
+                     }
+                     routeHfpAudio(true);
+-                    sAudioManager.setParameters("hfp_volume=" + hfVol);
++                    librehuSetHfpParameters("hfp_volume=" + hfVol);
+                     transitionTo(mAudioOn);
+                     break;
+ 
+--- a/src/com/android/bluetooth/hfpclient/connserv/HfpClientConnection.java
++++ b/src/com/android/bluetooth/hfpclient/connserv/HfpClientConnection.java
+@@ -21,6 +21,7 @@
+ import android.bluetooth.BluetoothProfile;
+ import android.content.Context;
+ import android.net.Uri;
++import android.os.SystemProperties;
+ import android.telecom.Connection;
+ import android.telecom.DisconnectCause;
+ import android.telecom.PhoneAccount;
+@@ -90,7 +91,11 @@
+ 
+     void finishInitializing() {
+         mClientHasEcc = HfpClientConnectionService.hasHfpClientEcc(mHeadsetProfile, mDevice);
+-        setAudioModeIsVoip(false);
++        // librehuHfpVoipAudioMode (LibreHU): the call audio of the car hands-free link goes through the Autochips audio HAL
++        // in MODE_IN_COMMUNICATION, as on the stock system. In MODE_IN_CALL the HAL opens the speech path of a modem this
++        // unit does not have: a call without audio. A VoIP connection makes Telecom pick MODE_IN_COMMUNICATION. On with
++        // ro.librehu.hfp_atc_keys=bluetooth.
++        setAudioModeIsVoip("bluetooth".equals(SystemProperties.get("ro.librehu.hfp_atc_keys")));
+         Uri number = Uri.fromParts(PhoneAccount.SCHEME_TEL, mCurrentCall.getNumber(), null);
+         setAddress(number, TelecomManager.PRESENTATION_ALLOWED);
+         setConnectionCapabilities(CAPABILITY_SUPPORT_HOLD | CAPABILITY_MUTE |

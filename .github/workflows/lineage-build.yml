@@ -168,7 +168,7 @@ jobs:
           # one of LibreHU is.
           mk selinux_policy sepolicy_tests vndk-sp mtz_bootok librehu_rotation librehu_bootlog \
             libsoftkeymasterdevice libinputflinger libsurfaceflinger bluetooth.default libcameraservice \
-            netutils-wrapper-1.0 \
+            netutils-wrapper-1.0 libaudioflinger Bluetooth \
             || { tail -n 20 /logs/build.log | grep -E "unknown target|No rule to make target" \
                    | grep -vE "mtz_bootok|librehu" || exit 1; }
           echo "LibreHU parts: OK"

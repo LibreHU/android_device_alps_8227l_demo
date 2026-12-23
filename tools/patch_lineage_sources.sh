@@ -36,6 +36,10 @@
 # 6. frameworks/av (lineage-patches/frameworks_av, 0001): the camera HAL of the vendor does not number its cameras from
 #    0 (one camera, "5"), and Android 8.1 takes the number of the old camera API for the id: every app that lists the
 #    cameras stopped (Gallery, at each boot). The number becomes the rank of the camera, as in Android 9.
+# 7. packages/apps/Bluetooth (lineage-patches/packages_apps_Bluetooth, 0001 and 0002) and frameworks/av (0002),
+#    Bluetooth of a head unit, as in 16.0 and 17.1: the audio focus is taken when the phone starts its music
+#    (ro.librehu.a2dp_sink_auto_focus), and calls go through the Autochips path of the audio HAL
+#    (ro.librehu.hfp_atc_keys) with their volume (Set_BT_Phone_Volume). Patches of the AC8257 ROM, adapted to Android 8.1.
 #
 set -e
 MODE=${1:-}
@@ -76,3 +80,11 @@ apply_patch system/bt device/src/controller.cc librehuBtControllerStart \
     "$P/system_bt/0001-librehu-bt-controller-start.patch" "start of Bluetooth with the chip of this unit"
 apply_patch frameworks/av services/camera/libcameraservice/CameraService.cpp librehuApi1CameraId \
     "$P/frameworks_av/0001-librehu-camera-api1-ids.patch" "cameras of the vendor in the old camera API"
+apply_patch packages/apps/Bluetooth src/com/android/bluetooth/a2dpsink/A2dpSinkStreamHandler.java \
+    librehu.a2dp_sink_auto_focus "$P/packages_apps_Bluetooth/0001-librehu-a2dp-sink-auto-focus.patch" \
+    "audio focus of the Bluetooth music"
+apply_patch packages/apps/Bluetooth src/com/android/bluetooth/hfpclient/connserv/HfpClientConnection.java \
+    librehuHfpVoipAudioMode "$P/packages_apps_Bluetooth/0002-librehu-hfp-call-audio-autochips.patch" \
+    "Bluetooth calls through the Autochips path"
+apply_patch frameworks/av services/audioflinger/AudioFlinger.cpp librehuBtPhoneVolume \
+    "$P/frameworks_av/0002-librehu-bt-phone-volume.patch" "volume of the Bluetooth calls (Set_BT_Phone_Volume)"

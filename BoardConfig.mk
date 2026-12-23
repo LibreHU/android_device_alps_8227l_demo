@@ -77,3 +77,7 @@ $(error genfscon fuseblk of LineageOS conflicts with the Jancar vendor policy: r
 endif
 
 -include vendor/jancar/8227l_demo/BoardConfigVendor.mk
+
+# Bluetooth of a head unit: Class of Device "Car audio" and A2DP sink (bluetooth/bdroid_buildcfg.h); profiles of the car
+# side in overlay/packages/apps/Bluetooth
+BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR := $(DEVICE_PATH)/bluetooth

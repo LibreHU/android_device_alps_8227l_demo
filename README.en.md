@@ -50,6 +50,9 @@ its side and touch off (the rotation was only in the touch part); Bluetooth does
 - start of Bluetooth (`tools/lineage-patches/system_bt`): LineageOS sends every chip a command that the stock system does
   not send (`0xFD53`) and waits for the answer without a time limit; it is removed, as in AOSP. To be confirmed on a
   unit;
+- Bluetooth on the car side (music and calls of the phone, phone book), not on the phone side: same settings and patches as
+  the 16.0 and 17.1 branches and the AC8257 ROM (`bluetooth/`, `overlay/packages/apps/Bluetooth`,
+  `tools/lineage-patches`). To be confirmed on a unit;
 - cameras of the vendor in the old Android API (`tools/lineage-patches/frameworks_av`): the camera of the stock HAL has
   number 5, apps look for number 0 (Gallery stopped at each boot);
 - `iptables-wrapper-1.0` and the other network programs that the vendor (`netdagent`) runs in `/system/bin`;

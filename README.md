@@ -51,6 +51,9 @@ ferme au démarrage.
 - démarrage du Bluetooth (`tools/lineage-patches/system_bt`) : LineageOS envoie à toutes les puces une commande que le
   stock n'envoie pas (`0xFD53`) et attend la réponse sans limite de temps ; elle est retirée, comme dans AOSP. À confirmer
   sur une unité ;
+- Bluetooth côté voiture (musique et appels du téléphone, répertoire) et non côté téléphone : mêmes réglages et correctifs
+  que les branches 16.0 et 17.1 et que la ROM AC8257 (`bluetooth/`, `overlay/packages/apps/Bluetooth`,
+  `tools/lineage-patches`). À confirmer sur une unité ;
 - caméras du vendor dans l'ancienne API d'Android (`tools/lineage-patches/frameworks_av`) : la caméra du HAL stock porte le
   numéro 5, les applis la cherchent au numéro 0 (la Galerie se fermait à chaque démarrage) ;
 - `iptables-wrapper-1.0` et les autres programmes réseau que le vendor (`netdagent`) lance dans `/system/bin` ;

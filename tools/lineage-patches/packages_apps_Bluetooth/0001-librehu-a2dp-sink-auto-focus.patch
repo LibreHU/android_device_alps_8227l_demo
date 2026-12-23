@@ -1,0 +1,49 @@
+--- a/src/com/android/bluetooth/a2dpsink/A2dpSinkStreamHandler.java
++++ b/src/com/android/bluetooth/a2dpsink/A2dpSinkStreamHandler.java
+@@ -24,6 +24,7 @@
+ import android.media.AudioManager.OnAudioFocusChangeListener;
+ import android.os.Handler;
+ import android.os.Message;
++import android.os.SystemProperties;
+ import android.util.Log;
+ 
+ import com.android.bluetooth.avrcpcontroller.AvrcpControllerService;
+@@ -106,8 +107,11 @@
+         }
+         switch (message.what) {
+             case SRC_STR_START:
+-                // Audio stream has started, stop it if we don't have focus.
++                // Audio stream has started, stop it if we don't have focus (LibreHU: take it, shouldRequestFocus).
+                 mStreamAvailable = true;
++                if (shouldRequestFocus() && mAudioFocus == AudioManager.AUDIOFOCUS_NONE) {
++                    requestAudioFocus();
++                }
+                 if (mAudioFocus == AudioManager.AUDIOFOCUS_NONE) {
+                     sendAvrcpPause();
+                 } else {
+@@ -135,7 +139,11 @@
+                 break;
+ 
+             case SRC_PLAY:
+-                // Remote play command, if we have audio focus update avrcp, otherwise send pause.
++                // Remote play command, if we have audio focus update avrcp, otherwise send pause (LibreHU: take the
++                // focus first, shouldRequestFocus).
++                if (shouldRequestFocus() && mAudioFocus == AudioManager.AUDIOFOCUS_NONE) {
++                    requestAudioFocus();
++                }
+                 if (mAudioFocus == AudioManager.AUDIOFOCUS_NONE) {
+                     sendAvrcpPause();
+                 } else {
+@@ -337,4 +345,12 @@
+             Log.e(TAG, "Passthrough not sent, connection un-available.");
+         }
+     }
++
++    // LibreHU (head units): there is no media app of Android Automotive here to send the local play command (SNK_PLAY)
++    // that takes the audio focus. Without the focus the sound of the phone is thrown away and the phone is paused. With
++    // ro.librehu.a2dp_sink_auto_focus=true (system.prop) the focus is taken when the phone starts playing, as Android 10
++    // does with a2dp_sink_automatically_request_audio_focus.
++    private boolean shouldRequestFocus() {
++        return SystemProperties.getBoolean("ro.librehu.a2dp_sink_auto_focus", false);
++    }
+ }

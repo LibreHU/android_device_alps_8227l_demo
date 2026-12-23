@@ -27,6 +27,8 @@ need error persist.librehu.display_rotation lib/libinputflinger.so
 need error ro.librehu.backlight_inverted $SERVICES
 need error "size not checked" lib/hw/bluetooth.default.so
 need error librehuApi1CameraId lib/libcameraservice.so
+need warn Set_BT_Phone_Volume lib/libaudioflinger.so
+need warn ro.librehu.a2dp_sink_auto_focus app/Bluetooth/oat/arm/Bluetooth.vdex app/Bluetooth/Bluetooth.apk
 # Programs that the vendor runs in /system/bin
 for f in iptables-wrapper-1.0 ip6tables-wrapper-1.0 ndc-wrapper-1.0 tc-wrapper-1.0 ip-wrapper-1.0; do
     [ -e "$SYSTEM/bin/$f" ] || [ -L "$SYSTEM/bin/$f" ] || { echo "::error::/system/bin/$f is missing"; bad=$((bad + 1)); }
