@@ -23,6 +23,11 @@ for t in hal_dvr hal_iap hal_metalogo; do
 done
 grep -qxF "(type aee_aedv_exec)" "$S/plat_sepolicy.cil" \
     || { echo "::error::plat_sepolicy.cil does not declare aee_aedv_exec, label of a file of the vendor partition"; bad=1; }
+# Android 10 only lets the listed ioctl commands through on files (sepolicy/private/vendor_proc_ioctl.te)
+for t in proc_ged proc_lk_env proc_m4u_device proc_mtk_mdp_cmdq; do
+    grep -q "^(allowx domain $t (ioctl file " "$S/plat_sepolicy.cil" \
+        || { echo "::error::plat_sepolicy.cil has no list of ioctl commands for $t: display and GPU commands would be denied"; bad=1; }
+done
 
 n=0
 while read -r name prog dom; do

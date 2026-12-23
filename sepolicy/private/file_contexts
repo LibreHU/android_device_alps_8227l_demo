@@ -8,3 +8,5 @@
 # Empty folder of the root of the system image, mount point (BoardConfig.mk, BOARD_ROOT_EXTRA_FOLDERS): the image
 # builder wants a label for each file. The mounted partition keeps its own labels.
 /jancar    u:object_r:rootfs:s0
+# Jancar GPIO driver, opened by LibreHU-service (librehu_gpio.te)
+/dev/gpios_ioctl    u:object_r:librehu_gpio_device:s0

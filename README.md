@@ -43,6 +43,9 @@ chargeur de bibliothèques, pas sur une unité.
   (`sepolicy/`). La CI refuse une image sans eux ([`tools/ci/check_vendor_policy.sh`](tools/ci/check_vendor_policy.sh)) ;
 - une étiquette SELinux pour tous les fichiers du vendor stock, et un domaine pour chaque service de démarrage de la ROM
   (contrôlés par le même script) ; le démon de plantage MediaTek du vendor (`aee_aedv`) n'est pas lancé ;
+- un type SELinux pour `/dev/gpios_ioctl` (sourdine de l'ampli, entrées vidéo), que LibreHU-service peut ouvrir ;
+- les commandes `ioctl` des pilotes d'affichage, de mémoire graphique et du GPU sur `/proc` (`mtk_mdp_cmdq`, `M4U_device`,
+  `ged`, `lk_env`) : Android 10 n'en laisse passer aucune sans liste (`sepolicy/private/vendor_proc_ioctl.te`) ;
 - dossier `/jancar` à la racine de l'image system (`BOARD_ROOT_EXTRA_FOLDERS`) : sous Android 10 cette racine est en lecture
   seule et le vendor stock y monte la partition `jancar` ; sans lui, l'unité reste sur le logo. Contrôlé par la CI
   ([`tools/ci/check_mount_points.sh`](tools/ci/check_mount_points.sh)) ;

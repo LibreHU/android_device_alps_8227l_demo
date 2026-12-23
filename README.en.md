@@ -43,6 +43,9 @@ unit.
   system (`sepolicy/`). The CI refuses an image without them ([`tools/ci/check_vendor_policy.sh`](tools/ci/check_vendor_policy.sh));
 - a SELinux label for every file of the stock vendor, and a domain for each boot service of the ROM (checked by the same
   script); the MediaTek crash daemon of the vendor (`aee_aedv`) is not started;
+- a SELinux type for `/dev/gpios_ioctl` (amplifier mute, video inputs), which LibreHU-service may open;
+- the `ioctl` commands of the display, graphics memory and GPU drivers on `/proc` (`mtk_mdp_cmdq`, `M4U_device`, `ged`,
+  `lk_env`): Android 10 lets none through without a list (`sepolicy/private/vendor_proc_ioctl.te`);
 - folder `/jancar` at the root of the system image (`BOARD_ROOT_EXTRA_FOLDERS`): on Android 10 this root is read-only and
   the stock vendor mounts the `jancar` partition there; without it the unit stays on the logo. Checked by the CI
   ([`tools/ci/check_mount_points.sh`](tools/ci/check_mount_points.sh));

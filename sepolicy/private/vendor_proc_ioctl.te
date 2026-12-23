@@ -1,0 +1,28 @@
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# ioctl commands of the MediaTek drivers that the stock vendor (Android 8.1) reaches through files of /proc.
+#
+# The vendor policy gives "ioctl" on these files without a list of commands: up to Android 9 every command passes.
+# Android 10 adds, for every domain and every file (system/sepolicy/public/domain.te),
+#   allowxperm domain { file_type fs_type domain dev_type }:{ dir notdevfile_class_set blk_file } ioctl { FIOCLEX FIONCLEX };
+# and once such a rule exists only the listed commands pass. The display, the graphics memory (M4U) and the GPU driver
+# (GED) send theirs for each frame: in permissive mode the kernel log and logcat fill up, in enforcing mode there would
+# be no picture.
+#
+# An allowxperm rule gives no access by itself: it only applies to the domains that already have "ioctl" on the file,
+# so these rules restore what the vendor policy allows and nothing more. The types belong to the vendor policy, which
+# also labels the files (genfscon); init accepts a type declared by both (secilc -m).
+type proc_ged, fs_type, proc_type;
+type proc_lk_env, fs_type, proc_type;
+type proc_m4u_device, fs_type, proc_type;
+type proc_mtk_mdp_cmdq, fs_type, proc_type;
+
+# /proc/ged, type 'g', 0 to 12 and 100 to 105 (gpu/ged/include/ged_bridge_id.h)
+allowxperm domain proc_ged:file ioctl { 0x6700-0x670c 0x6764-0x6769 };
+# /proc/lk_env, type 'e', 1 to 4 (include/mt-plat/env.h)
+allowxperm domain proc_lk_env:file ioctl { 0x6501-0x6504 };
+# /proc/M4U_device, type 'g', 0 to 27 (m4u/mt8127/m4u_priv.h)
+allowxperm domain proc_m4u_device:file ioctl { 0x6700-0x671b };
+# /proc/mtk_mdp_cmdq, type 'x', 18 to 60 (video/mt8127/dispsys/ddp_drv.h)
+allowxperm domain proc_mtk_mdp_cmdq:file ioctl { 0x7812-0x783c };
