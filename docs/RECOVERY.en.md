@@ -27,8 +27,9 @@ of the kernel repository) and a running unit. **Nothing has been flashed on a un
    another AC8227L unit (not a Jancar, other LK). "green" proves nothing: the stock images are signed, so green
    either way.
 2. **LK boot counter** (MetaZone `0x101A2`): +1 on every boot, and above 4 the LK starts the recovery. Stock resets
-   it once Android has started. A ROM that does not ends in the recovery on the 5th boot: the LibreHU ROM resets it
-   (`mtz_bootok`, `lineage-*` branches).
+   it once Android has started. A ROM that does not ends in the recovery on the 6th boot: the LibreHU ROM resets it
+   (`mtz_bootok`, `lineage-*` branches). **Except** the images up to 17/12/2026 included (the tool reset nothing) and,
+   on 15.1, up to 23/12/2026 included (the tool is not in them).
 3. **TEE / keymaster**: the LK hands the header's `os_version` and patch level to the TEE. TWRP and the ROM use the
    stock ones (`12.0.0`, `2021-10`, value `0x1800015a`), checked by the CI, so the TEE rollback protection does not
    move.

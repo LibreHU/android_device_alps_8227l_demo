@@ -28,7 +28,8 @@ du dépôt noyau) et d'une unité en marche. **Rien n'a encore été flashé sur
    Jancar, autre LK). « green » ne prouve rien : les images stock sont signées, donc vertes dans tous les cas.
 2. **Compteur de démarrages du LK** (MetaZone `0x101A2`) : +1 à chaque démarrage, et au-delà de 4 le LK lance le
    recovery. Le stock le remet à 0 une fois Android démarré. Une ROM qui ne le fait pas finit dans le recovery au
-   5ᵉ démarrage : la ROM LibreHU le remet à 0 (`mtz_bootok`, branches `lineage-*`).
+   6ᵉ démarrage : la ROM LibreHU le remet à 0 (`mtz_bootok`, branches `lineage-*`). **Sauf** les images jusqu'au
+   17/12/2026 inclus (l'outil ne remettait rien à 0) et, en 15.1, jusqu'au 23/12/2026 inclus (l'outil n'y est pas).
 3. **TEE / keymaster** : le LK passe à la TEE l'`os_version` et le niveau de correctif de l'en-tête. TWRP et la ROM
    reprennent ceux du stock (`12.0.0`, `2021-10`, valeur `0x1800015a`), vérifiés par la CI, pour ne pas changer la
    protection anti-retour de la TEE.
