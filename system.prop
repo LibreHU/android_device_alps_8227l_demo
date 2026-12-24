@@ -21,6 +21,11 @@ ro.librehu.hfp_atc_keys=bluetooth
 persist.bluetooth.enablenewavrcp=false
 # Bluetooth music: take the audio focus when the phone starts playing, as Android 10 can
 ro.librehu.a2dp_sink_auto_focus=true
+# No lock screen (read at the first boot, as def_lockscreen_disabled of the SettingsProvider overlay)
+ro.lockscreen.disable.default=true
+# Wi-Fi: start wpa_supplicant once wlan0 exists, as Android 8.1 did (the one of the stock vendor stops without it;
+# tools/lineage-patches/frameworks_opt_net_wifi/0002-librehu-supplicant-after-iface.patch)
+ro.librehu.wifi_supplicant_after_iface=true
 
 # --- DEBUG of the first builds, to remove once the ROM is stable (explained in device.mk and lineage_8227l_demo.mk) ---
 persist.sys.usb.config=adb

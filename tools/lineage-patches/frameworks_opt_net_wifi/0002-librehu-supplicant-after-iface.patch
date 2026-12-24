@@ -1,0 +1,84 @@
+--- a/service/java/com/android/server/wifi/WifiNative.java
++++ b/service/java/com/android/server/wifi/WifiNative.java
+@@ -32,6 +32,7 @@
+ import android.os.INetworkManagementService;
+ import android.os.RemoteException;
+ import android.os.SystemClock;
++import android.os.SystemProperties;
+ import android.text.TextUtils;
+ import android.util.Log;
+ import android.util.SparseArray;
+@@ -335,19 +336,37 @@
+     private boolean startSupplicant() {
+         synchronized (mLock) {
+             if (!mIfaceMgr.hasAnyStaIface()) {
+-                if (!mWificondControl.enableSupplicant()) {
+-                    Log.e(TAG, "Failed to enable supplicant");
+-                    return false;
+-                }
+-                if (!waitForSupplicantConnection()) {
+-                    Log.e(TAG, "Failed to connect to supplicant");
+-                    return false;
+-                }
+-                if (!mSupplicantStaIfaceHal.registerDeathHandler(
+-                        new SupplicantDeathHandlerInternal())) {
+-                    Log.e(TAG, "Failed to register supplicant death handler");
+-                    return false;
+-                }
++                return startSupplicantDaemon();
++            }
++            return true;
++        }
++    }
++
++    /**
++     * librehuSupplicantAfterIface (LibreHU, JCAC10003, AC8227L): start the supplicant once the interface exists.
++     * The wpa_supplicant of an Android 8.1 vendor opens wlan0 and p2p0 as soon as it starts and stops without them.
++     * The Wi-Fi HAL of this vendor only switches the chip on, which makes these interfaces, when it creates the
++     * STA interface. Android 8.1 started the HAL, then the supplicant; since Android 9 the supplicant comes first.
++     */
++    private static boolean supplicantAfterIface() {
++        return SystemProperties.getBoolean("ro.librehu.wifi_supplicant_after_iface", false);
++    }
++
++    /** Starts wpa_supplicant and waits for its HIDL service */
++    private boolean startSupplicantDaemon() {
++        synchronized (mLock) {
++            if (!mWificondControl.enableSupplicant()) {
++                Log.e(TAG, "Failed to enable supplicant");
++                return false;
++            }
++            if (!waitForSupplicantConnection()) {
++                Log.e(TAG, "Failed to connect to supplicant");
++                return false;
++            }
++            if (!mSupplicantStaIfaceHal.registerDeathHandler(
++                    new SupplicantDeathHandlerInternal())) {
++                Log.e(TAG, "Failed to register supplicant death handler");
++                return false;
+             }
+             return true;
+         }
+@@ -852,7 +871,8 @@
+                 mWifiMetrics.incrementNumSetupClientInterfaceFailureDueToHal();
+                 return null;
+             }
+-            if (!startSupplicant()) {
++            final boolean ifaceFirst = supplicantAfterIface() && !mIfaceMgr.hasAnyStaIface();
++            if (!ifaceFirst && !startSupplicant()) {
+                 Log.e(TAG, "Failed to start supplicant");
+                 mWifiMetrics.incrementNumSetupClientInterfaceFailureDueToSupplicant();
+                 return null;
+@@ -874,6 +894,12 @@
+                 Log.e(TAG, "Failed to setup iface in wificond on " + iface);
+                 teardownInterface(iface.name);
+                 mWifiMetrics.incrementNumSetupClientInterfaceFailureDueToWificond();
++                return null;
++            }
++            if (ifaceFirst && !startSupplicantDaemon()) {
++                Log.e(TAG, "Failed to start supplicant after " + iface);
++                teardownInterface(iface.name);
++                mWifiMetrics.incrementNumSetupClientInterfaceFailureDueToSupplicant();
+                 return null;
+             }
+             if (!mSupplicantStaIfaceHal.setupIface(iface.name)) {

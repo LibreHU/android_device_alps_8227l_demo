@@ -41,6 +41,11 @@ need error /data/misc/wifi/wpa_supplicant.conf etc/init/init.librehu.wificonf.rc
 need error "chown system oem_2950 /dev/ttyMT1" etc/init/init.ac8227l.librehu.rc
 need error "chown system oem_2950 /dev/gpios_ioctl" etc/init/init.ac8227l.librehu.rc
 need error org.librehu.permission.MCU_PORT etc/permissions/librehu-mcu-port.xml
+need error ro.librehu.wifi_supplicant_after_iface framework/wifi-service.jar framework/oat/arm/wifi-service.vdex
+need error ro.librehu.wifi_supplicant_after_iface=true build.prop
+need error ro.lockscreen.disable.default=true build.prop
+need error ro.radio.noril bin/librehu_modem
+need error screen_off_timeout bin/librehu_screen
 # The stock copies of vndk/vndk-27.mk: the snapshot of AOSP has an install rule for the same files (Android.bp), and the
 # last rule counts. Another copy would mean the MediaTek changes are lost (binder, gui, stagefright).
 [ -s "$BLOBS/vndk-27/libbinder.so" ] || { echo "::error::$BLOBS/vndk-27 not found"; exit 1; }

@@ -163,7 +163,7 @@ jobs:
           # Everything here is part of the image, no work is done twice. A name that a source update removes is no error;
           # one of LibreHU is.
           mk selinux_policy sepolicy_tests android.hardware.keymaster@3.0-impl-librehu mtz_bootok \
-            librehu_rotation librehu_bootlog librehu_grants librehu_userapps libinputflinger libsurfaceflinger \
+            librehu_rotation librehu_modem librehu_screen librehu_bootlog librehu_grants librehu_userapps libinputflinger libsurfaceflinger \
             libaudioflinger libbluetooth \
             || { tail -n 20 /logs/build.log | grep -E "unknown target|No rule to make target" \
                    | grep -vE "mtz_bootok|librehu" || exit 1; }
