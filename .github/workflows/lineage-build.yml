@@ -3,16 +3,16 @@
 #
 # Registration stub only. GitHub starts a workflow_dispatch workflow only if a file of that name is on the default
 # branch; the run then uses the file of the branch picked in "Use workflow from": the real LineageOS builds are
-# .github/workflows/lineage-build.yml of the lineage-15.1 and lineage-16.0 branches. Run from main, it stops at once.
+# .github/workflows/lineage-build.yml of the lineage-15.1, lineage-16.0 and lineage-17.1 branches. Run from main, it stops at once.
 name: LineageOS build (lineage_8227l_demo)
 
 on:
   workflow_dispatch:
     inputs:
       publish:
-        description: "Publish a prerelease. Pick the lineage-15.1 or lineage-16.0 branch above."
+        description: "Publish the build by itself. Pick the lineage-15.1, lineage-16.0 or lineage-17.1 branch above."
         type: boolean
-        default: false
+        default: true
 
 jobs:
   build:
@@ -20,5 +20,5 @@ jobs:
     steps:
       - name: Wrong branch
         run: |
-          echo "::error::Run this workflow from the lineage-15.1 or lineage-16.0 branch, not main."
+          echo "::error::Run this workflow from the lineage-15.1, lineage-16.0 or lineage-17.1 branch, not main."
           exit 1
