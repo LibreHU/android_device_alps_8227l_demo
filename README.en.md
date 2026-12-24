@@ -25,9 +25,11 @@ vendor drivers (display, sound, Wi-Fi, camera) do not find the Android 8.1 libra
 compiling the policies as the unit does and by simulating the library loader, not on a unit.
 
 **Image of 23/12/2026 (`7c401a9`): do not install it for daily use.** Tried on a head unit, Android 9 starts up to the setup
-wizard (seen from a PC, over ADB), but the panel does not show its picture and Bluetooth stops again and again. Causes
-found and fixed in the sources, not in a published image yet. Take
-[15.1](https://github.com/LibreHU/android_device_alps_8227l_demo/tree/lineage-15.1), which boots.
+wizard (seen from a PC, over ADB), but the panel does not show its picture and Bluetooth stops again and again. Fixed
+in the next image.
+
+**Image of 23/12/2026, evening (`1dee8a3`):** tried on a head unit, the panel shows Android. Wi-Fi does not turn on, and
+LibreHU-service reaches neither the MCU nor the sound processor. Fixed in the next images, not tried on a head unit yet.
 
 ## What the tree takes from stock
 - Bluetooth on the car side (music and calls of the phone, phone book) and not on the phone side: same settings and patches
@@ -38,7 +40,12 @@ found and fixed in the sources, not in a published image yet. Take
   system (`sepolicy/`). The CI refuses an image without them ([`tools/ci/check_vendor_policy.sh`](tools/ci/check_vendor_policy.sh));
 - a SELinux label for every file of the stock vendor, and a domain for each boot service of the ROM (checked by the same
   script); the MediaTek crash daemon of the vendor (`aee_aedv`) is not started;
-- a SELinux type for `/dev/gpios_ioctl` (amplifier mute, video inputs), which LibreHU-service may open;
+- MCU port (`/dev/ttyMT1`) and amplifier mute (`/dev/gpios_ioctl`) kept for LibreHU-service: group `oem_2950`, given by
+  its signature permission `org.librehu.permission.MCU_PORT` alone (`librehu/permissions/librehu-mcu-port.xml`), and a
+  SELinux type for `/dev/gpios_ioctl`. The sound processor is on `/dev/i2c-3`, already open in the stock vendor: the
+  service looks for the one of the board at each start;
+- Wi-Fi: the `wpa_supplicant` of the stock vendor (Android 8.1) stops without its files in `/data/misc/wifi`, which
+  Android 9 and 10 no longer create; the ROM creates them at boot (`rootdir/etc/init.librehu.wificonf.rc`);
 - stock `boot.img` addresses and header, `os_version` 12.0.0 / patch 2021-10 (TEE);
 - `fstab.enableswap` of the stock ramdisk (1 GiB zram, used by the vendor's `init.ac8227l.rc`);
 - permissions and properties of the stock V1.1.21R7 `/init.jancar.rc` (MCU UART, `gpios_ioctl`, anti-copy chip, backlight, `i2c-1` / `i2c-2`, sysfs knobs, `/jancar/config`, logo, Bluetooth CarPlay, SpeedPlay) with group `system`, without its daemons or 0666 / 0777 modes;
@@ -82,8 +89,8 @@ Known pitfalls and differences from the AC8257: [docs/RECOVERY.en.md](docs/RECOV
   whitelist of their privileged permissions (`ro.control_privapp_permissions=log` like the stock) and
   `librehu_grants`; ViPER4Android replaces AudioFX, its driver is put in `/vendor` by the zip. LibreHU Helper
   and Aurora Store: ordinary apps installed once at the first boot (`librehu_userapps`). No LibreHU Disc (no
-  drive) or KernelSU (not in the AC8227L kernel). The
-  service has an MCU profile for the JCAC10003 (`jancar-jc-8227l`, beta, not tried on a unit). Apps target Android 9:
+  drive) or KernelSU (not in the AC8227L kernel). The service
+  comes from its beta channel, the only one that knows the JCAC10003 (`jancar-jc-8227l`, not tried on a unit). Apps target Android 9:
   nothing in 15.1.
 
 ## Build
@@ -117,7 +124,7 @@ source build/envsetup.sh && lunch lineage_8227l_demo-userdebug && make -j$(nproc
 ```
 
 ## TWRP zip, boot menu and over-the-air updates
-The CI (`lineage-build.yml`, `publish` option ticked) publishes the release `lineage-16.0-8227l-<date>-<sha>`:
+Each build of the CI (`lineage-build.yml`) publishes by itself (`publish` option, ticked by default) the release `lineage-16.0-8227l-<date>-<sha>`:
 
 | File | Content |
 |---|---|

@@ -36,6 +36,11 @@ need error Set_BT_Phone_Volume lib/libaudioflinger.so
 BLUETOOTH="app/Bluetooth/oat/arm/Bluetooth.vdex app/Bluetooth/Bluetooth.apk"
 need error ro.librehu.a2dp_sink_auto_focus $BLUETOOTH
 need error ro.librehu.hfp_atc_keys $BLUETOOTH
+# Files of this tree the unit does not work without: Wi-Fi configuration, MCU port and sound of LibreHU-service
+need error /data/misc/wifi/wpa_supplicant.conf etc/init/init.librehu.wificonf.rc
+need error "chown system oem_2950 /dev/ttyMT1" etc/init/init.ac8227l.librehu.rc
+need error "chown system oem_2950 /dev/gpios_ioctl" etc/init/init.ac8227l.librehu.rc
+need error org.librehu.permission.MCU_PORT etc/permissions/librehu-mcu-port.xml
 # The stock copies of vndk/vndk-27.mk: the snapshot of AOSP has an install rule for the same files (Android.bp), and the
 # last rule counts. Another copy would mean the MediaTek changes are lost (binder, gui, stagefright).
 [ -s "$BLOBS/vndk-27/libbinder.so" ] || { echo "::error::$BLOBS/vndk-27 not found"; exit 1; }

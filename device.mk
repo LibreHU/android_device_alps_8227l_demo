@@ -45,6 +45,10 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/init.librehu.nodump.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/init.librehu.nodump.rc
 
+# Wi-Fi: configuration files the Android 8.1 wpa_supplicant of the stock vendor needs before its first start
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/rootdir/etc/init.librehu.wificonf.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/init.librehu.wificonf.rc
+
 # Factory touch calibration of the Goodix panel at boot (gt9xx_props from /jancar/config/pointercal*.xml), as
 # ivi-services does on the stock firmware
 PRODUCT_COPY_FILES += \
@@ -98,6 +102,11 @@ PRODUCT_DEXPREOPT_SPEED_APPS += \
 PRODUCT_PACKAGES += \
     default-permissions-librehu.xml \
     librehu_grants
+
+# Serial port of the MCU and amplifier mute for LibreHU-service alone (permission -> group of /dev/ttyMT1 and
+# /dev/gpios_ioctl)
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/librehu/permissions/librehu-mcu-port.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/librehu-mcu-port.xml
 
 # LibreHU Helper and Aurora Store installed once in /data/app after the first boot (librehu/boot/librehu_userapps.sh),
 # when fetch_apks.sh downloaded them

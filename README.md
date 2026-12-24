@@ -26,7 +26,11 @@ compilant les politiques comme l'autoradio et par simulation du chargeur de bibl
 
 **Image du 23/12/2026 (`7c401a9`) : ne pas l'installer pour s'en servir.** Essayée sur un autoradio, Android 9
 démarre jusqu'à l'assistant de configuration (vu depuis un PC, par ADB), mais la dalle ne montre pas son image et le
-Bluetooth se ferme en boucle. Causes trouvées et corrigées dans les sources, pas encore dans une image publiée. Prendre la [15.1](https://github.com/LibreHU/android_device_alps_8227l_demo/tree/lineage-15.1), qui démarre.
+Bluetooth se ferme en boucle. Corrigé dans l'image suivante.
+
+**Image du 23/12/2026 au soir (`1dee8a3`) :** essayée sur un autoradio, l'écran affiche Android. Le Wi-Fi ne
+s'allume pas, et LibreHU-service n'atteint ni la MCU ni la puce de son. Corrigé dans les images suivantes, pas encore
+essayé sur un autoradio.
 
 ## Ce que l'arbre reprend du stock
 - Bluetooth côté voiture (musique et appels du téléphone, répertoire) et non côté téléphone : mêmes réglages et correctifs
@@ -37,7 +41,12 @@ Bluetooth se ferme en boucle. Causes trouvées et corrigées dans les sources, p
   (`sepolicy/`). La CI refuse une image sans eux ([`tools/ci/check_vendor_policy.sh`](tools/ci/check_vendor_policy.sh)) ;
 - une étiquette SELinux pour tous les fichiers du vendor stock, et un domaine pour chaque service de démarrage de la ROM
   (contrôlés par le même script) ; le démon de plantage MediaTek du vendor (`aee_aedv`) n'est pas lancé ;
-- un type SELinux pour `/dev/gpios_ioctl` (sourdine de l'ampli, entrées vidéo), que LibreHU-service peut ouvrir ;
+- port de la MCU (`/dev/ttyMT1`) et sourdine de l'ampli (`/dev/gpios_ioctl`) réservés à LibreHU-service : groupe
+  `oem_2950`, donné par sa seule autorisation signée `org.librehu.permission.MCU_PORT`
+  (`librehu/permissions/librehu-mcu-port.xml`), et un type SELinux pour `/dev/gpios_ioctl`. La puce de son est sur
+  `/dev/i2c-3`, déjà ouvert par le vendor stock : le service cherche laquelle il y a sur la carte à chaque démarrage ;
+- Wi-Fi : le `wpa_supplicant` du vendor stock (Android 8.1) s'arrête s'il manque ses fichiers de `/data/misc/wifi`,
+  qu'Android 9 et 10 ne créent plus ; la ROM les crée au démarrage (`rootdir/etc/init.librehu.wificonf.rc`) ;
 - adresses et en-tête du `boot.img` stock, `os_version` 12.0.0 / correctif 2021-10 (TEE) ;
 - `fstab.enableswap` du ramdisk stock (zram 1 Gio, appelé par le `init.ac8227l.rc` du vendor) ;
 - droits et propriétés du `/init.jancar.rc` stock V1.1.21R7 (UART du MCU, `gpios_ioctl`, puce anti-copie, rétroéclairage, `i2c-1` / `i2c-2`, réglages sysfs, `/jancar/config`, logo, CarPlay Bluetooth, SpeedPlay) en groupe `system`, sans ses démons ni ses modes 0666 / 0777 ;
@@ -82,7 +91,7 @@ Pièges connus et différences avec l'AC8257 : [docs/RECOVERY.md](docs/RECOVERY.
   `librehu_grants` ; ViPER4Android remplace AudioFX, son pilote est posé dans `/vendor` par le zip. LibreHU Helper
   et Aurora Store : applis ordinaires installées une fois au premier démarrage (`librehu_userapps`). Pas LibreHU
   Disc (pas de lecteur) ni KernelSU (pas dans le noyau AC8227L).
-  Le service a un profil MCU pour la JCAC10003 (`jancar-jc-8227l`, en bêta, pas essayé sur une unité). Applis pour
+  Le service vient de son canal bêta, le seul qui connaît la JCAC10003 (`jancar-jc-8227l`, pas essayé sur une unité). Applis pour
   Android 9 : rien en 15.1.
 
 ## Construire
@@ -117,7 +126,7 @@ source build/envsetup.sh && lunch lineage_8227l_demo-userdebug && make -j$(nproc
 ```
 
 ## Zip TWRP, menu de démarrage et mises à jour (OTA)
-La CI (`lineage-build.yml`, option `publish` cochée) publie la release `lineage-16.0-8227l-<date>-<sha>` :
+Chaque build de la CI (`lineage-build.yml`) publie tout seul (option `publish`, cochée d'office) la release `lineage-16.0-8227l-<date>-<sha>` :
 
 | Fichier | Contenu |
 |---|---|
