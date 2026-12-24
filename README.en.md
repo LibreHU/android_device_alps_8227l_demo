@@ -112,7 +112,7 @@ Jack (the Oreo Java compiler): the CI re-enables TLSv1 / TLSv1.1 in the `java.se
 OpenJDK 8u372 (else "SSL error when connecting to the Jack server") and gives it 4 GB (`ANDROID_JACK_VM_ARGS`).
 
 ## TWRP zip, boot menu and over-the-air updates
-The CI (`lineage-build.yml`, `publish` option ticked) publishes the release `lineage-15.1-8227l-<date>-<sha>`:
+Each build of the CI (`lineage-build.yml`) publishes by itself (`publish` option, ticked by default) the release `lineage-15.1-8227l-<date>-<sha>`:
 
 | File | Content |
 |---|---|

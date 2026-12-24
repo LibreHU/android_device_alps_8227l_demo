@@ -113,7 +113,7 @@ Jack (compilateur Java d'Oreo) : la CI réactive TLSv1 / TLSv1.1 dans le `java.s
 conteneur (sinon « SSL error when connecting to the Jack server ») et lui donne 4 Go (`ANDROID_JACK_VM_ARGS`).
 
 ## Zip TWRP, menu de démarrage et mises à jour (OTA)
-La CI (`lineage-build.yml`, option `publish` cochée) publie la release `lineage-15.1-8227l-<date>-<sha>` :
+Chaque build de la CI (`lineage-build.yml`) publie tout seul (option `publish`, cochée d'office) la release `lineage-15.1-8227l-<date>-<sha>` :
 
 | Fichier | Contenu |
 |---|---|

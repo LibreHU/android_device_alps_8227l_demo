@@ -13,9 +13,9 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: "Publish a prerelease (lineage-15.1-8227l-<date>-<sha>). Unticked: images kept 14 days as an artifact."
+        description: "Publish the build by itself (prerelease lineage-15.1-8227l-<date>-<sha> and updater feed). Untick only for a trial: images kept 14 days as an artifact."
         type: boolean
-        default: false
+        default: true
 
 concurrency:
   group: lineage-15.1-8227l
