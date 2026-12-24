@@ -54,7 +54,9 @@ LibreHU-service reaches neither the MCU nor the sound processor. Fixed in the ne
   SELinux type for `/dev/gpios_ioctl`. The sound processor is on `/dev/i2c-3`, already open in the stock vendor: the
   service looks for the one of the board at each start;
 - Wi-Fi: the `wpa_supplicant` of the stock vendor (Android 8.1) stops without its files in `/data/misc/wifi`, which
-  Android 9 and 10 no longer create; the ROM creates them at boot (`rootdir/etc/init.librehu.wificonf.rc`);
+  Android 9 and 10 no longer create; the ROM creates them at boot (`rootdir/etc/init.librehu.wificonf.rc`). It also stops
+  when it starts before `wlan0` exists, which is the order of Android 9 and 10: the ROM goes back to the order of 8.1
+  (`tools/lineage-patches/frameworks_opt_net_wifi`, 0002). To be confirmed on a unit;
 - the `ioctl` commands of the display, graphics memory and GPU drivers on `/proc` (`mtk_mdp_cmdq`, `M4U_device`, `ged`,
   `lk_env`): Android 10 lets none through without a list (`sepolicy/private/vendor_proc_ioctl.te`);
 - folder `/jancar` at the root of the system image (`BOARD_ROOT_EXTRA_FOLDERS`): on Android 10 this root is read-only and
@@ -78,6 +80,10 @@ LibreHU-service reaches neither the MCU nor the sound processor. Fixed in the ne
   sources, and the libraries of `vndk-27` must be the stock copies ([`tools/ci/check_patches.sh`](tools/ci/check_patches.sh));
 - `/dev/backcardrv` and `/dev/video10` nodes of the stock `/ueventd.rc` (`ueventd.ac8227l.rc`) for the vendor reverse camera;
 - reset of the LK boot counter after each boot (`mtz_bootok`, MetaZone `0x101A2`);
+- screen that stays on and no lock screen (overlay of `SettingsProvider`, `librehu/boot/librehu_screen.sh` for units already
+  installed): Android switched it off after 60 seconds, and the touch panel cannot wake this unit up;
+- no telephony without a modem (`librehu/boot/librehu_modem.sh`): the stock vendor declares a radio that does not exist and
+  the Phone app waited for it without end; by hand: `setprop persist.librehu.radio on`, then reboot;
 - density 160, device name `8227L_demo`.
 
 Known pitfalls and differences from the AC8257: [docs/RECOVERY.en.md](docs/RECOVERY.en.md).

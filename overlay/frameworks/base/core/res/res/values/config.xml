@@ -7,6 +7,8 @@
     <!-- A head unit: no battery, always powered while the car runs -->
     <bool name="config_automatic_brightness_available">false</bool>
     <integer name="config_screenBrightnessSettingDefault">160</integer>
+    <!-- Powered by the car: a change of the power supply does not switch the screen on -->
+    <bool name="config_unplugTurnsOnScreen">false</bool>
     <!-- No vibrator, no telephony radio -->
     <bool name="config_voice_capable">false</bool>
     <bool name="config_sms_capable">false</bool>

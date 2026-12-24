@@ -20,6 +20,11 @@
 # 4. frameworks/opt/net/wifi (lineage-patches/frameworks_opt_net_wifi, 0001): no internal Wi-Fi scan of Android while
 #    a Wi-Fi Direct group is up (wireless Android Auto / CarPlay): a scan on the shared radio cut the group. Patch of
 #    the AC8257 ROM, as is.
+#    0002: Wi-Fi never came on. Since Android 9 wpa_supplicant is started before the interface is created; the one of
+#    this vendor (Android 8.1) opens wlan0 and p2p0 as soon as it starts and stops without them ("Could not read
+#    interface wlan0 flags: No such device", exit 255), and the Wi-Fi HAL only switches the chip on, which makes these
+#    interfaces, when Android creates the interface. With ro.librehu.wifi_supplicant_after_iface (system.prop) the
+#    order is the one of Android 8.1: HAL, interface, wificond, then the supplicant.
 # 5. frameworks/base (lineage-patches/frameworks_base, 0002): SystemUI crashed (NullPointerException in
 #    PhoneStateMonitor.isLauncherShowing) on each task moved to front without a top activity; AOSP 10 bug, seen on the
 #    AC8257 ROM (logs of 23/11/2026). Patch of the AC8257 ROM, as is.
@@ -99,6 +104,9 @@ apply_patch frameworks/base services/core/java/com/android/server/lights/LightsS
 apply_patch frameworks/opt/net/wifi service/java/com/android/server/wifi/WifiConnectivityManager.java \
     librehuP2pGroupScanHold "$P/frameworks_opt_net_wifi/0001-librehu-p2p-group-scan-hold.patch" \
     "no Wi-Fi scan while a Wi-Fi Direct group is up"
+apply_patch frameworks/opt/net/wifi service/java/com/android/server/wifi/WifiNative.java \
+    librehuSupplicantAfterIface "$P/frameworks_opt_net_wifi/0002-librehu-supplicant-after-iface.patch" \
+    "Wi-Fi: supplicant started once the interface exists"
 apply_patch frameworks/base packages/SystemUI/src/com/android/systemui/assist/PhoneStateMonitor.java \
     librehuLauncherShowingNull "$P/frameworks_base/0002-librehu-systemui-launcher-showing-null.patch" \
     "SystemUI crash on a task without a top activity"

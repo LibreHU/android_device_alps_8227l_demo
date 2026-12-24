@@ -55,7 +55,9 @@ essayé sur un autoradio.
   (`librehu/permissions/librehu-mcu-port.xml`), et un type SELinux pour `/dev/gpios_ioctl`. La puce de son est sur
   `/dev/i2c-3`, déjà ouvert par le vendor stock : le service cherche laquelle il y a sur la carte à chaque démarrage ;
 - Wi-Fi : le `wpa_supplicant` du vendor stock (Android 8.1) s'arrête s'il manque ses fichiers de `/data/misc/wifi`,
-  qu'Android 9 et 10 ne créent plus ; la ROM les crée au démarrage (`rootdir/etc/init.librehu.wificonf.rc`) ;
+  qu'Android 9 et 10 ne créent plus ; la ROM les crée au démarrage (`rootdir/etc/init.librehu.wificonf.rc`). Il s'arrête
+  aussi s'il démarre avant que `wlan0` existe, l'ordre d'Android 9 et 10 : la ROM reprend l'ordre d'Android 8.1
+  (`tools/lineage-patches/frameworks_opt_net_wifi`, 0002). À confirmer sur un autoradio ;
 - les commandes `ioctl` des pilotes d'affichage, de mémoire graphique et du GPU sur `/proc` (`mtk_mdp_cmdq`, `M4U_device`,
   `ged`, `lk_env`) : Android 10 n'en laisse passer aucune sans liste (`sepolicy/private/vendor_proc_ioctl.te`) ;
 - dossier `/jancar` à la racine de l'image system (`BOARD_ROOT_EXTRA_FOLDERS`) : sous Android 10 cette racine est en lecture
@@ -79,6 +81,10 @@ essayé sur un autoradio.
   pas seulement dans les sources, et les bibliothèques de `vndk-27` doivent être les copies du stock ([`tools/ci/check_patches.sh`](tools/ci/check_patches.sh)) ;
 - nœuds `/dev/backcardrv` et `/dev/video10` du `/ueventd.rc` stock (`ueventd.ac8227l.rc`) pour la caméra de recul du vendor ;
 - remise à 0 du compteur de démarrages du LK après chaque démarrage (`mtz_bootok`, MetaZone `0x101A2`) ;
+- écran qui reste allumé et pas d'écran de verrouillage (overlay de `SettingsProvider`, `librehu/boot/librehu_screen.sh` pour
+  les autoradios déjà installés) : Android l'éteignait au bout de 60 secondes, et le tactile ne réveille pas cet autoradio ;
+- pas de téléphonie sans modem (`librehu/boot/librehu_modem.sh`) : le vendor stock déclare une radio qui n'existe pas et
+  l'appli Téléphone l'attendait sans fin ; à la main : `setprop persist.librehu.radio on`, puis redémarrer ;
 - densité 160, nom d'appareil `8227L_demo`.
 
 Pièges connus et différences avec l'AC8257 : [docs/RECOVERY.md](docs/RECOVERY.md).
