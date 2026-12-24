@@ -35,7 +35,11 @@ compilant les politiques comme l'autoradio et par simulation du chargeur de bibl
 
 **Image du 23/12/2026 (`b80162c`) : ne pas l'installer.** Jamais essayée sur un autoradio, mais elle a les défauts de la
 16.0 du même jour : pas d'image sur la dalle, Bluetooth qui se ferme. En plus, les codecs logiciels d'Android 10 (son et
-vidéo) n'y démarrent pas. Corrigé dans les sources, pas encore dans une image publiée.
+vidéo) n'y démarrent pas. Corrigé dans l'image suivante.
+
+**Image du 23/12/2026 au soir (`bc01b9a`) :** essayée sur un autoradio, l'écran affiche Android et le Bluetooth marche. Le Wi-Fi ne
+s'allume pas, et LibreHU-service n'atteint ni la MCU ni la puce de son. Corrigé dans les images suivantes, pas encore
+essayé sur un autoradio.
 
 ## Ce que l'arbre reprend du stock
 - Bluetooth côté voiture (musique et appels du téléphone, répertoire) et non côté téléphone : mêmes réglages et correctifs
@@ -46,7 +50,12 @@ vidéo) n'y démarrent pas. Corrigé dans les sources, pas encore dans une image
   (`sepolicy/`). La CI refuse une image sans eux ([`tools/ci/check_vendor_policy.sh`](tools/ci/check_vendor_policy.sh)) ;
 - une étiquette SELinux pour tous les fichiers du vendor stock, et un domaine pour chaque service de démarrage de la ROM
   (contrôlés par le même script) ; le démon de plantage MediaTek du vendor (`aee_aedv`) n'est pas lancé ;
-- un type SELinux pour `/dev/gpios_ioctl` (sourdine de l'ampli, entrées vidéo), que LibreHU-service peut ouvrir ;
+- port de la MCU (`/dev/ttyMT1`) et sourdine de l'ampli (`/dev/gpios_ioctl`) réservés à LibreHU-service : groupe
+  `oem_2950`, donné par sa seule autorisation signée `org.librehu.permission.MCU_PORT`
+  (`librehu/permissions/librehu-mcu-port.xml`), et un type SELinux pour `/dev/gpios_ioctl`. La puce de son est sur
+  `/dev/i2c-3`, déjà ouvert par le vendor stock : le service cherche laquelle il y a sur la carte à chaque démarrage ;
+- Wi-Fi : le `wpa_supplicant` du vendor stock (Android 8.1) s'arrête s'il manque ses fichiers de `/data/misc/wifi`,
+  qu'Android 9 et 10 ne créent plus ; la ROM les crée au démarrage (`rootdir/etc/init.librehu.wificonf.rc`) ;
 - les commandes `ioctl` des pilotes d'affichage, de mémoire graphique et du GPU sur `/proc` (`mtk_mdp_cmdq`, `M4U_device`,
   `ged`, `lk_env`) : Android 10 n'en laisse passer aucune sans liste (`sepolicy/private/vendor_proc_ioctl.te`) ;
 - dossier `/jancar` à la racine de l'image system (`BOARD_ROOT_EXTRA_FOLDERS`) : sous Android 10 cette racine est en lecture
@@ -96,7 +105,7 @@ Pièges connus et différences avec l'AC8257 : [docs/RECOVERY.md](docs/RECOVERY.
   `librehu_grants` ; ViPER4Android remplace AudioFX, son pilote est posé dans `/vendor` par le zip. LibreHU Helper
   et Aurora Store : applis ordinaires installées une fois au premier démarrage (`librehu_userapps`). Pas LibreHU
   Disc (pas de lecteur) ni KernelSU (pas dans le noyau AC8227L).
-  Le service a un profil MCU pour la JCAC10003 (`jancar-jc-8227l`, en bêta, pas essayé sur une unité). Applis pour
+  Le service vient de son canal bêta, le seul qui connaît la JCAC10003 (`jancar-jc-8227l`, pas essayé sur une unité). Applis pour
   Android 9 : rien en 15.1.
 
 ## Construire
@@ -131,7 +140,7 @@ source build/envsetup.sh && lunch lineage_8227l_demo-userdebug && make -j$(nproc
 ```
 
 ## Zip TWRP, menu de démarrage et mises à jour (OTA)
-La CI (`lineage-build.yml`, option `publish` cochée) publie la release `lineage-17.1-8227l-<date>-<sha>` :
+Chaque build de la CI (`lineage-build.yml`) publie tout seul (option `publish`, cochée d'office) la release `lineage-17.1-8227l-<date>-<sha>` :
 
 | Fichier | Contenu |
 |---|---|

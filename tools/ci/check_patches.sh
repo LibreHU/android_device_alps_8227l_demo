@@ -34,6 +34,11 @@ need error "size not checked" lib/libbluetooth.so
 need error "without Bluetooth LE" lib/libbluetooth.so
 need error Set_BT_Phone_Volume lib/libaudioflinger.so
 need error "is in the manifest but not registered" lib/libcameraservice.so
+# Files of this tree the unit does not work without: Wi-Fi configuration, MCU port and sound of LibreHU-service
+need error /data/misc/wifi/wpa_supplicant.conf etc/init/init.librehu.wificonf.rc
+need error "chown system oem_2950 /dev/ttyMT1" etc/init/init.ac8227l.librehu.rc
+need error "chown system oem_2950 /dev/gpios_ioctl" etc/init/init.ac8227l.librehu.rc
+need error org.librehu.permission.MCU_PORT etc/permissions/librehu-mcu-port.xml
 # The stock copies of vndk/vndk-27.mk, not those of the AOSP snapshot, whose Android.bp installs the same files (hidden by
 # tools/patch_lineage_sources.sh). Another copy would mean the MediaTek changes are lost (binder, gui, stagefright).
 [ -s "$BLOBS/vndk-27/libbinder.so" ] || { echo "::error::$BLOBS/vndk-27 not found"; exit 1; }

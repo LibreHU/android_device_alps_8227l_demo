@@ -68,7 +68,7 @@ du dépôt noyau) et d'une unité en marche. **Rien n'a encore été flashé sur
     SELinux en permissif une fois Android démarré (`setenforce 0`) et met plusieurs périphériques en 0777. La ROM
     LibreHU reprend les droits et propriétés utiles (UART du MCU, `gpios_ioctl`, puce anti-copie, rétroéclairage,
     `i2c-1` / `i2c-2`, réglages sysfs Jancar, fichiers de `/jancar/config`, logo, CarPlay Bluetooth, SpeedPlay) avec
-    le groupe `system` au lieu des modes 0666 / 0777, et les nœuds `/dev/backcardrv` et `/dev/video10` du
+    le groupe `system` au lieu des modes 0666 / 0777 (MCU et `gpios_ioctl` : LibreHU-service seul), et les nœuds `/dev/backcardrv` et `/dev/video10` du
     `/ueventd.rc` stock (`ueventd.ac8227l.rc`, 0660 `system`) : sans eux, la caméra de recul du vendor stock ne les
     ouvre pas.
 15. **Partitions vides de l'unité V1.1.21R7** : `PROTECT_F`, `PROTECT_S`, `EXPDB`, `KB`, `DKB` sont entièrement à

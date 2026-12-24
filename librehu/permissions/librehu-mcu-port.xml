@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 LibreHU
+     SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<!--
+     Serial port of the MCU, /dev/ttyMT1, and Jancar GPIO driver, /dev/gpios_ioctl (amplifier mute), both in
+     rootdir/etc/init.ac8227l.librehu.rc: their group, oem_2950 (range left to the
+     device by Android, AID_OEM_RESERVED), goes to the holder of this permission. LibreHU-service declares it with the
+     signature protection level and is the only app that asks for it.
+-->
+<permissions>
+    <permission name="org.librehu.permission.MCU_PORT">
+        <group gid="oem_2950"/>
+    </permission>
+</permissions>

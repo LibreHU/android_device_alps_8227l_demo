@@ -66,7 +66,7 @@ of the kernel repository) and a running unit. **Nothing has been flashed on a un
     turns SELinux permissive once Android has booted (`setenforce 0`) and sets several devices to 0777. The LibreHU
     ROM keeps the useful permissions and properties (MCU UART, `gpios_ioctl`, anti-copy chip, backlight, `i2c-1` /
     `i2c-2`, Jancar sysfs knobs, `/jancar/config` files, logo, Bluetooth CarPlay, SpeedPlay) with group `system`
-    instead of 0666 / 0777, and the `/dev/backcardrv` and `/dev/video10` nodes of the stock `/ueventd.rc`
+    instead of 0666 / 0777 (MCU and `gpios_ioctl`: LibreHU-service alone), and the `/dev/backcardrv` and `/dev/video10` nodes of the stock `/ueventd.rc`
     (`ueventd.ac8227l.rc`, 0660 `system`): without them the stock vendor reverse camera cannot open them.
 15. **Empty partitions of the V1.1.21R7 unit**: `PROTECT_F`, `PROTECT_S`, `EXPDB`, `KB`, `DKB` are all zeros (never
     formatted; the stock fstab does not mount `PROTECT_F` / `PROTECT_S`), and so is `seccfg`. TWRP backs them up as

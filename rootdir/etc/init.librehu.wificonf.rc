@@ -1,0 +1,9 @@
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The wpa_supplicant of the stock vendor (Android 8.1) stops when its configuration file is missing. Android 8.1 made
+# that file from the vendor's template before starting it (libwifi_system, supplicant_manager.cpp); Android 9 and 10
+# leave that to their own wpa_supplicant. Same copy here: only when the file is missing, same owner and mode.
+on post-fs-data
+    exec - wifi wifi -- /system/bin/sh -c "[ -e /data/misc/wifi/wpa_supplicant.conf ] || { cp /vendor/etc/wifi/wpa_supplicant.conf /data/misc/wifi/wpa_supplicant.conf && chmod 0660 /data/misc/wifi/wpa_supplicant.conf; }"
+    exec - wifi wifi -- /system/bin/sh -c "[ -e /data/misc/wifi/p2p_supplicant.conf ] || { cp /vendor/etc/wifi/wpa_supplicant.conf /data/misc/wifi/p2p_supplicant.conf && chmod 0660 /data/misc/wifi/p2p_supplicant.conf; }"

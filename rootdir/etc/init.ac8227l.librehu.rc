@@ -24,13 +24,19 @@ service aeev-reinit /system/bin/sh -c :
     seclabel u:r:shell:s0
 
 on boot
-    # MCU / CAN box UARTs
+    # MCU (JCCM10 / JCCM20 / JCMM30): group of its own, given to LibreHU-service alone by
+    # /system/etc/permissions/librehu-mcu-port.xml. After the "on post-fs-data" of the vendor's init.connectivity.rc,
+    # which makes this port system:system.
+    chown system oem_2950 /dev/ttyMT1
+    chmod 0660 /dev/ttyMT1
+    # Other UARTs (CAN box)
     chown system system /dev/ttyMT0
     chmod 0660 /dev/ttyMT0
     chown system system /dev/ttyMT3
     chmod 0660 /dev/ttyMT3
-    # Jancar GPIO driver (/dev/gpios_ioctl: mute, LED, power pins)
-    chown system system /dev/gpios_ioctl
+    # Jancar GPIO driver (/dev/gpios_ioctl: mute, LED, power pins): same group as the MCU port, for LibreHU-service, which
+    # mutes the amplifier (GPIO 26 on every AC8227L board)
+    chown system oem_2950 /dev/gpios_ioctl
     chmod 0660 /dev/gpios_ioctl
     # Jancar anti-copy chip check (mfi_encrypt driver, I2C 0x62; not the Apple MFi chip, no reader on JCAC10003)
     chown root system /proc/mfi_encrypt
@@ -40,7 +46,8 @@ on boot
     chown root system /sys/class/leds/lcd-backlight/max_brightness
     chmod 0660 /sys/class/leds/lcd-backlight/min_brightness
     chmod 0660 /sys/class/leds/lcd-backlight/max_brightness
-    # I2C buses 1 and 2 (stock: 0777): audio processor and tuner tools of the Jancar settings
+    # I2C buses 1 and 2 (stock: 0777): tools of the Jancar settings. The sound processor and the tuner are on bus 3, open
+    # to all by /vendor/ueventd.rc of the stock vendor (the Apple authentication chip is there too): nothing to do here.
     chown root system /dev/i2c-1
     chown root system /dev/i2c-2
     chmod 0660 /dev/i2c-1

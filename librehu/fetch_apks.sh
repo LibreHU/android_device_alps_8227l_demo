@@ -12,6 +12,8 @@
 # Same list as the AC8257 ROM (android_device_alps_ac8257_demo, lineage-16.0) without:
 #  - LibreHU Disc: the JCAC10003 has no CD / DVD drive;
 #  - KernelSU Next: the LibreHU AC8227L kernel (branch main) has no KernelSU.
+# LibreHU-service: beta channel, the only one that knows this head unit so far (platform jancar-jcac10003, MCU on
+# /dev/ttyMT1); back to latest-main once these profiles are there.
 # ViPER4Android: its ViPERFX_RE driver is put in /vendor by the TWRP zip (tools/fetch_viper.sh), the effect declared by
 # configs/audio_effects.conf. LibreHU Helper and Aurora Store (userapps/): ordinary apps installed in /data/app at the
 # first boot by librehu_userapps (boot/librehu_userapps.sh), as in the AC8257 ROM.
@@ -24,7 +26,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 
 # repository  tag  release file  local name
 APPS=(
-    "LibreHU-service      latest-main             LibreHU-service-main.apk                LibreHUService.apk"
+    "LibreHU-service      latest-main-beta        LibreHU-service-main-beta.apk           LibreHUService.apk"
     "LibreHU-launcher-app latest-librehu-service  LibreHU-Launcher-librehu-service.apk    LibreHULauncher.apk"
     "LibreHU-OTA-app      latest-main             LibreHU-OTA-main.apk                    LibreHUOTA.apk"
     "LibreHU-viper4android-app latest-librehu-service ViPER4Android-LibreHU-librehu-service.apk LibreHUViPER.apk"
