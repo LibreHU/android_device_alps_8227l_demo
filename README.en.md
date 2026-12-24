@@ -107,9 +107,9 @@ Known pitfalls and differences from the AC8257: [docs/RECOVERY.en.md](docs/RECOV
 - **LibreHU apps** in `/system/priv-app` (`librehu/`, APKs downloaded by `librehu/fetch_apks.sh`, run by the CI):
   service, launcher, OTA, ViPER4Android, phone, FM, widgets, steering wheel keys, sources, Android Auto, CarPlay, with the
   whitelist of their privileged permissions (`ro.control_privapp_permissions=log` like the stock) and
-  `librehu_grants`; ViPER4Android replaces AudioFX, its driver is put in `/vendor` by the zip. LibreHU Helper
-  and Aurora Store: ordinary apps installed once at the first boot (`librehu_userapps`). No LibreHU Disc (no
-  drive) or KernelSU (not in the AC8227L kernel). The service
+  `librehu_grants`; ViPER4Android replaces AudioFX, its driver is put in `/vendor` by the zip. KernelSU Next
+  (32-bit build of LibreHU), LibreHU Helper and Aurora Store: ordinary apps installed at the first boot
+  (`librehu_userapps`). Root is given app by app in KernelSU Next, no app has it by default. No LibreHU Disc (no drive). The service
   comes from its beta channel, the only one that knows the JCAC10003 (`jancar-jc-8227l`, not tried on a unit). Apps target Android 9:
   nothing in 15.1.
 

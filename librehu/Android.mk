@@ -4,7 +4,7 @@
 #
 # LibreHU apps built into /system/priv-app (APKs downloaded by fetch_apks.sh, original signature kept). A missing APK
 # is skipped: the ROM builds without it. Taken from the AC8257 tree (android_device_alps_ac8257_demo, lineage-16.0),
-# without LibreHU Disc and KernelSU Next (see fetch_apks.sh).
+# without LibreHU Disc (see fetch_apks.sh).
 # All privileged, as LibreHU-service asks (SET_TIME, Bluetooth, reliable start): their Android 9 privileged
 # permissions are in privapp-permissions-librehu.xml, checked against each downloaded APK by check_privapp.py.
 # lineage_8227l_demo.mk sets ro.control_privapp_permissions=log like the stock vendor: a miss is only a logcat
@@ -107,9 +107,9 @@ LOCAL_SRC_FILES := rotation/librehu_rotation
 LOCAL_INIT_RC := rotation/librehu_rotation.rc
 include $(BUILD_PREBUILT)
 
-# Ordinary apps installed in /data/app at the first boot (userapps/: LibreHU Helper, Aurora Store), APKs kept in
+# Ordinary apps installed in /data/app at the first boot (userapps/: KernelSU Next, LibreHU Helper, Aurora Store), APKs in
 # /system/etc/librehu, by boot/librehu_userapps.sh
-LIBREHU_USERAPPS := $(foreach a,LibreHUHelper AuroraStore,$(if $(wildcard $(LOCAL_PATH)/userapps/$(a).apk),$(a).apk))
+LIBREHU_USERAPPS := $(foreach a,KernelSUNext LibreHUHelper AuroraStore,$(if $(wildcard $(LOCAL_PATH)/userapps/$(a).apk),$(a).apk))
 define librehu-user-apk
 include $$(CLEAR_VARS)
 LOCAL_MODULE := $(1)

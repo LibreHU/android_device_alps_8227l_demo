@@ -38,7 +38,13 @@ need error "is in the manifest but not registered" lib/libcameraservice.so
 need error /data/misc/wifi/wpa_supplicant.conf etc/init/init.librehu.wificonf.rc
 need error "chown system oem_2950 /dev/ttyMT1" etc/init/init.ac8227l.librehu.rc
 need error "chown system oem_2950 /dev/gpios_ioctl" etc/init/init.ac8227l.librehu.rc
+need error "chown system oem_2950 /jancar/config/touch_key.xml" etc/init/init.ac8227l.librehu.rc
 need error org.librehu.permission.MCU_PORT etc/permissions/librehu-mcu-port.xml
+# 32-bit KernelSU Next, the manager of the kernel's KernelSU, and its installation at the first boot
+total=$((total + 1))
+unzip -l "$SYSTEM/etc/librehu/KernelSUNext.apk" lib/armeabi-v7a/libksud.so >/dev/null 2>&1 \
+    || { echo "::error::/system/etc/librehu/KernelSUNext.apk: no 32-bit KernelSU Next"; bad=$((bad + 1)); }
+need error "install_apk KernelSUNext.apk org.librehu.ksunext" bin/librehu_userapps
 need error ro.librehu.wifi_supplicant_after_iface framework/wifi-service.jar framework/oat/arm/wifi-service.vdex
 need error ro.librehu.wifi_supplicant_after_iface=true build.prop
 need error ro.lockscreen.disable.default=true build.prop
