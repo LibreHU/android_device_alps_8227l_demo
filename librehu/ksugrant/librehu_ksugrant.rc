@@ -1,0 +1,18 @@
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Root de KernelSU Next accorde d'office a toutes les applis LibreHU (voir librehu_ksugrant.c), comme la ROM AC8257 :
+# tous les paquets org.librehu.* installes (service, LibreHU Apps, Launcher, FM, Dialer, Widgets, BtnRemap, EasySource,
+# Android Auto, CarPlay, Bridge, Helper...) et ViPER4Android (com.llsl.viper4android). KernelSU n'affiche pas de
+# demande : sans profil, une appli est refusee en silence. Un choix fait dans le gestionnaire (refus compris) est garde ;
+# une appli installee plus tard l'est au demarrage suivant. Relance par librehu_userapps apres l'installation des applis
+# du premier demarrage.
+on property:sys.boot_completed=1
+    start librehu_ksugrant
+
+service librehu_ksugrant /system/bin/librehu_ksugrant org.librehu.* com.llsl.viper4android
+    class late_start
+    user root
+    group root
+    oneshot
+    disabled

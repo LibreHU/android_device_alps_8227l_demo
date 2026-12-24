@@ -45,6 +45,9 @@ total=$((total + 1))
 unzip -l "$SYSTEM/etc/librehu/KernelSUNext.apk" lib/armeabi-v7a/libksud.so >/dev/null 2>&1 \
     || { echo "::error::/system/etc/librehu/KernelSUNext.apk: no 32-bit KernelSU Next"; bad=$((bad + 1)); }
 need error "install_apk KernelSUNext.apk org.librehu.ksunext" bin/librehu_userapps
+# KernelSU root by default for the LibreHU apps
+need error LibreHU-KSU bin/librehu_ksugrant
+need error "/system/bin/librehu_ksugrant org.librehu.*" etc/init/librehu_ksugrant.rc
 need error ro.librehu.wifi_supplicant_after_iface framework/wifi-service.jar framework/oat/arm/wifi-service.vdex
 need error ro.librehu.wifi_supplicant_after_iface=true build.prop
 need error ro.lockscreen.disable.default=true build.prop

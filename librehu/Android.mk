@@ -79,6 +79,15 @@ LOCAL_SRC_FILES := boot/librehu_grants.sh
 LOCAL_INIT_RC := boot/librehu_grants.rc
 include $(BUILD_PREBUILT)
 
+# KernelSU Next root given at each boot to the LibreHU apps that have no profile yet (ksugrant/), as on the AC8257
+include $(CLEAR_VARS)
+LOCAL_MODULE := librehu_ksugrant
+LOCAL_SRC_FILES := ksugrant/librehu_ksugrant.c
+LOCAL_SHARED_LIBRARIES := liblog
+LOCAL_CFLAGS := -Wall -Werror
+LOCAL_INIT_RC := ksugrant/librehu_ksugrant.rc
+include $(BUILD_EXECUTABLE)
+
 # Telephony only when there is a modem: ro.radio.noril otherwise (boot/librehu_modem.sh)
 include $(CLEAR_VARS)
 LOCAL_MODULE := librehu_modem

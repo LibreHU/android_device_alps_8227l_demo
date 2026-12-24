@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # librehu_boot: small boot services of the ROM started as root by init (librehu/boot/librehu_grants.sh: every
-# permission to the LibreHU apps). Own domain as mtz_bootok and the AC8257 tree (the Android 9 init refuses a service
+# permission to the LibreHU apps; librehu/ksugrant: their KernelSU root). Own domain as mtz_bootok and the AC8257 tree (the Android 9 init refuses a service
 # without a domain transition); permissive on its own (userdebug builds only).
 type librehu_boot, domain, coredomain;
 type librehu_boot_exec, exec_type, file_type, system_file_type;
