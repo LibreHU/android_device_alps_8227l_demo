@@ -57,6 +57,12 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     librehu_rotation
 
+# Telephony only when there is a modem (librehu/boot/librehu_modem.sh), and a screen that stays on for the units installed
+# before the defaults of overlay/frameworks/base/packages/SettingsProvider (librehu/boot/librehu_screen.sh)
+PRODUCT_PACKAGES += \
+    librehu_modem \
+    librehu_screen
+
 # zram swap of the stock ramdisk: the vendor init.ac8227l.rc runs "swapon_all /fstab.enableswap"
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/fstab.enableswap:root/fstab.enableswap

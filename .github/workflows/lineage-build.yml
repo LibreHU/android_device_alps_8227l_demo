@@ -166,7 +166,7 @@ jobs:
           # What LibreHU adds or patches first: a mistake there stops the build in minutes, not after one or two hours.
           # Everything here is part of the image, no work is done twice. A name that a source update removes is no error;
           # one of LibreHU is.
-          mk selinux_policy sepolicy_tests vndk-sp mtz_bootok librehu_rotation librehu_bootlog \
+          mk selinux_policy sepolicy_tests vndk-sp mtz_bootok librehu_rotation librehu_modem librehu_screen librehu_bootlog \
             libsoftkeymasterdevice libinputflinger libsurfaceflinger bluetooth.default libcameraservice \
             netutils-wrapper-1.0 libaudioflinger Bluetooth \
             || { tail -n 20 /logs/build.log | grep -E "unknown target|No rule to make target" \

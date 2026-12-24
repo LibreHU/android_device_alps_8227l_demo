@@ -35,6 +35,10 @@ need error Set_BT_Phone_Volume lib/libaudioflinger.so
 BLUETOOTH="app/Bluetooth/oat/arm/Bluetooth.vdex app/Bluetooth/Bluetooth.apk"
 need error ro.librehu.a2dp_sink_auto_focus $BLUETOOTH
 need error ro.librehu.hfp_atc_keys $BLUETOOTH
+# Files of this tree: screen that stays on, no wait for a radio that does not exist
+need error ro.lockscreen.disable.default=true build.prop
+need error ro.radio.noril bin/librehu_modem
+need error screen_off_timeout bin/librehu_screen
 # Programs that the vendor runs in /system/bin
 for f in iptables-wrapper-1.0 ip6tables-wrapper-1.0 ndc-wrapper-1.0 tc-wrapper-1.0 ip-wrapper-1.0; do
     [ -e "$SYSTEM/bin/$f" ] || [ -L "$SYSTEM/bin/$f" ] || { echo "::error::/system/bin/$f is missing"; bad=$((bad + 1)); }

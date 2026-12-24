@@ -70,6 +70,10 @@ it). Fixed in the sources, not in a published image yet.
   sources ([`tools/ci/check_patches.sh`](tools/ci/check_patches.sh));
 - `/dev/backcardrv` and `/dev/video10` nodes of the stock `/ueventd.rc` (`ueventd.ac8227l.rc`) for the vendor reverse camera;
 - reset of the LK boot counter after each boot (`mtz_bootok`, MetaZone `0x101A2`);
+- screen that stays on and no lock screen (overlay of `SettingsProvider`, `librehu/boot/librehu_screen.sh` for units already
+  installed): Android switched it off after 60 seconds, and the touch panel cannot wake this unit up;
+- no telephony without a modem (`librehu/boot/librehu_modem.sh`): the stock vendor declares a radio that does not exist and
+  the Phone app waited for it without end; by hand: `setprop persist.librehu.radio on`, then reboot;
 - density 160, device name `8227L_demo`.
 
 Known pitfalls and differences from the AC8257: [docs/RECOVERY.en.md](docs/RECOVERY.en.md).

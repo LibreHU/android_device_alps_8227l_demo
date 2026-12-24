@@ -13,3 +13,5 @@ ro.librehu.backlight_min=255
 ro.librehu.hfp_atc_keys=bluetooth
 # Bluetooth music: take the audio focus when the phone starts playing, as Android 10 can
 ro.librehu.a2dp_sink_auto_focus=true
+# No lock screen (read at the first boot, as def_lockscreen_disabled of the SettingsProvider overlay)
+ro.lockscreen.disable.default=true

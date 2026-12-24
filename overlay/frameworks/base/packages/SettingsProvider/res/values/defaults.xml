@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 LibreHU
+     SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<resources>
+    <!-- The screen stays on as long as the head unit has power. Android's default is 60 seconds, then the panel and the
+         touch controller are switched off, and this unit has no power key to wake it up (reports of 23 and 24/12/2026).
+         Read once, when Android makes its settings at the first boot: librehu/boot/librehu_screen.sh corrects the
+         units installed before. Same values as the AC8257 ROM. -->
+    <bool name="def_stay_on_while_plugged_in">true</bool>
+    <integer name="def_screen_off_timeout">2147483647</integer>
+    <!-- No lock screen on a head unit -->
+    <bool name="def_lockscreen_disabled">true</bool>
+</resources>

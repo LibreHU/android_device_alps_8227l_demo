@@ -1,0 +1,13 @@
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Screen that stays on and no lock screen, once, on units installed before these defaults (see librehu_screen.sh).
+on property:sys.boot_completed=1
+    start librehu_screen
+
+service librehu_screen /system/bin/librehu_screen
+    class late_start
+    user root
+    group root
+    oneshot
+    disabled

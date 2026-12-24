@@ -1,0 +1,13 @@
+# Copyright (C) 2026 LibreHU
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Telephony only when there is a modem (see librehu_modem.sh): after load_persist_props (persist.librehu.radio is
+# read), before the start of system_server, which reads ro.radio.noril once.
+on load_persist_props_action
+    exec_start librehu_modem
+
+service librehu_modem /system/bin/librehu_modem
+    user root
+    group root
+    oneshot
+    disabled
