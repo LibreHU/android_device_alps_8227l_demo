@@ -67,11 +67,12 @@ on boot
     chown root system /sys/devices/virtual/mtk-adc-cali/mtk-adc-cali/jancar_aux
     chmod 0664 /sys/devices/virtual/mtk-adc-cali/mtk-adc-cali/jancar_aux
     # Jancar configuration partition (screen, touch calibration, CAN box), read by LibreHU-service
+    # (touch calibration and front buttons: group of LibreHU-service, readable without root)
     chown root system /jancar/config
     chmod 0775 /jancar/config
     chown root system /jancar/config/displayparams.json
-    chown root system /jancar/config/pointercal.xml
-    chown root system /jancar/config/touch_key.xml
+    chown system oem_2950 /jancar/config/pointercal.xml
+    chown system oem_2950 /jancar/config/touch_key.xml
     chown root system /jancar/config/screen_voltage.json
     chmod 0660 /jancar/config/displayparams.json
     chmod 0660 /jancar/config/pointercal.xml

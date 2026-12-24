@@ -74,9 +74,9 @@ PRODUCT_PACKAGES += \
 # LibreHU apps in /system/priv-app (service, launcher, OTA, ViPER4Android, phone, FM, widgets, steering wheel keys,
 # sources, Android Auto, CarPlay), with the whitelist of their privileged permissions
 # (librehu/privapp-permissions-librehu.xml; APKs from librehu/fetch_apks.sh, which checks it; a missing APK is
-# skipped). Same set as the AC8257 ROM without LibreHU Disc (no drive) and KernelSU Next (no KernelSU in the kernel).
+# skipped). Same set as the AC8257 ROM without LibreHU Disc (no drive).
 # ViPERFX_RE driver: put in /vendor/lib/soundfx by the TWRP zip (tools/fetch_viper.sh), effect declared by
-# configs/audio_effects.conf (lineage_8227l_demo.mk). LibreHU Helper and Aurora Store: installed as ordinary apps at
+# configs/audio_effects.conf (lineage_8227l_demo.mk). KernelSU Next, LibreHU Helper, Aurora Store: ordinary apps installed at
 # the first boot (librehu/userapps, librehu_userapps below).
 # Apps targeting Android 9: not for LineageOS 15.1.
 PRODUCT_PACKAGES += \
@@ -114,7 +114,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/librehu/permissions/librehu-mcu-port.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/librehu-mcu-port.xml
 
-# LibreHU Helper and Aurora Store installed once in /data/app after the first boot (librehu/boot/librehu_userapps.sh),
+# KernelSU Next (32-bit), LibreHU Helper and Aurora Store installed in /data/app after the first boot (librehu/boot/librehu_userapps.sh),
 # when fetch_apks.sh downloaded them
 PRODUCT_PACKAGES += \
     $(if $(wildcard $(LOCAL_PATH)/librehu/userapps/*.apk),librehu_userapps)
