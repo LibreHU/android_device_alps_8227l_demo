@@ -95,7 +95,9 @@ Known pitfalls and differences from the AC8257: [docs/RECOVERY.en.md](docs/RECOV
   whitelist of their privileged permissions (`ro.control_privapp_permissions=log` like the stock) and
   `librehu_grants`; ViPER4Android replaces AudioFX, its driver is put in `/vendor` by the zip. KernelSU Next
   (32-bit build of LibreHU), LibreHU Helper and Aurora Store: ordinary apps installed at the first boot
-  (`librehu_userapps`). Root is given app by app in KernelSU Next, no app has it by default. No LibreHU Disc (no drive). The service
+  (`librehu_userapps`). As on the UJC201, the LibreHU apps and ViPER4Android have the KernelSU root by default
+  (`librehu/ksugrant`); a refusal made in KernelSU Next is kept, and any other app is allowed there by hand. No
+  LibreHU Disc (no drive). The service
   comes from its beta channel, the only one that knows the JCAC10003 (`jancar-jc-8227l`, not tried on a unit). Apps target Android 9:
   nothing in 15.1.
 

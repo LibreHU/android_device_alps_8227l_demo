@@ -29,3 +29,6 @@ install_apk() {
 install_apk KernelSUNext.apk org.librehu.ksunext 0
 install_apk LibreHUHelper.apk org.librehu.helper 1
 install_apk AuroraStore.apk com.aurora.store 1
+
+# Root de KernelSU aux applis LibreHU installees ci-dessus, sans attendre le demarrage suivant (librehu_ksugrant.rc)
+setprop ctl.start librehu_ksugrant

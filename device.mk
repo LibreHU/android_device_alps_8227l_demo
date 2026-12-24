@@ -114,6 +114,12 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/librehu/permissions/librehu-mcu-port.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/librehu-mcu-port.xml
 
+# KernelSU Next root given by default to every LibreHU app (librehu/ksugrant: org.librehu.* and ViPER4Android), as in the
+# AC8257 ROM: KernelSU shows no request, an app without a profile is refused silently. A choice of the user in the manager
+# (refusal included) is never changed.
+PRODUCT_PACKAGES += \
+    librehu_ksugrant
+
 # KernelSU Next (32-bit), LibreHU Helper and Aurora Store installed in /data/app after the first boot (librehu/boot/librehu_userapps.sh),
 # when fetch_apks.sh downloaded them
 PRODUCT_PACKAGES += \

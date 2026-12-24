@@ -51,7 +51,7 @@ NOTES="LineageOS $VERSION EXPERIMENTALE pour la Jancar JCAC10003 (Autochips AC82
 
 PAS ENCORE ESSAYEE SUR UN AUTORADIO : construite et controlee hors de l'unite seulement (bibliotheques, politique SELinux et montages du vendor stock). Garder une sauvegarde complete et un moyen de retour. Les images de cette branche publiees avant le 23/12/2026 ne demarrent pas : ne pas les installer.
 
-KernelSU : le noyau et l'appli KernelSU Next 32 bits (installee au premier demarrage) donnent le root appli par appli ; rien ne l'a d'office.
+KernelSU : le noyau et l'appli KernelSU Next 32 bits (installee au premier demarrage) donnent le root appli par appli. Comme sur l'UJC201, les applis LibreHU et ViPER4Android l'ont d'office ; toute autre appli se l'autorise dans KernelSU Next. Un refus fait dans KernelSU Next est garde.
 
 Installation : sauvegarde TWRP (system, boot, data) puis, dans TWRP, Installer le zip $Z. Il ecrit system (ANDROID), boot (BOOTIMG, noyau LibreHU et menu de demarrage LibreHU : TWRP / Android / Fastboot, Android au bout de 3 s) et la TWRP du zip ($TWRP) dans RECOVERY seulement si elle est plus recente que celle installee (sauf LibreHU/keep-recovery dans la memoire interne). Sauvegardes de boot et recovery dans LibreHU/backup. Premiere installation : Wipe > Format Data. Mises a jour ensuite : appli Mises a jour de LineageOS (flux lineage-$VERSION-8227l-ota).
 
