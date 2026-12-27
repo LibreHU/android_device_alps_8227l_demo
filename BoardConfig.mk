@@ -70,6 +70,11 @@ BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR := $(DEVICE_PATH)/bluetooth
 # Properties
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 
+# GPS program of the stock vendor: libmnl.so destroys the same mutex twice each time the GPS stops. Android 8.1 answers
+# EBUSY and the program goes on; since Android 9 the C library stops a program of SDK 28 or more there. LineageOS lets the
+# loader give one program the SDK version it was made for (bionic, linker.cpp SDK_VERSION_OVERRIDES).
+TARGET_PROCESS_SDK_VERSION_OVERRIDE := /vendor/bin/mnld=27
+
 # SELinux: the vendor policy is the stock one (vendor partition, 27.0 mapping). System side: the mtz_bootok domain.
 BOARD_PLAT_PRIVATE_SEPOLICY_DIR += $(DEVICE_PATH)/sepolicy/private
 

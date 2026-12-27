@@ -48,6 +48,11 @@ LibreHU-service reaches neither the MCU nor the sound processor. Fixed in the ne
   Android 9 and 10 no longer create; the ROM creates them at boot (`rootdir/etc/init.librehu.wificonf.rc`). It also stops
   when it starts before `wlan0` exists, which is the order of Android 9 and 10: the ROM goes back to the order of 8.1
   (`tools/lineage-patches/frameworks_opt_net_wifi`, 0002). To be confirmed on a unit;
+- Wi-Fi Direct (wireless Android Auto): the `wpa_supplicant` 1.0 of the vendor cannot remove this interface. Android left it
+  open, then refused to open it again; it now uses it as it is, as Android 8.1 did
+  (`tools/lineage-patches/frameworks_opt_net_wifi`, 0003). Tried on a PC, to be confirmed on a unit;
+- GPS: the `mnld` program of the vendor destroys the same lock twice, for which Android 9 and later stop a program. It runs as an
+  Android 8.1 program (`TARGET_PROCESS_SDK_VERSION_OVERRIDE`, a LineageOS setting). Same remark;
 - stock `boot.img` addresses and header, `os_version` 12.0.0 / patch 2021-10 (TEE);
 - `fstab.enableswap` of the stock ramdisk (1 GiB zram, used by the vendor's `init.ac8227l.rc`);
 - permissions and properties of the stock V1.1.21R7 `/init.jancar.rc` (MCU UART, `gpios_ioctl`, anti-copy chip, backlight, `i2c-1` / `i2c-2`, sysfs knobs, `/jancar/config`, logo, Bluetooth CarPlay, SpeedPlay) with group `system`, without its daemons or 0666 / 0777 modes;
@@ -57,6 +62,8 @@ LibreHU-service reaches neither the MCU nor the sound processor. Fixed in the ne
   not send (`0xFD53`) and waits for the answer without a time limit; it is removed, as in AOSP. The chip has no Bluetooth
   LE and LineageOS stopped when it asked about it: these questions now have an answer. Tried with a simulated chip
   (Bluetooth on, then off, without a crash); to be confirmed on a unit;
+- Bluetooth started again after a crash: the messages service (`MapClientService`), stopped without having been started, crashed
+  the app again in a loop; same code as Android 11 (`tools/lineage-patches/packages_apps_Bluetooth`, 0003);
 - MediaTek crash recorder of the vendor off (`init.librehu.nodump.rc`): after each crash it kept one core busy for several
   minutes. The reports of Android (`/data/tombstones`) stay;
 - frames sent to the panel (`tools/lineage-patches/frameworks_native`): since Android 9, SurfaceFlinger asks the composer

@@ -49,6 +49,11 @@ essayé sur un autoradio.
   qu'Android 9 et 10 ne créent plus ; la ROM les crée au démarrage (`rootdir/etc/init.librehu.wificonf.rc`). Il s'arrête
   aussi s'il démarre avant que `wlan0` existe, l'ordre d'Android 9 et 10 : la ROM reprend l'ordre d'Android 8.1
   (`tools/lineage-patches/frameworks_opt_net_wifi`, 0002). À confirmer sur un autoradio ;
+- Wi-Fi Direct (Android Auto sans fil) : le `wpa_supplicant` 1.0 du vendor ne sait pas retirer cette interface. Android la
+  laissait ouverte, puis refusait de la rouvrir ; il la reprend maintenant telle quelle, comme Android 8.1
+  (`tools/lineage-patches/frameworks_opt_net_wifi`, 0003). Essayé sur PC, à confirmer sur un autoradio ;
+- GPS : le programme `mnld` du vendor détruit deux fois le même verrou, ce qu'Android 9 et suivants punissent d'un arrêt. Il est lancé
+  comme un programme Android 8.1 (`TARGET_PROCESS_SDK_VERSION_OVERRIDE`, réglage de LineageOS). Même remarque ;
 - adresses et en-tête du `boot.img` stock, `os_version` 12.0.0 / correctif 2021-10 (TEE) ;
 - `fstab.enableswap` du ramdisk stock (zram 1 Gio, appelé par le `init.ac8227l.rc` du vendor) ;
 - droits et propriétés du `/init.jancar.rc` stock V1.1.21R7 (UART du MCU, `gpios_ioctl`, puce anti-copie, rétroéclairage, `i2c-1` / `i2c-2`, réglages sysfs, `/jancar/config`, logo, CarPlay Bluetooth, SpeedPlay) en groupe `system`, sans ses démons ni ses modes 0666 / 0777 ;
@@ -58,6 +63,8 @@ essayé sur un autoradio.
   stock n'envoie pas (`0xFD53`) et attend la réponse sans limite de temps ; elle est retirée, comme dans AOSP. La puce n'a
   pas de Bluetooth LE et LineageOS s'arrêtait en la questionnant dessus : ces questions ont maintenant une réponse. Essayé
   avec une puce simulée (Bluetooth allumé puis éteint sans plantage) ; à confirmer sur une unité ;
+- redémarrage du Bluetooth après un plantage : le service des messages (`MapClientService`) arrêté sans avoir démarré faisait
+  replanter l'appli en boucle ; même code qu'Android 11 (`tools/lineage-patches/packages_apps_Bluetooth`, 0003) ;
 - enregistreur de plantages MediaTek du vendor coupé (`init.librehu.nodump.rc`) : à chaque plantage il occupait un cœur
   pendant plusieurs minutes. Les rapports d'Android (`/data/tombstones`) restent ;
 - images envoyées à la dalle (`tools/lineage-patches/frameworks_native`) : depuis Android 9, SurfaceFlinger demande au

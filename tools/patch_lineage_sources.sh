@@ -25,6 +25,9 @@
 #    interface wlan0 flags: No such device", exit 255), and the Wi-Fi HAL only switches the chip on, which makes these
 #    interfaces, when Android creates the interface. With ro.librehu.wifi_supplicant_after_iface (system.prop) the
 #    order is the one of Android 8.1: HAL, interface, wificond, then the supplicant.
+#    0003: Wi-Fi Direct (wireless Android Auto) never opened again once closed, and Android tried again without end
+#    (26 times a second, one core busy). The supplicant of this vendor (version 1.0) cannot remove the interface:
+#    Android leaves it open, then refused to open it "again". It is now used as it is, as Android 8.1 did.
 # 4. frameworks/native (lineage-patches/frameworks_native, 0001): rotation of the panel. SurfaceFlinger takes
 #    persist.librehu.display_rotation, else ro.librehu.display_rotation, set at boot by librehu_rotation from the
 #    MetaZone of the unit (librehu/rotation); the InputReader turns the internal touch by as much. 0 on the
@@ -41,6 +44,8 @@
 #    HAL (ro.librehu.hfp_atc_keys) with their volume (Set_BT_Phone_Volume), music that takes the audio focus
 #    (ro.librehu.a2dp_sink_auto_focus). audio.primary.ac8227l.so has
 #    these keys. Patches of the AC8257 ROM (android_device_alps_ac8257_demo, lineage-16.0), as is.
+#    packages/apps/Bluetooth 0003: MapClientService stopped without having been started (after a crash of the Bluetooth
+#    app) crashed the app again, in a loop. Receiver handled as in Android 11.
 # 7. system/sepolicy, 27.0 mapping file (private/compat and its frozen copy of prebuilts/api/28.0, which the build
 #    compares): names under which the stock vendor policy uses the domains of sepolicy/private/autochips_hal.te.
 #    Without them init compiles no policy and restarts the unit before Android starts. The typeattribute lines are
@@ -110,6 +115,11 @@ apply_patch system/bt device/src/controller.cc librehuBtControllerStart \
     "$P/system_bt/0001-librehu-bt-controller-start.patch" "start of Bluetooth with the chip of this unit"
 apply_patch system/bt device/src/controller.cc librehuBtClassicOnly \
     "$P/system_bt/0002-librehu-bt-classic-only.patch" "chip without Bluetooth LE"
+apply_patch frameworks/opt/net/wifi service/java/com/android/server/wifi/p2p/SupplicantP2pIfaceHal.java \
+    librehuP2pIfaceKept "$P/frameworks_opt_net_wifi/0003-librehu-p2p-iface-kept.patch" \
+    "Wi-Fi Direct opened again after it was closed"
+apply_patch packages/apps/Bluetooth src/com/android/bluetooth/mapclient/MapClientService.java librehuMapStop \
+    "$P/packages_apps_Bluetooth/0003-librehu-map-client-stop.patch" "Bluetooth restarted after a crash"
 
 for m in system/sepolicy/private/compat/27.0/27.0.cil system/sepolicy/prebuilts/api/28.0/private/compat/27.0/27.0.cil; do
     [ -f "$m" ] || { echo "not found: $m" >&2; exit 2; }
