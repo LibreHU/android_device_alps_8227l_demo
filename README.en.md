@@ -69,6 +69,9 @@ LibreHU-service reaches neither the MCU nor the sound processor. Fixed in the ne
 - frames sent to the panel (`tools/lineage-patches/frameworks_native`): since Android 9, SurfaceFlinger asks the composer
   to present without validating; the one of this vendor (Android 8.1) answers "no error" and sends nothing. Each frame is
   now validated. Tried with the vendor library: 0 frames out of 60 before, 60 out of 60 after;
+- partition of another unit whose folder does not exist here (`tools/lineage-patches/system_core`): skipped and told in the
+  log (`No folder … in this system`), instead of keeping Android on the boot animation. A partition whose folder exists
+  (`/data`, `/cache`) still stops the boot when it is damaged;
 - image check by the CI: each patch of `tools/lineage-patches` must be **in the built files**, not only in the
   sources, and the libraries of `vndk-27` must be the stock copies ([`tools/ci/check_patches.sh`](tools/ci/check_patches.sh));
 - `/dev/backcardrv` and `/dev/video10` nodes of the stock `/ueventd.rc` (`ueventd.ac8227l.rc`) for the vendor reverse camera;

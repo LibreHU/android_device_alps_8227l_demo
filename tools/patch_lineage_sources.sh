@@ -59,6 +59,10 @@
 #    first whether it has LE, and stops ("Check failed: ble_supported", then "LE Rand return status must be zero"):
 #    the Bluetooth app crashed in a loop. The questions now give the answer of a chip without LE, and the LE identity
 #    keys (btm_ble_reset_id) are not asked to it.
+# 9. system/core (lineage-patches/system_core, 0002): the vendor of another unit may mount a partition on a folder that this
+#    system does not have. fs_mgr counted it as an error and init then started no main service (boot animation without
+#    end). The partition is now skipped and told in the log ("No folder ... in this system"), like one marked "nofail".
+#    A partition whose folder exists (/data, /cache) stops the boot as before.
 #
 set -e
 MODE=${1:-}
@@ -120,6 +124,8 @@ apply_patch frameworks/opt/net/wifi service/java/com/android/server/wifi/p2p/Sup
     "Wi-Fi Direct opened again after it was closed"
 apply_patch packages/apps/Bluetooth src/com/android/bluetooth/mapclient/MapClientService.java librehuMapStop \
     "$P/packages_apps_Bluetooth/0003-librehu-map-client-stop.patch" "Bluetooth restarted after a crash"
+apply_patch system/core fs_mgr/fs_mgr.cpp librehuNoMountPoint "$P/system_core/0002-librehu-no-mount-point.patch" \
+    "partition of another unit without a folder in this system"
 
 for m in system/sepolicy/private/compat/27.0/27.0.cil system/sepolicy/prebuilts/api/28.0/private/compat/27.0/27.0.cil; do
     [ -f "$m" ] || { echo "not found: $m" >&2; exit 2; }
