@@ -92,6 +92,9 @@ encore essayé sur un autoradio.
 - images envoyées à la dalle (`tools/lineage-patches/frameworks_native`) : depuis Android 9, SurfaceFlinger demande au
   composeur d'afficher sans valider ; celui de ce vendor (Android 8.1) répond « pas d'erreur » sans rien envoyer. Chaque
   image est maintenant validée. Essayé avec la bibliothèque du vendor : 0 image sur 60 avant, 60 sur 60 après ;
+- partition d'un autre autoradio dont le dossier n'existe pas ici (`tools/lineage-patches/system_core`) : elle est sautée et
+  dite dans le journal (`No folder … in this system`), au lieu de bloquer Android sur l'animation de démarrage. Une partition
+  dont le dossier existe (`/data`, `/cache`) arrête toujours le démarrage si elle est abîmée ;
 - contrôle de l'image par la CI : chaque correctif de `tools/lineage-patches` doit être **dans les fichiers construits**,
   pas seulement dans les sources, et les bibliothèques de `vndk-27` doivent être les copies du stock ([`tools/ci/check_patches.sh`](tools/ci/check_patches.sh)) ;
 - nœuds `/dev/backcardrv` et `/dev/video10` du `/ueventd.rc` stock (`ueventd.ac8227l.rc`) pour la caméra de recul du vendor ;

@@ -33,6 +33,7 @@ need error ro.librehu.backlight_inverted $SERVICES
 need error "size not checked" lib/libbluetooth.so
 need error "without Bluetooth LE" lib/libbluetooth.so
 need error Set_BT_Phone_Volume lib/libaudioflinger.so
+need error " in this system, " lib/libfs_mgr.so
 need error "is in the manifest but not registered" lib/libcameraservice.so
 # Files of this tree the unit does not work without: Wi-Fi configuration, MCU port and sound of LibreHU-service
 need error /data/misc/wifi/wpa_supplicant.conf etc/init/init.librehu.wificonf.rc

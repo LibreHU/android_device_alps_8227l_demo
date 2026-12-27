@@ -65,6 +65,10 @@
 #    refuses two rules for one file; accepted (BUILD_BROKEN_DUP_RULES), they still ask for a target that only exists
 #    with BOARD_VNDK_VERSION ("NOTICE-...libclang_rt.builtins-arm-android.vendor missing"). vndk-27.mk copies the
 #    files itself: only the rules go.
+# 11. system/core (lineage-patches/system_core, 0002): the vendor of another unit may mount a partition on a folder that this
+#    system does not have. fs_mgr counted it as an error and init then started no main service (boot animation without
+#    end). The partition is now skipped and told in the log ("No folder ... in this system"), like one marked "nofail".
+#    A partition whose folder exists (/data, /cache) stops the boot as before.
 #
 set -e
 MODE=${1:-}
@@ -140,6 +144,8 @@ apply_patch packages/apps/Bluetooth src/com/android/bluetooth/mapclient/MapClien
     "$P/packages_apps_Bluetooth/0002-librehu-map-client-stop.patch" "Bluetooth restarted after a crash"
 apply_patch frameworks/av services/mediacodec/seccomp_policy/mediacodec-arm.policy librehuOneInclude \
     "$P/frameworks_av/0004-librehu-one-seccomp-include.patch" "media codec service of the Android 8.1 vendor"
+apply_patch system/core fs_mgr/fs_mgr.cpp librehuNoMountPoint "$P/system_core/0002-librehu-no-mount-point.patch" \
+    "partition of another unit without a folder in this system"
 
 V=prebuilts/vndk/v27
 [ -d "$V/arm" ] || { echo "not found: $V" >&2; exit 2; }
