@@ -66,6 +66,9 @@ it). Fixed in the sources, not in a published image yet.
 - cameras of the vendor in the old Android API (`tools/lineage-patches/frameworks_av`): the camera of the stock HAL has
   number 5, apps look for number 0 (Gallery stopped at each boot);
 - `iptables-wrapper-1.0` and the other network programs that the vendor (`netdagent`) runs in `/system/bin`;
+- partition of another unit whose folder does not exist here (`tools/lineage-patches/system_core`): skipped and told in the
+  log (`No folder … in this system`), instead of keeping Android on the boot animation. A partition whose folder exists
+  (`/data`, `/cache`) still stops the boot when it is damaged;
 - image check by the CI: each patch of `tools/lineage-patches` must be **in the built files**, not only in the
   sources ([`tools/ci/check_patches.sh`](tools/ci/check_patches.sh));
 - `/dev/backcardrv` and `/dev/video10` nodes of the stock `/ueventd.rc` (`ueventd.ac8227l.rc`) for the vendor reverse camera;

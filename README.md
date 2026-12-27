@@ -66,6 +66,9 @@ questionnant dessus). Corrigé dans les sources, pas encore dans une image publi
 - caméras du vendor dans l'ancienne API d'Android (`tools/lineage-patches/frameworks_av`) : la caméra du HAL stock porte le
   numéro 5, les applis la cherchent au numéro 0 (la Galerie se fermait à chaque démarrage) ;
 - `iptables-wrapper-1.0` et les autres programmes réseau que le vendor (`netdagent`) lance dans `/system/bin` ;
+- partition d'un autre autoradio dont le dossier n'existe pas ici (`tools/lineage-patches/system_core`) : elle est sautée et
+  dite dans le journal (`No folder … in this system`), au lieu de bloquer Android sur l'animation de démarrage. Une partition
+  dont le dossier existe (`/data`, `/cache`) arrête toujours le démarrage si elle est abîmée ;
 - contrôle de l'image par la CI : chaque correctif de `tools/lineage-patches` doit être **dans les fichiers construits**,
   pas seulement dans les sources ([`tools/ci/check_patches.sh`](tools/ci/check_patches.sh)) ;
 - nœuds `/dev/backcardrv` et `/dev/video10` du `/ueventd.rc` stock (`ueventd.ac8227l.rc`) pour la caméra de recul du vendor ;

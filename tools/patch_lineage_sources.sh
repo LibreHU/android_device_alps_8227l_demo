@@ -44,6 +44,10 @@
 #    Bluetooth of a head unit, as in 16.0 and 17.1: the audio focus is taken when the phone starts its music
 #    (ro.librehu.a2dp_sink_auto_focus), and calls go through the Autochips path of the audio HAL
 #    (ro.librehu.hfp_atc_keys) with their volume (Set_BT_Phone_Volume). Patches of the AC8257 ROM, adapted to Android 8.1.
+# 8. system/core (lineage-patches/system_core, 0001): the vendor of another unit may mount a partition on a folder that this
+#    system does not have. fs_mgr counted it as an error and init then started no main service (boot animation without
+#    end). The partition is now skipped and told in the log ("No folder ... in this system"), like one marked "nofail".
+#    A partition whose folder exists (/data, /cache) stops the boot as before.
 #
 set -e
 MODE=${1:-}
@@ -94,3 +98,5 @@ apply_patch packages/apps/Bluetooth src/com/android/bluetooth/hfpclient/connserv
     "Bluetooth calls through the Autochips path"
 apply_patch frameworks/av services/audioflinger/AudioFlinger.cpp librehuBtPhoneVolume \
     "$P/frameworks_av/0002-librehu-bt-phone-volume.patch" "volume of the Bluetooth calls (Set_BT_Phone_Volume)"
+apply_patch system/core fs_mgr/fs_mgr.cpp librehuNoMountPoint "$P/system_core/0001-librehu-no-mount-point.patch" \
+    "partition of another unit without a folder in this system"

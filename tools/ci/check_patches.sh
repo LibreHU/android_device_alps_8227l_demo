@@ -32,6 +32,7 @@ need error "size not checked" lib/hw/bluetooth.default.so
 need error "without Bluetooth LE" lib/hw/bluetooth.default.so
 need error librehuApi1CameraId lib/libcameraservice.so
 need error Set_BT_Phone_Volume lib/libaudioflinger.so
+need warn " in this system, " ../root/init
 BLUETOOTH="app/Bluetooth/oat/arm/Bluetooth.vdex app/Bluetooth/Bluetooth.apk"
 need error ro.librehu.a2dp_sink_auto_focus $BLUETOOTH
 need error ro.librehu.hfp_atc_keys $BLUETOOTH
