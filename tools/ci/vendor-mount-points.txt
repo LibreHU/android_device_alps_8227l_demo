@@ -3,3 +3,5 @@
 /cache
 /data
 /jancar
+# Other AC8227L units on the same image: stock vendor of the XY Auto 9520 (PROTECT_F partition)
+/protect_f

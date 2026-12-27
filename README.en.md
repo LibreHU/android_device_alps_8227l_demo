@@ -72,7 +72,8 @@ Bluetooth hang, and Wi-Fi Direct does not open again once closed. Fixed in the n
   `lk_env`): Android 10 lets none through without a list (`sepolicy/private/vendor_proc_ioctl.te`);
 - folder `/jancar` at the root of the system image (`BOARD_ROOT_EXTRA_FOLDERS`): on Android 10 this root is read-only and
   the stock vendor mounts the `jancar` partition there; without it the unit stays on the logo. Checked by the CI
-  ([`tools/ci/check_mount_points.sh`](tools/ci/check_mount_points.sh));
+  ([`tools/ci/check_mount_points.sh`](tools/ci/check_mount_points.sh)). Same for `/protect_f` and `/protect_s`, empty on the
+  JCAC10003: the vendor of other AC8227L units mounts a partition there (XY Auto 9520: `PROTECT_F`);
 - stock `boot.img` addresses and header, `os_version` 12.0.0 / patch 2021-10 (TEE);
 - `fstab.enableswap` of the stock ramdisk (1 GiB zram, used by the vendor's `init.ac8227l.rc`);
 - permissions and properties of the stock V1.1.21R7 `/init.jancar.rc` (MCU UART, `gpios_ioctl`, anti-copy chip, backlight, `i2c-1` / `i2c-2`, sysfs knobs, `/jancar/config`, logo, Bluetooth CarPlay, SpeedPlay) with group `system`, without its daemons or 0666 / 0777 modes;

@@ -39,8 +39,10 @@ TARGET_FLATTEN_APEX := true
 # of the stock vendor mounts the "jancar" partition on /jancar; without the folder that mount fails, mount_all returns
 # an error, init never triggers "nonencrypted" and never sets ro.crypto.state: no zygote, the unit stays on the boot
 # logo (system/core of Android 10: fs_mgr/fs_mgr.cpp, init/builtins.cpp). /cache and /data are created by the build.
+# /protect_f and /protect_s: the vendor partitions of other AC8227L units mount them the same way (XY Auto 9520: the
+# PROTECT_F partition), and their init scripts expect both, as on the stock firmware; empty and unused on the JCAC10003.
 # Label: sepolicy/private/file_contexts. The CI compares the folders with tools/ci/vendor-mount-points.txt.
-BOARD_ROOT_EXTRA_FOLDERS := jancar
+BOARD_ROOT_EXTRA_FOLDERS := jancar protect_f protect_s
 
 # Kernel: stock 3.18.79 (Android 10 accepts 3.18 for a device upgraded from an older Android) of V1.1.21R7, the firmware of the stock vendor (its modules need it: prebuilt/README.md);
 # it only unpacks gzip ramdisks.

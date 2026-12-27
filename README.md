@@ -74,7 +74,8 @@ encore essayé sur un autoradio.
   `ged`, `lk_env`) : Android 10 n'en laisse passer aucune sans liste (`sepolicy/private/vendor_proc_ioctl.te`) ;
 - dossier `/jancar` à la racine de l'image system (`BOARD_ROOT_EXTRA_FOLDERS`) : sous Android 10 cette racine est en lecture
   seule et le vendor stock y monte la partition `jancar` ; sans lui, l'unité reste sur le logo. Contrôlé par la CI
-  ([`tools/ci/check_mount_points.sh`](tools/ci/check_mount_points.sh)) ;
+  ([`tools/ci/check_mount_points.sh`](tools/ci/check_mount_points.sh)). Pareil pour `/protect_f` et `/protect_s`, vides sur la
+  JCAC10003 : le vendor d'autres autoradios AC8227L y monte une partition (XY Auto 9520 : `PROTECT_F`) ;
 - adresses et en-tête du `boot.img` stock, `os_version` 12.0.0 / correctif 2021-10 (TEE) ;
 - `fstab.enableswap` du ramdisk stock (zram 1 Gio, appelé par le `init.ac8227l.rc` du vendor) ;
 - droits et propriétés du `/init.jancar.rc` stock V1.1.21R7 (UART du MCU, `gpios_ioctl`, puce anti-copie, rétroéclairage, `i2c-1` / `i2c-2`, réglages sysfs, `/jancar/config`, logo, CarPlay Bluetooth, SpeedPlay) en groupe `system`, sans ses démons ni ses modes 0666 / 0777 ;
