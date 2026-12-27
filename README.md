@@ -41,6 +41,10 @@ vidéo) n'y démarrent pas. Corrigé dans l'image suivante.
 s'allume pas, et LibreHU-service n'atteint ni la MCU ni la puce de son. Corrigé dans les images suivantes, pas encore
 essayé sur un autoradio.
 
+**Image du 25/12/2026 (`949a78c`) :** essayée sur un autoradio. Le service des codecs du vendor s'arrête à chaque démarrage ; Android Auto
+et le Bluetooth restent figés, et le Wi-Fi Direct ne se rouvre pas une fois fermé. Corrigé dans l'image suivante, pas
+encore essayé sur un autoradio.
+
 ## Ce que l'arbre reprend du stock
 - Bluetooth côté voiture (musique et appels du téléphone, répertoire) et non côté téléphone : mêmes réglages et correctifs
   que la ROM AC8257 (`bluetooth/`, `overlay/packages/apps/Bluetooth`, `tools/lineage-patches`) ; le HAL audio stock a les
@@ -58,6 +62,14 @@ essayé sur un autoradio.
   qu'Android 9 et 10 ne créent plus ; la ROM les crée au démarrage (`rootdir/etc/init.librehu.wificonf.rc`). Il s'arrête
   aussi s'il démarre avant que `wlan0` existe, l'ordre d'Android 9 et 10 : la ROM reprend l'ordre d'Android 8.1
   (`tools/lineage-patches/frameworks_opt_net_wifi`, 0002). À confirmer sur un autoradio ;
+- Wi-Fi Direct (Android Auto sans fil) : le `wpa_supplicant` 1.0 du vendor ne sait pas retirer cette interface. Android la
+  laissait ouverte, puis refusait de la rouvrir ; il la reprend maintenant telle quelle, comme Android 8.1
+  (`tools/lineage-patches/frameworks_opt_net_wifi`, 0003). Essayé sur PC, à confirmer sur un autoradio ;
+- GPS : le programme `mnld` du vendor détruit deux fois le même verrou, ce qu'Android 9 et suivants punissent d'un arrêt. Il est lancé
+  comme un programme Android 8.1 (`TARGET_PROCESS_SDK_VERSION_OVERRIDE`, réglage de LineageOS). Même remarque ;
+- codecs : le service `android.hardware.media.omx@1.0-service` du vendor lit la liste d'appels système d'Android 10 avec sa
+  bibliothèque d'Android 8.1, qui n'accepte qu'un `@include`. La liste n'en a plus qu'un, avec les mêmes appels permis
+  (`tools/lineage-patches/frameworks_av`, 0004). La CI refuse une image que ce service ne peut pas lire. Même remarque ;
 - les commandes `ioctl` des pilotes d'affichage, de mémoire graphique et du GPU sur `/proc` (`mtk_mdp_cmdq`, `M4U_device`,
   `ged`, `lk_env`) : Android 10 n'en laisse passer aucune sans liste (`sepolicy/private/vendor_proc_ioctl.te`) ;
 - dossier `/jancar` à la racine de l'image system (`BOARD_ROOT_EXTRA_FOLDERS`) : sous Android 10 cette racine est en lecture
@@ -72,6 +84,8 @@ essayé sur un autoradio.
   stock n'envoie pas (`0xFD53`) et attend la réponse sans limite de temps ; elle est retirée, comme dans AOSP. La puce n'a
   pas de Bluetooth LE et LineageOS s'arrêtait en la questionnant dessus : ces questions ont maintenant une réponse. Essayé
   avec une puce simulée (Bluetooth allumé puis éteint sans plantage) ; à confirmer sur une unité ;
+- redémarrage du Bluetooth après un plantage : le service des messages (`MapClientService`) arrêté sans avoir démarré faisait
+  replanter l'appli en boucle ; même code qu'Android 11 (`tools/lineage-patches/packages_apps_Bluetooth`, 0002) ;
 - enregistreur de plantages MediaTek du vendor coupé (`init.librehu.nodump.rc`) : à chaque plantage il occupait un cœur
   pendant plusieurs minutes. Les rapports d'Android (`/data/tombstones`) restent ;
 - images envoyées à la dalle (`tools/lineage-patches/frameworks_native`) : depuis Android 9, SurfaceFlinger demande au

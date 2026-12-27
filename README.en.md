@@ -40,6 +40,9 @@ start there either. Fixed in the next image.
 **Image of 23/12/2026, evening (`bc01b9a`):** tried on a head unit, the panel shows Android and Bluetooth works. Wi-Fi does not turn on, and
 LibreHU-service reaches neither the MCU nor the sound processor. Fixed in the next images, not tried on a head unit yet.
 
+**Image of 25/12/2026 (`949a78c`):** tried on a head unit. The codec service of the vendor stops at each start; Android Auto and
+Bluetooth hang, and Wi-Fi Direct does not open again once closed. Fixed in the next image, not tried on a head unit yet.
+
 ## What the tree takes from stock
 - Bluetooth on the car side (music and calls of the phone, phone book) and not on the phone side: same settings and patches
   as the AC8257 ROM (`bluetooth/`, `overlay/packages/apps/Bluetooth`, `tools/lineage-patches`); the stock audio HAL has the
@@ -57,6 +60,14 @@ LibreHU-service reaches neither the MCU nor the sound processor. Fixed in the ne
   Android 9 and 10 no longer create; the ROM creates them at boot (`rootdir/etc/init.librehu.wificonf.rc`). It also stops
   when it starts before `wlan0` exists, which is the order of Android 9 and 10: the ROM goes back to the order of 8.1
   (`tools/lineage-patches/frameworks_opt_net_wifi`, 0002). To be confirmed on a unit;
+- Wi-Fi Direct (wireless Android Auto): the `wpa_supplicant` 1.0 of the vendor cannot remove this interface. Android left it
+  open, then refused to open it again; it now uses it as it is, as Android 8.1 did
+  (`tools/lineage-patches/frameworks_opt_net_wifi`, 0003). Tried on a PC, to be confirmed on a unit;
+- GPS: the `mnld` program of the vendor destroys the same lock twice, for which Android 9 and later stop a program. It runs as an
+  Android 8.1 program (`TARGET_PROCESS_SDK_VERSION_OVERRIDE`, a LineageOS setting). Same remark;
+- codecs: the `android.hardware.media.omx@1.0-service` of the vendor reads the system call list of Android 10 with its Android 8.1
+  library, which takes one `@include` only. The list now has one, with the same calls allowed
+  (`tools/lineage-patches/frameworks_av`, 0004). The CI refuses an image that this service cannot read. Same remark;
 - the `ioctl` commands of the display, graphics memory and GPU drivers on `/proc` (`mtk_mdp_cmdq`, `M4U_device`, `ged`,
   `lk_env`): Android 10 lets none through without a list (`sepolicy/private/vendor_proc_ioctl.te`);
 - folder `/jancar` at the root of the system image (`BOARD_ROOT_EXTRA_FOLDERS`): on Android 10 this root is read-only and
@@ -71,6 +82,8 @@ LibreHU-service reaches neither the MCU nor the sound processor. Fixed in the ne
   not send (`0xFD53`) and waits for the answer without a time limit; it is removed, as in AOSP. The chip has no Bluetooth
   LE and LineageOS stopped when it asked about it: these questions now have an answer. Tried with a simulated chip
   (Bluetooth on, then off, without a crash); to be confirmed on a unit;
+- Bluetooth started again after a crash: the messages service (`MapClientService`), stopped without having been started, crashed
+  the app again in a loop; same code as Android 11 (`tools/lineage-patches/packages_apps_Bluetooth`, 0002);
 - MediaTek crash recorder of the vendor off (`init.librehu.nodump.rc`): after each crash it kept one core busy for several
   minutes. The reports of Android (`/data/tombstones`) stay;
 - frames sent to the panel (`tools/lineage-patches/frameworks_native`): since Android 9, SurfaceFlinger asks the composer

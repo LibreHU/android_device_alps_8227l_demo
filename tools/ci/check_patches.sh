@@ -50,6 +50,18 @@ need error LibreHU-KSU bin/librehu_ksugrant
 need error "/system/bin/librehu_ksugrant org.librehu.*" etc/init/librehu_ksugrant.rc
 need error ro.librehu.wifi_supplicant_after_iface framework/wifi-service.jar framework/oat/arm/wifi-service.vdex
 need error ro.librehu.wifi_supplicant_after_iface=true build.prop
+need error "P2P interface still open in the supplicant" framework/wifi-service.jar framework/oat/arm/wifi-service.vdex
+need error "stop() without start(), no receiver to remove" app/Bluetooth/oat/arm/Bluetooth.vdex app/Bluetooth/Bluetooth.apk
+# GPS program of the vendor run as an Android 8.1 program (BoardConfig.mk). The compiler may split so short a text: told only
+need warn /vendor/bin/mnld=27 apex/com.android.runtime.release/bin/linker apex/com.android.runtime.debug/bin/linker bin/bootstrap/linker
+# Media codec service of the vendor: its Android 8.1 libminijail takes one @include, and none in the included file
+total=$((total + 1)) sec="$SYSTEM/etc/seccomp_policy"
+inc=$(sed -n 's/^@include *//p' "$sec/mediacodec.policy") || inc=missing
+if [ "$(grep -c . <<< "$inc")" -gt 1 ] || { [ -n "$inc" ] && { [ ! -f "$sec/${inc##*/}" ] || grep -q '^@include' "$sec/${inc##*/}"; }; }; then
+    echo "::error::/system/etc/seccomp_policy/mediacodec.policy: the vendor (Android 8.1) cannot read it: $inc"; bad=$((bad + 1))
+else
+    echo "ok: /system/etc/seccomp_policy/mediacodec.policy (${inc:-no include})"
+fi
 need error ro.lockscreen.disable.default=true build.prop
 need error ro.radio.noril bin/librehu_modem
 need error screen_off_timeout bin/librehu_screen

@@ -1,0 +1,16 @@
+--- a/services/mediacodec/seccomp_policy/mediacodec-arm.policy
++++ b/services/mediacodec/seccomp_policy/mediacodec-arm.policy
+@@ -58,6 +58,11 @@
+ getdents64: 1
+ getrandom: 1
+ 
+-@include /system/etc/seccomp_policy/crash_dump.arm.policy
++# librehuOneInclude (LibreHU): the media codec service of an Android 8.1 vendor reads this file with its own
++# libminijail, which takes one @include only ("nested too deep"): the service stopped at each start. These are the
++# rules of code_coverage.arm.policy that are neither above nor in crash_dump.arm.policy: same system calls allowed.
++fcntl64: 1
++mkdirat: 1
++msync: 1
+ 
+-@include /system/etc/seccomp_policy/code_coverage.arm.policy
++@include /system/etc/seccomp_policy/crash_dump.arm.policy

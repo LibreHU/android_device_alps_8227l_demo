@@ -25,6 +25,9 @@
 #    interface wlan0 flags: No such device", exit 255), and the Wi-Fi HAL only switches the chip on, which makes these
 #    interfaces, when Android creates the interface. With ro.librehu.wifi_supplicant_after_iface (system.prop) the
 #    order is the one of Android 8.1: HAL, interface, wificond, then the supplicant.
+#    0003: Wi-Fi Direct (wireless Android Auto) never opened again once closed, and Android tried again without end
+#    (26 times a second, one core busy). The supplicant of this vendor (version 1.0) cannot remove the interface:
+#    Android leaves it open, then refused to open it "again". It is now used as it is, as Android 8.1 did.
 # 5. frameworks/base (lineage-patches/frameworks_base, 0002): SystemUI crashed (NullPointerException in
 #    PhoneStateMonitor.isLauncherShowing) on each task moved to front without a top activity; AOSP 10 bug, seen on the
 #    AC8257 ROM (logs of 23/11/2026). Patch of the AC8257 ROM, as is.
@@ -43,6 +46,11 @@
 # 8. packages/apps/Bluetooth and frameworks/av, Bluetooth of a head unit: calls through the Autochips path of the audio
 #    HAL (ro.librehu.hfp_atc_keys) with their volume (Set_BT_Phone_Volume). audio.primary.ac8227l.so has
 #    these keys. Patches of the AC8257 ROM (android_device_alps_ac8257_demo, lineage-17.1), as is.
+#    packages/apps/Bluetooth 0002: MapClientService stopped without having been started (after a crash of the Bluetooth
+#    app) crashed the app again, in a loop. Receiver handled as in Android 11.
+#    frameworks/av 0004: the media codec service of the vendor (Android 8.1) stopped at each start on the second
+#    @include of its seccomp policy; players, and the apps that ask for the list of codecs, then waited for ever
+#    (Bluetooth music, Android Auto). One @include and the three missing rules: same system calls allowed.
 # 9. system/bt (lineage-patches/system_bt, 0001): start of Bluetooth (device/src/controller.cc). LineageOS sends an LE
 #    vendor command (0xFD53) to every chip and waits for its answer without a time limit; AOSP and the stock system do
 #    not. On this unit Bluetooth stopped there and never started ("enable timeout"). The command goes. A chip
@@ -125,6 +133,13 @@ apply_patch system/bt device/src/controller.cc librehuBtControllerStart \
     "$P/system_bt/0001-librehu-bt-controller-start.patch" "start of Bluetooth with the chip of this unit"
 apply_patch system/bt device/src/controller.cc librehuBtClassicOnly \
     "$P/system_bt/0002-librehu-bt-classic-only.patch" "chip without Bluetooth LE"
+apply_patch frameworks/opt/net/wifi service/java/com/android/server/wifi/p2p/SupplicantP2pIfaceHal.java \
+    librehuP2pIfaceKept "$P/frameworks_opt_net_wifi/0003-librehu-p2p-iface-kept.patch" \
+    "Wi-Fi Direct opened again after it was closed"
+apply_patch packages/apps/Bluetooth src/com/android/bluetooth/mapclient/MapClientService.java librehuMapStop \
+    "$P/packages_apps_Bluetooth/0002-librehu-map-client-stop.patch" "Bluetooth restarted after a crash"
+apply_patch frameworks/av services/mediacodec/seccomp_policy/mediacodec-arm.policy librehuOneInclude \
+    "$P/frameworks_av/0004-librehu-one-seccomp-include.patch" "media codec service of the Android 8.1 vendor"
 
 V=prebuilts/vndk/v27
 [ -d "$V/arm" ] || { echo "not found: $V" >&2; exit 2; }

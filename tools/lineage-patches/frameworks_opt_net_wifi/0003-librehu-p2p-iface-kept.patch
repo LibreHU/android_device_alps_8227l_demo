@@ -1,0 +1,29 @@
+--- a/service/java/com/android/server/wifi/p2p/SupplicantP2pIfaceHal.java
++++ b/service/java/com/android/server/wifi/p2p/SupplicantP2pIfaceHal.java
+@@ -247,7 +247,16 @@
+      */
+     public boolean setupIface(@NonNull String ifaceName) {
+         synchronized (mLock) {
+-            if (mISupplicantP2pIface != null) return false;
++            if (mISupplicantP2pIface != null) {
++                // librehuP2pIfaceKept (LibreHU): a supplicant of version 1.0 cannot remove this interface
++                // (teardownIface leaves it open), so the next setup finds it there, with its callback.
++                // Android refused that setup: once closed, Wi-Fi Direct never opened again. The interface is
++                // used again, as Android 8.1 did. No second callback: this supplicant would keep both, and
++                // each event would come twice.
++                if (isV1_1()) return false;
++                Log.i(TAG, "P2P interface still open in the supplicant, used again");
++                return true;
++            }
+             ISupplicantIface ifaceHwBinder;
+             if (isV1_1()) {
+                 ifaceHwBinder = addIfaceV1_1(ifaceName);
+@@ -266,6 +275,8 @@
+                 mCallback = new SupplicantP2pIfaceCallback(ifaceName, mMonitor);
+                 if (!registerCallback(mCallback)) {
+                     Log.e(TAG, "Callback registration failed. Initialization incomplete.");
++                    // Not usable without its callback: the next setup starts over
++                    if (!isV1_1()) mISupplicantP2pIface = null;
+                     return false;
+                 }
+             }
