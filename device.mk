@@ -9,6 +9,10 @@ LOCAL_PATH := device/alps/8227l_demo
 # ld.config.vndk_lite.txt as the stock system), split SELinux policy with the 27.0 mapping.
 PRODUCT_SHIPPING_API_LEVEL := 27
 
+# Settings registers a print listener in Connected devices. Expose the bundled print service.
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.software.print.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/android.software.print.xml
+
 # System-side blobs the stock vendor links against (proprietary-files.txt)
 $(call inherit-product-if-exists, vendor/jancar/8227l_demo/8227l_demo-vendor.mk)
 

@@ -1,0 +1,43 @@
+--- a/service/java/com/android/server/wifi/WifiStateMachine.java
++++ b/service/java/com/android/server/wifi/WifiStateMachine.java
+@@ -3623,4 +3623,34 @@
+         return macAddress;
+
++    }
++
++    // Count repeated failures per radio only for a known PSK network with a fresh alternative.
++    // Keep Android's normal wrong-password handling, threshold, watchdog and expiry.
++    private void librehuTrackFailed5Ghz(int reason) {
++        if (reason != WifiManager.ERROR_AUTH_FAILURE_WRONG_PSWD
++                || mWifiConnectivityManager == null || mTargetRoamBSSID == null
++                || SUPPLICANT_BSSID_ANY.equals(mTargetRoamBSSID)) return;
++        WifiConfiguration network = mWifiConfigManager.getConfiguredNetwork(mTargetNetworkId);
++        if (network == null || network.BSSID != null
++                || !network.allowedKeyManagement.get(WifiConfiguration.KeyMgmt.WPA_PSK)
++                || !network.getNetworkSelectionStatus().getHasEverConnected()) return;
++        ScanDetailCache cache = mWifiConfigManager.getScanDetailCacheForNetwork(mTargetNetworkId);
++        if (cache == null) return;
++        ScanResult failed = cache.getScanResult(mTargetRoamBSSID);
++        if (failed == null || !failed.is5GHz()) return;
++        long now = mClock.getWallClockMillis();
++        for (ScanDetail detail : cache.values()) {
++            ScanResult other = detail.getScanResult();
++            if (other != null && other.is24GHz() && other.level >= -75
++                    && other.seen <= now && now - other.seen <= 30000
++                    && failed.SSID != null && failed.SSID.equals(other.SSID)
++                    && other.BSSID != null && !mTargetRoamBSSID.equalsIgnoreCase(other.BSSID)
++                    && other.capabilities != null && other.capabilities.contains("PSK")) {
++                if (mWifiConnectivityManager.trackBssid(mTargetRoamBSSID, false, 0)) {
++                    logd("LibreHU: temporarily avoiding failed 5 GHz BSSID");
++                }
++                return;
++            }
++        }
+     }
+
+@@ -4976,4 +5006,5 @@
+                             WifiDiagnostics.REPORT_REASON_AUTH_FAILURE);
+                     mSupplicantStateTracker.sendMessage(WifiMonitor.AUTHENTICATION_FAILURE_EVENT);
++                    librehuTrackFailed5Ghz(message.arg2);
+                     int disableReason = WifiConfiguration.NetworkSelectionStatus
+                             .DISABLED_AUTHENTICATION_FAILURE;
