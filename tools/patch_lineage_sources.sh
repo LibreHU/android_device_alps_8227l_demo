@@ -110,6 +110,9 @@ apply_patch frameworks/av services/audiopolicy/engine/common/src/EngineBase.cpp 
 apply_patch frameworks/av services/camera/libcameraservice/common/CameraProviderManager.cpp \
     librehuCameraProvidersRegistered "$P/frameworks_av/0002-librehu-camera-providers-registered.patch" \
     "camera providers of the manifest that nobody serves"
+apply_patch frameworks/opt/net/wifi service/java/com/android/server/wifi/ClientModeImpl.java \
+    librehuTrackFailed5Ghz "$P/frameworks_opt_net_wifi/0004-librehu-auth-bssid.patch" \
+    "track repeated 5 GHz authentication failures on known networks"
 apply_patch frameworks/base services/core/java/com/android/server/lights/LightsService.java \
     ro.librehu.backlight_inverted "$P/frameworks_base/0001-librehu-backlight-inverted.patch" \
     "inverted backlight of the Jancar LED driver"

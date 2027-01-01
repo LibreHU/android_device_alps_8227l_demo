@@ -24,6 +24,8 @@ ro.lockscreen.disable.default=true
 # Wi-Fi: start wpa_supplicant once wlan0 exists, as Android 8.1 did (the one of the stock vendor stops without it;
 # tools/lineage-patches/frameworks_opt_net_wifi/0002-librehu-supplicant-after-iface.patch)
 ro.librehu.wifi_supplicant_after_iface=true
+# Stock supplicant 1.0 cannot create a named group (requires 1.2).
+ro.librehu.p2p_legacy=true
 
 # --- DEBUG of the first builds, to remove once the ROM is stable (explained in device.mk and lineage_8227l_demo.mk) ---
 persist.sys.usb.config=adb
