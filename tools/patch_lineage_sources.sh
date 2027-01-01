@@ -92,6 +92,9 @@ apply_patch() {
         echo "fixed: $proj ($what)"
     fi
 }
+apply_patch frameworks/opt/net/wifi service/java/com/android/server/wifi/WifiStateMachine.java \
+    librehuTrackFailed5Ghz "$P/frameworks_opt_net_wifi/0004-librehu-auth-bssid.patch" \
+    "track repeated 5 GHz authentication failures on known networks"
 apply_patch frameworks/base services/core/java/com/android/server/lights/LightsService.java \
     ro.librehu.backlight_inverted "$P/frameworks_base/0001-librehu-backlight-inverted.patch" \
     "inverted backlight of the Jancar LED driver"

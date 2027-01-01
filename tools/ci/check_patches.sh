@@ -26,6 +26,8 @@ need() { # need <error|warn> <text> <file under /system>... (one of them is enou
     echo "::error::\"$text\" is not in: $* (patch not built?)"; bad=$((bad + 1))
 }
 SERVICES="framework/services.jar framework/oat/arm/services.vdex"
+need error android.software.print etc/permissions/android.software.print.xml
+need error "temporarily avoiding failed 5 GHz BSSID" framework/wifi-service.jar framework/oat/arm/wifi-service.vdex
 need error persist.librehu.display_rotation lib/libsurfaceflinger.so
 need error librehuSkipValidate lib/libsurfaceflinger.so
 need error persist.librehu.display_rotation lib/libinputflinger.so

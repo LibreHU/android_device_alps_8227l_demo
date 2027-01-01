@@ -137,6 +137,16 @@ static int grant(int fd, const char *pkg) {
     return 0;
 }
 
+/* First boot can reach the profile writer before the manager creates its private
+ * storage. Do not follow symlinks, relax permissions or replace existing files. */
+static int ensure_private_dir(const char *path) {
+    struct stat st;
+    if (mkdir(path, 0700) && errno != EEXIST) return -1;
+    if (lstat(path, &st) || !S_ISDIR(st.st_mode) || st.st_uid != 0 ||
+            (st.st_mode & (S_IWGRP | S_IWOTH))) return -1;
+    return 0;
+}
+
 /* Paquets en arguments (librehu_ksugrant.rc) ; « prefixe* » = tous les paquets installes dont le nom commence par
  * prefixe (dossiers de /data/data) ; LibreHU-service sans argument. */
 int main(int argc, char **argv) {
@@ -147,6 +157,10 @@ int main(int argc, char **argv) {
     if (fd < 0) {
         LOG(WARN, "KernelSU driver not available (kernel without KernelSU?)");
         return 0;
+    }
+    if (ensure_private_dir("/data/adb") || ensure_private_dir("/data/adb/ksu")) {
+        LOG(WARN, "Profile storage unavailable or unsafe");
+        return 1;
     }
     if (argc < 2) {
         return grant(fd, "org.librehu.service");
