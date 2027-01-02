@@ -92,6 +92,9 @@ apply_patch() {
         echo "fixed: $proj ($what)"
     fi
 }
+apply_patch frameworks/native cmds/dumpstate/DumpstateUtil.cpp \
+    librehuUseSu "$P/frameworks_native/0003-librehu-dumpstate-missing-su.patch" \
+    "collect available diagnostics when the optional xbin su helper is absent"
 apply_patch frameworks/opt/net/wifi service/java/com/android/server/wifi/WifiStateMachine.java \
     librehuTrackFailed5Ghz "$P/frameworks_opt_net_wifi/0004-librehu-auth-bssid.patch" \
     "track repeated 5 GHz authentication failures on known networks"
