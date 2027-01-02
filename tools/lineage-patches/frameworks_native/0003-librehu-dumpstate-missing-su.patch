@@ -1,0 +1,20 @@
+--- a/cmds/dumpstate/DumpstateUtil.cpp
++++ b/cmds/dumpstate/DumpstateUtil.cpp
+@@ -228,5 +228,9 @@
+     int size = full_command.size() + 1;  // null terminated
+     int starting_index = 0;
+-    if (options.PrivilegeMode() == SU_ROOT) {
++    // The stock xbin helper is optional on KernelSU images. If absent, collect
++    // what the caller can read. Keep user-build skips and explicit drops below.
++    const bool librehuUseSu = options.PrivilegeMode() == SU_ROOT &&
++            (access(kSuPath, F_OK) == 0 || errno != ENOENT);
++    if (librehuUseSu) {
+         starting_index = 2;  // "su" "root"
+         size += starting_index;
+@@ -237,5 +241,5 @@
+
+     std::string command_string;
+-    if (options.PrivilegeMode() == SU_ROOT) {
++    if (librehuUseSu) {
+         args[0] = kSuPath;
+         command_string += kSuPath;

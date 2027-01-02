@@ -110,6 +110,9 @@ apply_patch frameworks/av services/audiopolicy/engine/common/src/EngineBase.cpp 
 apply_patch frameworks/av services/camera/libcameraservice/common/CameraProviderManager.cpp \
     librehuCameraProvidersRegistered "$P/frameworks_av/0002-librehu-camera-providers-registered.patch" \
     "camera providers of the manifest that nobody serves"
+apply_patch frameworks/native cmds/dumpstate/DumpstateUtil.cpp \
+    librehuUseSu "$P/frameworks_native/0003-librehu-dumpstate-missing-su.patch" \
+    "collect available diagnostics when the optional xbin su helper is absent"
 apply_patch frameworks/opt/net/wifi service/java/com/android/server/wifi/ClientModeImpl.java \
     librehuTrackFailed5Ghz "$P/frameworks_opt_net_wifi/0004-librehu-auth-bssid.patch" \
     "track repeated 5 GHz authentication failures on known networks"
